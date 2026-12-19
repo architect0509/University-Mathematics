@@ -28,7 +28,7 @@
       <div class="tt-press">
         <div class="tt-logo"><span class="tt-k">벨레스타 연대기</span><span class="tt-s">흔 들 리 는 &nbsp;분 포</span></div>
         <div class="tt-any">아무 키나 누르세요…</div>
-        <a class="tt-hub" href="../index.html">확통허브로 돌아가기</a>
+        <a class="tt-hub" href="../index.html">처음 화면으로</a>
       </div>
       <div class="tt-sel" aria-label="캐릭터 선택">
         <header class="tt-top">
@@ -40,7 +40,7 @@
         <div class="tt-cards"></div>
         <footer class="tt-bot">
           <span></span>
-          <button type="button" class="tt-go" data-a="go">게임 시작</button>
+          <button type="button" class="tt-go" data-a="go">이 캐릭터로 로비 가기</button>
           <button type="button" class="tt-side dim" data-a="del">${ic('x')}<span>캐릭터 삭제</span></button>
         </footer>
       </div>
@@ -85,7 +85,7 @@
       return `<button type="button" class="tc${sel}" data-sel="${i}"><span class="tc-spr">${face ? `<img alt="" src="${face}">` : ''}</span><b class="tc-name">${esc(s.name || '모험가')}</b><span class="tc-sub">${gc ? gc.ord + '일째' : ''}</span><span class="tc-sub">${esc(m.place)}</span><span class="tc-ago">${s.savedAt ? agoText(s.savedAt) + ' 접속' : ''}</span></button>`;
     }).join('') + `<button type="button" class="tt-plus" data-a="new" aria-label="새 캐릭터 만들기" title="새 캐릭터 만들기">${ic('plus')}</button>`;
     const has = !!loadSlot(SEL_SLOT);
-    T.querySelector('[data-a="go"]').textContent = has ? '게임 시작' : '새로 시작';
+    T.querySelector('[data-a="go"]').textContent = has ? '이 캐릭터로 로비 가기' : '새로 시작';
     T.querySelector('[data-a="del"]').disabled = !has;
     const cur = box.querySelector('.tc.sel'); if (cur) try { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   };
@@ -106,7 +106,7 @@
   async function del() {
     const i = SEL_SLOT; if (!loadSlot(i)) return;
     if (!(await uiConfirm({ icon: 'trash', title: `${loadSlot(i).name || '모험가'} 삭제`, msg: '이 캐릭터의 진행도를 모두 지울까요?\n되돌릴 수 없어요.', ok: '삭제', danger: true }))) return;
-    try { localStorage.removeItem(slotKey(i)); } catch (e) {}
+    try { localStorage.removeItem(slotKey(i)); if (window.belestaDeleteChar) belestaDeleteChar(i); } catch (e) {}
     renderSlots(); toast(`슬롯 ${i + 1}을 비웠다`);
   }
   function onClick(e) {

@@ -36,7 +36,7 @@
   // 밤: 실내 사람 중 일부는 잠든다
   const isNight = () => { const h = clk().hh; return h >= 22 || h < 6; };
   function sleepers() {
-    if (!MAP || MAP.theme !== 'interior' || !isNight() || (S.dayEv && S.dayEv.id === 'halluc')) return;
+    if (!MAP || MAP.pub || MAP.theme !== 'interior' || !isNight() || (S.dayEv && S.dayEv.id === 'halluc')) return;
     const day = clk().n;
     for (const a of ACTORS) { if (!NPCS[a.id] || NPCS[a.id].monster) continue; if (hs(day + ':' + a.id) % 100 < 45) { a.sleep = true; a.wander = 0; a.moving = 0; } }
   }

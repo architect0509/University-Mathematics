@@ -347,6 +347,13 @@
   #gloss-tip b { color: #d9bf55; }
   ::selection { background: rgba(217,191,85,.35); }
 </style>
+<style id="no-caret">/* 글씨 위에 텍스트 커서(I자)·깜빡이는 캐럿이 뜨지 않게. 입력 칸만 예외 */
+  html { cursor: default; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body, body * { caret-color: transparent; }
+  input, textarea, select, [contenteditable="true"], [contenteditable=""] { cursor: text; -webkit-user-select: text; user-select: text; caret-color: auto !important; }
+  input[type="range"], input[type="checkbox"], input[type="radio"], select { cursor: pointer; }
+  a[href], button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
+</style>
 </head>
 <body>
 <div class="bg-blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -357,15 +364,11 @@
       <a href="./index.html" onclick="event.stopPropagation()" title="처음 화면으로" aria-label="처음 화면으로" class="flex-shrink-0"><img src="./icons/hub-mark.svg" alt="" width="40" height="40" class="w-10 h-10 rounded-xl flex-shrink-0" style="border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.08)"></a>
       <div>
         <h1 class="text-[17px] font-bold tracking-tight leading-tight">확률과 통계 학습 허브</h1>
-        <p class="text-[11px] sub hidden sm:block" id="header-sub">Chapter 4 · 5 · 6 핵심 문제 & 공식 사전</p>
+        <p class="text-[11px] sub hidden sm:block" id="header-sub">Chapter 4 ~ 10 핵심 문제 & 공식 사전</p>
       </div>
     </div>
     <div class="contents">
       <div class="order-3 w-full sm:w-auto sm:order-2 sm:ml-auto flex items-center gap-2 min-w-0">
-      <div class="segment sem-seg" role="group" aria-label="학기 선택">
-        <button onclick="setSemester(1)" id="sem-1" class="seg-btn sem-btn active">1학기</button>
-        <button onclick="setSemester(2)" id="sem-2" class="seg-btn sem-btn">2학기</button>
-      </div>
       <div class="segment max-w-full overflow-x-auto min-w-0 flex-1 sm:flex-none">
         <button onclick="switchTab('home')" id="nav-home" class="seg-btn active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> 홈</button>
         <button onclick="switchTab('study')" id="nav-study" class="seg-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg> 문제풀이</button>
@@ -400,7 +403,7 @@
       <h2 class="home-title relative text-[26px] sm:text-5xl font-extrabold tracking-tight leading-tight">
         <a href="https://github.com/architect0509/Probability-and-Statistics-Hub" target="_blank" rel="noopener noreferrer">대학교 확통허브</a>
       </h2>
-      <p class="relative mt-3 text-sm sm:text-base font-semibold sub">수원대학교 컴퓨터공학부 확률과 통계 · <span id="home-sem-label">1학기</span></p>
+      <p class="relative mt-3 text-sm sm:text-base font-semibold sub">수원대학교 컴퓨터공학부 확률과 통계 · <span id="home-sem-label">4~10장</span></p>
       <div id="home-stats" class="relative mt-5 flex justify-center gap-2 flex-wrap"></div>
     </div>
 
@@ -425,7 +428,7 @@
       <div class="gb-body">
         <img src="./icons/favicon.svg" alt="" class="gb-ico">
         <div class="gb-txt">
-          <div class="gb-tag">⚔ 확통 RPG · 2학기 7~10장</div>
+          <div class="gb-tag">⚔ 확통 RPG · 통계 7~10장</div>
           <div class="gb-title">벨레스타 연대기</div>
           <p class="gb-sub">표지판을 모아 던전의 결계를 열고, 문제로 수호자를 쓰러뜨려라. 추정 · 검정 · 범주형 자료분석을 모험하며 익혀요.</p>
         </div>
@@ -2857,7 +2860,7 @@
     ],
     "오차한계": [
       ["표준오차", "오차한계 = z × SE"],
-      ["허용오차와 필요 표본 크기", "1학기에 배운 허용오차와 같은 개념"],
+      ["허용오차와 필요 표본 크기", "확률 파트에서 배운 허용오차와 같은 개념"],
       ["표본 크기의 결정", "원하는 오차한계에서 거꾸로 n을 구함"]
     ],
     "신뢰구간의 폭": [
@@ -2901,7 +2904,7 @@
       ["두 모평균 차의 추정", "평균 버전의 같은 구조"]
     ],
     "표본 크기의 결정": [
-      ["허용오차와 필요 표본 크기", "1학기 표본비율 단원에서 같은 계산을 다룸"],
+      ["허용오차와 필요 표본 크기", "확률 파트 표본비율 단원에서 같은 계산을 다룸"],
       ["오차한계", "목표 오차한계 E를 먼저 정함"],
       ["신뢰구간의 폭", "폭을 줄이려면 n을 키워야 함"]
     ],
@@ -3481,13 +3484,17 @@
   let formulaFilter = null;
 
   // =========================================================================
-  // 학기 구분 (1학기: 4~6장, 2학기: 7~10장) — 헤더의 1학기/2학기 버튼으로 전환
+  // 범위: 확률과 통계 4~10장을 한곳에 (예전의 확률/통계 나눔은 없앰)
   // =========================================================================
-  const SEMESTERS = { 1: [4, 5, 6], 2: [7, 8, 9, 10] };
+  const SEMESTERS = { 0: [4, 5, 6, 7, 8, 9, 10], 1: [4, 5, 6], 2: [7, 8, 9, 10] };
+  const SEM_NAME = { 0: '확률과 통계', 1: '확률과 통계', 2: '확률과 통계' };
   const CH_SHORT = { 4: '이산확률분포', 5: '연속확률분포', 6: '표본분포', 7: '통계적 추정', 8: '검정', 9: '범주형 자료분석', 10: '두 변수 자료 탐구' };
   const SEM_KEY = 'psh_semester';
-  let semester = (() => { try { return localStorage.getItem(SEM_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } })();
-  function semOf(ch) { return SEMESTERS[2].includes(ch) ? 2 : 1; }
+  let semester = 0;
+  try { localStorage.removeItem(SEM_KEY); } catch (e) {}
+  function semOf(ch) { return 0; }
+  // 수식 속 글자 뜻(t, s 등)은 4~6장과 7~10장에서 달라서, 카드의 장 번호로 고름
+  let mtPart = 1;
   function inSem(ch) { return SEMESTERS[semester].includes(ch); }
   function chHasData(ch) { return PROBLEMS_DATA.some(p => p.chapter === ch) || CONCEPTS_DATA.some(c => c.ch === ch); }
   function semChapters() { return SEMESTERS[semester].filter(chHasData); }
@@ -3503,9 +3510,9 @@
     document.querySelectorAll('.sem-btn').forEach(b => b.classList.toggle('active', b.id === `sem-${semester}`));
     const chs = SEMESTERS[semester];
     const sub = document.getElementById('header-sub');
-    if (sub) sub.textContent = `${semester}학기 · Chapter ${chs.join(' · ')} 핵심 문제 & 공식 사전`;
+    if (sub) sub.textContent = `Chapter ${chs[0]} ~ ${chs[chs.length - 1]} 핵심 문제 & 공식 사전`;
     const hl = document.getElementById('home-sem-label');
-    if (hl) hl.textContent = `${semester}학기 (${chs[0]}~${chs[chs.length - 1]}장)`;
+    if (hl) hl.textContent = `${chs[0]}~${chs[chs.length - 1]}장`;
   }
   function resetChapterSets() {
     testChapters.clear(); flowChapters.clear();
@@ -3521,7 +3528,7 @@
     resetTest();
     syncSemUI();
     updateTestSetup();
-    if (!silent) { switchTab(currentTab); toast(`${s}학기 내용으로 바꿨어요`); }
+    if (!silent) { switchTab(currentTab); toast(`${SEM_NAME[s]} 내용으로 바꿨어요`); }
   }
   // 다른 학기의 문제·공식으로 이동할 때 학기를 자동으로 맞춤
   function ensureSemFor(ch) { if (ch && semOf(ch) !== semester) setSemester(semOf(ch), true); }
@@ -3587,7 +3594,7 @@
     const f = FORMULAS_DATA[p.formulaId];
     const u = prefix + p.uid;
     const card = document.createElement('div');
-    card.id = `${prefix}problem-card-${p.uid}`;
+    card.id = `${prefix}problem-card-${p.uid}`; card.dataset.ch = p.chapter;
     card.className = "glass rounded-3xl p-4 sm:p-6 space-y-4 fade-in transition-shadow";
     card.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3679,7 +3686,7 @@
     const count = PROBLEMS_DATA.filter(p => p.formulaId === f.id).length;
     const ex = EXAMPLES_DATA[f.id];
     const card = document.createElement('div');
-    card.id = `${prefix}formula-card-${f.id}`;
+    card.id = `${prefix}formula-card-${f.id}`; card.dataset.ch = f.chapter;
     card.className = "glass rounded-3xl p-4 sm:p-5 space-y-4 fade-in transition-shadow";
     card.innerHTML = `
         <div class="space-y-2">
@@ -4169,7 +4176,7 @@
   const MT_LETTERS = { X: 'X', Y: 'Y', x: 'x', n: 'n', p: 'p', k: 'k', Z: 'Z', z: 'z', a: 'a', b: 'b', t: 'ts', s: 'ts' };
   // 2학기(추정·검정)에서는 t가 t분포 값, s·S가 표본표준편차를 뜻함
   const MT_LETTERS_2 = { ...MT_LETTERS, t: 'tval', s: 'sdev', S: 'sdev', E: 'Emargin', H: 'hyp' };
-  const mtLetters = () => (semester === 2 ? MT_LETTERS_2 : MT_LETTERS);
+  const mtLetters = () => (mtPart === 2 ? MT_LETTERS_2 : MT_LETTERS);
   const MT_SYMS = { alpha: 'alpha', beta: 'beta', chi: 'chi', mu: 'mu', sigma: 'sigma', lambda: 'lambda', Phi: 'Phi', sum: 'sum', int: 'int', sim: 'sim', le: 'le', leq: 'le', ge: 'ge', geq: 'ge', approx: 'approx', implies: 'implies', mid: 'mid', pm: 'pm' };
   const MT_RAWCMDS = ['text', 'textbf', 'textit', 'mathrm', 'operatorname', 'mbox'];
   const MT_ROLES = { N: ['N_mean', 'N_var'], B: ['B_n', 'B_p'], U: ['U_a', 'U_b'] };
@@ -4319,7 +4326,7 @@
   const MT_TRUST = ctx => ctx.command === '\\htmlData';
   const mtCache = new Map();
   function mtSafe(src) {                  // 변환 결과가 렌더링 오류를 내면 원래 수식을 그대로 사용
-    const key = semester + '|' + src;
+    const key = mtPart + '|' + src;
     if (mtCache.has(key)) return mtCache.get(key);
     let res = src;
     try {
@@ -4342,6 +4349,9 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(nd => {
+      const holder = nd.parentElement.closest('[data-ch],[class*="cc-ch"]');
+      let ch = holder ? +(holder.dataset.ch || (/cc-ch(\d+)/.exec(holder.className) || [])[1] || 0) : 0;
+      mtPart = ch >= 7 ? 2 : 1;
       nd.nodeValue = nd.nodeValue.replace(/\$\$([\s\S]+?)\$\$|\$([\s\S]+?)\$/g,
         (m, a, b) => a !== undefined ? '$$' + mtSafe(a) + '$$' : '$' + mtSafe(b) + '$');
     });
@@ -4529,7 +4539,7 @@
     const box = document.getElementById('home-quote');
     if (!box) return;
     let i;
-    const QS = semester === 2 ? CONCEPT_QUOTES_2 : CONCEPT_QUOTES;
+    const QS = CONCEPT_QUOTES.concat(CONCEPT_QUOTES_2);
     if (!QS.length) { box.innerHTML = ''; return; }
     do { i = Math.floor(Math.random() * QS.length); }
     while (QS.length > 1 && i === lastQuoteIdx);

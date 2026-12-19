@@ -499,8 +499,8 @@ function questGoal(qid) {
     if (step === 3) return npc('veil', '여관 2층의 베일에게 「숲속 저택 이야기를 꺼낸다」를 고르자.', '숲속 저택');
   }
   if (qid === 'main3') { // 제3막 「붉은 꿈」 길안내
-    const bed = tile('inn2', 'Y', '여관 2층 객실 침대', '여관 2층 객실의 침대 앞에서 E — 잠을 자자. (집이 있으면 집 침대도 된다)');
-    if (step === 0 || step === 2) return Object.assign(bed || {}, step === 2 ? { hint: '다시 침대에서 잠들어 꿈에서 깨어나자. 여관 2층 객실 침대 앞에서 E.' } : {});
+    const bed = tile('innmy', 'Y', '여관 2층 내 방 침대', '여관 2층 내 방의 침대 앞에서 E — 잠을 자자. (집이 있으면 집 침대도 된다)');
+    if (step === 0 || step === 2) return Object.assign(bed || {}, step === 2 ? { hint: '다시 침대에서 잠들어 꿈에서 깨어나자. 여관 2층 내 방 침대 앞에서 E.' } : {});
     if (step === 1) { const m = MAPS.town; return { map: 'town', x: m.cx, y: m.cy, label: '광장 분수', hint: '아무도 없는 광장… 분수 앞으로 가 보자.' }; }
     if (step === 3) return npc('estima', '추정의 탑 2층(오른쪽 위 계단)의 대현자 에스티마에게 말을 걸어 꿈 이야기를 하자.');
   }

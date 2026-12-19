@@ -48,7 +48,7 @@
   const unread = () => { if (!S || !S.msgr || !S.msgr.dmU) return 0; return Object.values(S.msgr.dmU).reduce((a, b) => a + (b || 0), 0); };
   function add(id, who, text) { const m = D(); m.dm[id] = m.dm[id] || []; const st = H() ? H().stamp() : {}; m.dm[id].push(Object.assign({ who, text, at: Date.now() }, st)); if (m.dm[id].length > 80) m.dm[id].splice(0, m.dm[id].length - 80); }
   function viewing(id) { const l = document.querySelector('#phone.on .ph-list.mg-host .dm-thread'); return l && l.dataset.id === id; }
-  function receive(id, text) {
+  function receive(id, text) { if (window._noPhone) return;
     add(id, id, text); const m = D();
     if (viewing(id)) { openThread(id); return; }
     m.dmU[id] = (m.dmU[id] || 0) + 1;

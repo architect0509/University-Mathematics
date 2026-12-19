@@ -199,7 +199,7 @@
     refreshBadges();
     return msg;
   }
-  function blocked() { return !S || !MAP || (window.inPuzzleZone && window.inPuzzleZone()) || cutOpen || transitioning || window._elseOn || window._raidOn || window._tutOpen || !flag('met_bruno') || !flag('phone_story') || (S.dayEv && S.dayEv.id === 'halluc'); } // 벨폰을 얻기 전엔 알림 없음
+  function blocked() { return !S || !MAP || window._noPhone || (window.inPuzzleZone && window.inPuzzleZone()) || cutOpen || transitioning || window._elseOn || window._raidOn || window._tutOpen || !flag('met_bruno') || !flag('phone_story') || (S.dayEv && S.dayEv.id === 'halluc'); } // 벨폰을 얻기 전엔 알림 없음
   function tick() {
     if (blocked()) return;
     const m = M(), now = Date.now();
@@ -249,7 +249,7 @@
     return `<span class="mg-av" style="--av:${size || 36}px">${inner}</span>`;
   }
   const KIND = { tip: '📘', chat: '💬', joke: '😂', meet: '📍' };
-  function popup(id, text, kind, tg) { try { window.NOTI_LOG && window.NOTI_LOG(`${nm(id)}: ${text}`, kind === 'reply' ? '벨스타그램 답글' : kind === 'dm' ? '벨스타그램 DM' : '벨스타그램'); } catch (e) {} if (S && S.msgrMute) { try { AudioSys.sfx('blip'); } catch (e) {} return; } Q.push([id, text, kind, tg]); if (!popOn) nextPop(); }
+  function popup(id, text, kind, tg) { if (window._noPhone) return; try { window.NOTI_LOG && window.NOTI_LOG(`${nm(id)}: ${text}`, kind === 'reply' ? '벨스타그램 답글' : kind === 'dm' ? '벨스타그램 DM' : '벨스타그램'); } catch (e) {} if (S && S.msgrMute) { try { AudioSys.sfx('blip'); } catch (e) {} return; } Q.push([id, text, kind, tg]); if (!popOn) nextPop(); }
   function nextPop() {
     if (!Q.length) { popOn = false; return; }
     if (cutOpen || window._elseOn || (window.inPuzzleZone && window.inPuzzleZone())) { popOn = true; setTimeout(nextPop, 1500); return; }

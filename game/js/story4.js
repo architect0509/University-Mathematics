@@ -6,7 +6,8 @@
  *    ② 마을 사람 다섯(모아 할멈 · 브루노 · 마르타 · 민지 · 오웬)에게 「내일」을 묻는다
  *    ③ 신전의 종지기 노인과 새벽의 종을 울린다
  *    ④ 침대에서 잠든다 → 마지막 꿈(붉은 광장의 목소리에게 대답) → 아침 · 모두의 인사 → 크레딧 → 에필로그
- *  엔딩 뒤: 벨레스타력 312년 봄으로 넘어가고, 환각의 날은 더 이상 오지 않는다. 계속 모험할 수 있다.
+ *  엔딩 뒤: 벨레스타력 312년 봄으로 넘어가고, 환각의 날은 더 이상 오지 않는다. 하지만 국경에서 전쟁의 전조가 보이고,
+ *           주인공은 다가오는 대분산 전쟁을 막기로 결심한다 → 「챕터 1 끝」 (챕터 2로 이어짐). 계속 모험할 수 있다.
  *  ※ 인물 그림은 새로 그리지 않는다 (기존 초상화 · 도트만)
  * ========================================================================= */
 (function () {
@@ -171,7 +172,7 @@
     try { if (typeof closeDlg === 'function') closeDlg(); } catch (e) {}
     try { AudioSys.play('ending', false, true); } catch (e) {}
     const names = Object.keys(NPCS).filter(id => NPCS[id] && !NPCS[id].monster && NPCS[id].n && !/^g_|^dg_/.test(id)).map(id => `<li><b>${esc(NPCS[id].n)}</b><small>${esc(NPCS[id].title || '')}</small></li>`).join('');
-    const ov = el(`<div id="endcr"><div class="cr-roll"><h1>벨레스타 연대기</h1><p class="cr-sub">아직 오지 않은 날</p>
+    const ov = el(`<div id="endcr"><div class="cr-roll"><h1>벨레스타 연대기</h1><p class="cr-sub">챕터 1 · 흔들리는 분포</p>
       <h2>이 마을에 살았던, 그리고 살아갈 사람들</h2><ul>${names}</ul>
       <h2>그리고</h2><ul><li><b>${esc(PN())}</b><small>이 마을의 내일을 지킨 사람</small></li></ul>
       <p class="cr-last">플레이해 주셔서 고마워요.</p></div><button type="button" class="cr-skip">건너뛰기 ▸</button></div>`);
@@ -194,9 +195,24 @@
     await show('분수는 오늘도 흐른다.', 2600);
     try { AudioSys.sfx('msg'); } catch (e) {}
     await show(`<div class="ep-dm"><span class="ep-av">${esc(PN().slice(0, 1))}</span><div><b>${esc(PN())}</b><p>고마워. 이번엔 지켜 줬구나.</p></div></div><small class="ep-note">✉ 보낸 사람: ${esc(PN())} · 보낸 날짜: 312년 3월 1일 새벽</small>`, 4200);
-    await show('— 끝 —', 1800, 'end');
+    await wait(1200);
+    // 전쟁의 전조 — 붉은 날은 막았지만, 전쟁은 아직 오고 있다
+    box.style.opacity = '0'; await wait(1000); box.innerHTML = ''; box.style.opacity = ''; ov.classList.add('war');
+    await show('<small>그날 오후 · 광장 게시판</small>', 2000);
+    await show(`<div class="ep-post"><b>왕국 포고</b><p>국경 너머에 「분산 연합」의 군대가 모이고 있다.<br>각 마을은 성문을 손보고 겨울을 대비할 것.</p><small>— 벨레스타력 312년 3월</small></div>`, 3600);
+    await show('광장의 웃음소리가 조금 낮아진다. 누군가 종탑 쪽을 올려다본다.', 3000);
+    await show(`<div class="ep-say"><b>에스티마</b><p>「붉은 날은 오지 않았네. 그건 결과 하나가 바뀐 것뿐이야.</p><p>전쟁이라는 분포는… 아직 그대로라네.」</p></div>`, 4200);
+    await show('주머니 속 찢어진 연감 한 장. 「대분산 전쟁 · 312년 겨울」 — 그 글자만은 아직 지워지지 않았다.', 3800);
+    const pick = await new Promise(r => { const c = el(`<div class="ep-l ep-ch"><button type="button" data-i="0">「이번엔 전쟁 자체를 막겠어.」</button><button type="button" data-i="1">「겨울이 오기 전에. 반드시.」</button></div>`); box.appendChild(c); setTimeout(() => c.classList.add('on'), 40); c.querySelectorAll('button').forEach(x => x.onclick = () => { c.querySelectorAll('button').forEach(y => y.disabled = true); x.classList.add('on'); r(+x.dataset.i); }); });
+    setFlagSafe('war_vow'); try { S.flags.war_vow_line = pick; save(); } catch (e) {}
+    await wait(900);
+    box.style.opacity = '0'; await wait(1000); box.innerHTML = ''; box.style.opacity = ''; ov.classList.remove('war'); ov.classList.add('vow');
+    await show(`${esc(PN() + (typeof josa === 'function' ? josa(PN(), '은', '는') : '은(는)'))} 분수 앞에서 주먹을 꼭 쥔다.`, 2600);
+    await show('지켜 낸 아침이 있다. 이제 지켜 낼 겨울이 남았다.', 3000);
+    await show('<span class="ep-big">벨레스타 연대기</span><small>챕터 1 「흔들리는 분포」 끝</small>', 3000, 'end');
+    await show('<small>챕터 2 · 다가오는 전쟁을 막으러 — 준비 중</small>', 1600);
     const b = el('<button type="button" class="ep-go">계속 모험하기 ▸</button>'); box.appendChild(b); await wait(40); b.classList.add('on');
-    b.onclick = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); try { dlgOpen = false; } catch (e) {} window._evtLock = 0; try { spawnActors(); save(); } catch (e) {} toast('🌸 벨레스타력 312년의 봄. 붉은 날은 더 이상 오지 않는다.'); }, 1000); };
+    b.onclick = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); try { dlgOpen = false; } catch (e) {} window._evtLock = 0; try { spawnActors(); save(); } catch (e) {} toast('🌸 312년의 봄. 붉은 날은 멈췄다. 하지만 전쟁은 아직 오고 있다.'); }, 1000); };
   }
   // 엔딩을 본 세이브: 환각의 날이 오지 않는다
   setInterval(() => { try { if (S && S.flags && S.flags.true_end && window.DAY_DEFS && DAY_DEFS.halluc) DAY_DEFS.halluc.w = 0; } catch (e) {} }, 5000);
@@ -210,7 +226,7 @@
         if (s === 0) return Object.assign(home('estima') || {}, { hint: '추정의 탑 2층(오른쪽 위 계단)의 에스티마에게 말을 걸자.' });
         if (s === 1) { const id = FIVE.find(x => !S.flags['tmr_' + x]); const g = id && home(id); if (g) return Object.assign(g, { hint: `${NPCS[id].n}에게 말을 걸어 「내일은 뭐 할 거예요?」를 고르자. (${asked()}/${FIVE.length})`, act: '내일은' }); }
         if (s === 2) return Object.assign(home('bellman') || {}, { hint: '스토카 신전의 종지기 노인에게 「새벽의 종을 울린다」를 고르자.', act: '새벽의 종' });
-        if (s === 3) { const m = MAPS.inn2; for (let y = 0; m && y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.g[y][x] === 'Y') return { map: 'inn2', x, y, label: '여관 2층 객실 침대', hint: '마지막 밤. 침대 앞에서 E — 잠들자.' }; }
+        if (s === 3) { const m = MAPS.innmy; for (let y = 0; m && y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.g[y][x] === 'Y') return { map: 'innmy', x, y, label: '여관 2층 내 방 침대', hint: '마지막 밤. 침대 앞에서 E — 잠들자.' }; }
       }
       return _qg.apply(this, arguments);
     };
@@ -254,6 +270,10 @@
   #endep .ep-av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f2c766, #d08a3a); color: #2a1806; font-weight: 800; }
   #endep .ep-dm b { font-size: 12px; opacity: .8; } #endep .ep-dm p { margin: 4px 0 0; font-size: 14px; }
   #endep .ep-note { display: block; margin-top: 8px; } #endep .end { letter-spacing: .5em; opacity: .8; }
-  #endep .ep-go { opacity: 0; transition: opacity 1.4s; padding: 8px 16px; border: 0; cursor: pointer; font: 700 13px 'Galmuri11', serif; color: #2a1806; background: #f2c766; box-shadow: 0 0 0 2px #2a1806, 0 0 0 4px #f2c766; } #endep .ep-go.on { opacity: 1; }`;
+  #endep .ep-go { opacity: 0; transition: opacity 1.4s; padding: 8px 16px; border: 0; cursor: pointer; font: 700 13px 'Galmuri11', serif; color: #2a1806; background: #f2c766; box-shadow: 0 0 0 2px #2a1806, 0 0 0 4px #f2c766; } #endep .ep-go.on { opacity: 1; } #endep { transition: opacity 1s, background 2.4s ease; } #endep .ep-in { transition: opacity .9s; } #endep.war { background: radial-gradient(ellipse at 50% 70%, #2a1410, #0a0607 75%); } #endep.vow { background: radial-gradient(ellipse at 50% 60%, #1e1a10, #08070a 75%); }
+  #endep .ep-post { max-width: 420px; padding: 14px 18px; background: #e9dcc0; color: #3a2414; box-shadow: 0 0 0 2px #5a3a20, 0 6px 0 #00000080; transform: rotate(-1deg); text-align: left; } #endep .ep-post b { display: block; font-size: 13px; letter-spacing: .3em; color: #8a2a18; margin-bottom: 6px; } #endep .ep-post p { margin: 0 0 6px; font-size: 15px; line-height: 1.7; } #endep .ep-post small { opacity: .7; letter-spacing: .05em; }
+  #endep .ep-say { max-width: 620px; } #endep .ep-say b { display: block; font-size: 12px; color: #c9a25a; letter-spacing: .2em; margin-bottom: 6px; } #endep .ep-say p { margin: 0; line-height: 1.8; }
+  #endep .ep-ch { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; } #endep .ep-ch button { padding: 10px 18px; border: 0; cursor: pointer; font: 700 14px 'Galmuri11', serif; color: #2a1806; background: #f2d6a8; box-shadow: 0 0 0 2px #2a1806, 0 0 0 4px #f2d6a8; transition: opacity .6s; } #endep .ep-ch button:disabled { opacity: .3; cursor: default; } #endep .ep-ch button.on { opacity: 1; background: #f2c766; }
+  #endep .ep-big { display: block; font-size: clamp(24px, 4.6vw, 38px); color: #f2c766; letter-spacing: .14em; margin-bottom: 8px; } #endep .ep-l.end small { opacity: .75; letter-spacing: .3em; }`;
   document.head.appendChild(st);
 })();

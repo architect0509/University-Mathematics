@@ -266,11 +266,12 @@ const AudioSys = (() => {
   // minstrel: 마을(낮·밤)·건물 안·타이틀·숲·엔딩 / (대화 · 컷씬은 따로 곡을 바꾸지 않고 배경음악 그대로) / foreboding: 동굴·지하수로·미궁·던전·보스·감옥·유령 저택
   // night: 밤의 바깥(중앙 성 · 동서남북) / frosylva: 동 · 서 · 남 숲(낮) / throne: 편향단 · 전투  — PeriTune (peritune.com)
   const FILE_TRACKS = { minstrel: 'assets/bgm/minstrel.mp3', foreboding: 'assets/bgm/foreboding.mp3',
-    night: 'assets/bgm/night.mp3', frosylva: 'assets/bgm/frosylva.mp3', throne: 'assets/bgm/black_throne.mp3', halluc: 'assets/bgm/deep_frost.mp3' };
+    night: 'assets/bgm/night.mp3', frosylva: 'assets/bgm/frosylva.mp3', throne: 'assets/bgm/black_throne.mp3', halluc: 'assets/bgm/deep_frost.mp3',
+    pub: 'assets/bgm/tavern.mp3' }; // 🍺 선술집 전용 곡 (파일이 없으면 minstrel 로 대신)
   const TRACK_GAIN = { halluc: 0.45 }; // 환각의 날 곡은 작게 (지지직 노이즈가 더 잘 들리게)
-  const PLACE_TRACKS = new Set(['minstrel', 'night', 'frosylva']); // 장소 음악: 다시 들어와도 이어서
+  const PLACE_TRACKS = new Set(['minstrel', 'night', 'frosylva', 'pub']); // 장소 음악: 다시 들어와도 이어서
   const THEME_MAPS = new Set(['title', 'town', 'house', 'inn', 'innroom', 'shop', 'smithy', 'alchemy', 'lab', 'temple', 'library', 'archive', 'observatory', 'tower', 'court', 'calm', 'forest', 'ending']);
-  const FILE_ALIAS = { cave: 'foreboding', dungeon: 'foreboding', prison: 'foreboding', haunt: 'foreboding', epic: 'foreboding', night_out: 'night', frosylva: 'frosylva', halluc: 'halluc', bias: 'throne', battle: 'throne', boss: 'throne' };
+  const FILE_ALIAS = { cave: 'foreboding', dungeon: 'foreboding', prison: 'foreboding', haunt: 'foreboding', epic: 'foreboding', night_out: 'night', frosylva: 'frosylva', halluc: 'halluc', bias: 'throne', battle: 'throne', boss: 'throne', pub: 'pub' };
   const THEME_GAIN = 0.42; // 녹음 곡은 효과음보다 한발 뒤로
   const els = {}; let fades = {}, retryOn = false;
   const themeTarget = k => (vol.on ? vol.music * THEME_GAIN * ((k && TRACK_GAIN[k]) || 1) : 0);
@@ -281,7 +282,7 @@ const AudioSys = (() => {
     fades[k] = setInterval(() => { const q = Math.min(1, (performance.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * q)); if (q >= 1) { clearInterval(fades[k]); after && after(); } }, 30);
   }
   function fileStart(k) {
-    if (!els[k]) { const el = new Audio(FILE_TRACKS[k]); el._k = k; el.loop = true; el.preload = 'auto'; el.volume = 0; els[k] = el; }
+    if (!els[k]) { const el = new Audio(FILE_TRACKS[k]); el._k = k; if (k === 'pub') el.addEventListener('error', () => { if (!el._fb) { el._fb = 1; el.src = FILE_TRACKS.minstrel; if (el._want) el.play().catch(() => {}); } }); el.loop = true; el.preload = 'auto'; el.volume = 0; els[k] = el; }
     const el = els[k]; el._want = true; applyRate(el);
     const p = el.play();
     if (p && p.catch) p.catch(() => { // 자동 재생이 막히면 첫 클릭/키 입력 때 다시

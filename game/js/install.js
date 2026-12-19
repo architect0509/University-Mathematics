@@ -134,14 +134,14 @@
   //  index.html의 스크립트 · 스타일 + CSS 속 url() + 지금까지 실제로 불러온 그림 · 소리 + 기본 목록
   const EXTRA = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
     'assets/banner.jpg', 'assets/og-image.jpg', 'assets/portraits_cut.webp', 'assets/fonts/Galmuri-OFL.md',
-    'assets/portraits/haru.webp', 'assets/portraits/rei.webp', 'assets/portraits/momo.webp', 'assets/sprites/kt_haru.png', 'assets/sprites/kt_rei.png', 'assets/sprites/kt_momo.png'];
+    'assets/portraits/haru.webp', 'assets/portraits/rei.webp', 'assets/portraits/momo.webp', 'assets/sprites/kt_haru.png', 'assets/sprites/kt_rei.png', 'assets/sprites/kt_momo.png', 'assets/sprites/lobby_room.png', 'assets/bgm/emerald_hill.mp3'];
   async function fileList() {
     const game = new URL('./', location.href), root = new URL('../', location.href);
     const set = new Set();
     const add = (u, base) => { try { const x = new URL(u, base || game); if (x.origin !== location.origin) return; x.search = ''; x.hash = ''; if (!x.pathname.startsWith(root.pathname)) return; if (/\/$/.test(x.pathname)) return; set.add(x.href); } catch (e) {} };
-    add('index.html');
-    const html = await (await fetch('index.html', { cache: 'no-cache' })).text();
-    for (const m of html.matchAll(/\s(?:src|href)="([^"#:]+)"/g)) { if (/\.html$/.test(m[1]) && m[1] !== 'index.html') continue; add(m[1]); }
+    add('play.html'); add('index.html');
+    const html = await (await fetch('play.html', { cache: 'no-cache' })).text();
+    for (const m of html.matchAll(/\s(?:src|href)="([^"#:]+)"/g)) { if (/\.html$/.test(m[1]) && m[1] !== 'play.html') continue; add(m[1]); }
     EXTRA.forEach(u => add(u));
     try { Object.entries(PORT_OVR || {}).forEach(([id, v]) => { if (v) add(`assets/portraits/${id}.webp`); }); } catch (e) {}
     performance.getEntriesByType('resource').forEach(r => { if (/\/game\/assets\//.test(r.name) && (r.responseStatus === undefined ? r.transferSize > 0 || r.decodedBodySize > 0 : r.responseStatus === 200)) add(r.name); });
@@ -177,7 +177,7 @@
     return new Blob([...parts, ...central, e], { type: 'application/zip' });
   }
   const ROOT = '벨레스타 연대기/';
-  const REDIRECT = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=game/index.html"><title>벨레스타 연대기</title></head><body style="background:#0e0e10;color:#eee;font-family:sans-serif"><a href="game/index.html" style="color:#ffd84d">게임 열기</a></body></html>`;
+  const REDIRECT = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=game/play.html"><title>벨레스타 연대기</title></head><body style="background:#0e0e10;color:#eee;font-family:sans-serif"><a href="game/play.html" style="color:#ffd84d">게임 열기</a></body></html>`;
   const README = `벨레스타 연대기 — 내려받은 게임
 
 1. 압축을 풉니다. (압축 파일 안에서 바로 열면 안 돼요)

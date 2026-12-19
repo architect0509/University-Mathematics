@@ -315,7 +315,7 @@ CUTS.push(
     ['g_eb', '「Σ (O − E)² / E… 네 오차를 전부 더해 불태워 주마!」', 'shake'],
     [null, '미궁 깊은 곳에서 거대한 날개가 펼쳐지는 소리가 울린다.'] ] }
 );
-try { (new Image()).src = 'assets/portraits_cut.webp'; } catch (e) {}
+try { const pre = () => { (new Image()).src = 'assets/portraits_cut.webp'; }; if (document.readyState === 'complete') setTimeout(pre, 600); else addEventListener('load', () => setTimeout(pre, 600)); } catch (e) {} // 첫 화면이 먼저 뜨도록 큰 그림은 나중에
 
 // ---------- 웅장한 연출: 큰 금빛 타이틀 · 햇살 · 꽃잎 ----------
 (function epicCss() {

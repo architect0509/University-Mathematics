@@ -942,7 +942,7 @@ function objectTurn(ch, x, y) {
     }
     case '~': return fishTurn();
     case 'Y': {
-      if (MAP.id === 'inn2') return restTurn(NPCS.marta);
+      if (MAP.id === 'inn2' || MAP.id === 'innmy') return restTurn(NPCS.marta);
       const mine = /^home_|^house$/.test(MAP.id) || MAP.homeDoor || MAP.id === 'inn1';
       return simple('침대', 'bed', mine ? '푹신한 침대. 눕기만 하면 잠들 것 같다.' : '남의 침대다. 눕고 싶다. 하지만 남의 침대다.', [{ t: '푹 자고 아침에 일어난다', tag: '🌅 아침까지 · HP 회복', run: () => sleepTillMorning(mine) }, { t: '잠깐만 눕는다', tag: '운 14', run: () => { const r = check('운', 14); return Object.assign(simple('침대', 'bed', r.ok ? '아무도 모르게 10분 잤다. 개운하다.' : '집주인과 눈이 마주쳤다. 어색하다.'), { roll: r.line, fx: applyFx(r.ok ? { heal: 6 } : { status: { 의심받음: 2 } }) }); } }, { t: '이불을 정리해 준다', run: () => simple('침대', 'bed', '각 잡힌 이불. 군대식이다. 집주인이 보면 놀랄 것이다.') }]);
     }
@@ -1485,7 +1485,7 @@ function bindJoystick() {
   const R = 50;
   let pid = null, cx = 0, cy = 0;
   const place = (x, y) => { base.style.left = x + 'px'; base.style.top = y + 'px'; };
-  const home = () => { const r = zone.getBoundingClientRect(); place(Math.min(110, r.width * .5), r.height - 110); };
+  const home = () => { const r = zone.getBoundingClientRect(); if (!r.width || !r.height) return; place(Math.min(110, r.width * .5), r.height - 110); };
   const reset = () => { pid = null; held.joy = false; held.jx = held.jy = 0; knob.style.transform = 'translate(-50%,-50%)'; base.classList.remove('on'); home(); };
   window._joyReset = () => { if (pid !== null) { held.joy = false; held.jx = held.jy = 0; knob.style.transform = 'translate(-50%,-50%)'; pid = null; base.classList.remove('on'); home(); } };
   zone.addEventListener('pointerdown', e => {
@@ -1828,7 +1828,7 @@ function openPanel(kind) {
     $('#set-gd').onchange = e => { S.guide = e.target.checked ? 'auto' : 'off'; save(); };
     $('#set-tut').onclick = () => { closePanel(); showTutorial(0); };
     $('#set-save').onclick = () => { save(); toast('저장했다'); };
-    $('#set-hub').onclick = () => { save(); location.href = '../index.html'; };
+    $('#set-hub').onclick = () => { save(); location.href = './index.html'; };
     $('#set-reset').onclick = async () => { if (await uiConfirm({ icon: 'reset', title: `${CUR_SLOT + 1}번 슬롯 초기화`, msg: '이 슬롯의 진행도를 지우고 처음부터 시작할까요?\n다른 슬롯은 그대로 남아요.', ok: '처음부터 시작', danger: true })) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
     $('#set-slot').onclick = () => { save(); location.reload(); };
   }
@@ -1962,14 +1962,14 @@ async function boot() {
     bar.style.width = p + '%'; msg.textContent = m; if (pct) pct.textContent = p + '%';
     if (clip) clip.setAttribute('width', 6 + 3.08 * p);
     if (walker) { const x = 6 + 3.08 * p; walker.style.left = (x / 320 * 100) + '%'; walker.style.top = (bellY(x) / 110 * 100) + '%'; }
-    setTimeout(r, 140 + Math.random() * 160);
+    setTimeout(r, 16 + Math.random() * 24); // 로딩 연출은 짧게 (예전 140~300ms씩 기다려 4~5초 걸렸다)
   });
   await step(8, '주사위를 굴리는 중…');
   buildAllMaps(); placeExtraSigns();
   await step(28, '성벽을 쌓는 중… (둥글게)');
   await step(42, '붉은 지붕 올리는 중… ' + MAPS.town.houses + '채');
   const ids = Object.keys(NPCS);
-  for (let i = 0; i < ids.length; i++) { SPR[ids[i]] = buildSprite(NPCS[ids[i]].look); if (i % 9 === 0) await step(42 + Math.round(i / ids.length * 38), `주민 ${ids.length}명 깨우는 중… (${NPCS[ids[i]].n})`); }
+  for (let i = 0; i < ids.length; i++) { SPR[ids[i]] = buildSprite(NPCS[ids[i]].look); if (i % 24 === 0) await step(42 + Math.round(i / ids.length * 38), `주민 ${ids.length}명 깨우는 중… (${NPCS[ids[i]].n})`); }
   SPR.__player = null;
   await step(82, '그림 바꿔 끼운 게 있나 확인 중…');
   await loadOverrides(ids.concat(['player']));
@@ -2048,7 +2048,7 @@ function renderSlots() {
   const sel = all[SEL_SLOT] || all[0], has = !!sel.s;
   box.innerHTML = `<div class="sl3-head"><b>모험 선택 <small>(${n}/${SLOT_N})</small></b><nav class="sl3-sort">${[['recent', '최근순'], ['prog', '진행순'], ['slot', '슬롯순']].map(([k, t]) => `<button data-sort="${k}" class="${SLOT_SORT === k ? 'on' : ''}">${t}</button>`).join('')}</nav></div>
     <div class="sl3-row">${list.map(card).join('')}</div>
-    <div class="sl3-bar-bottom sl3-icons"><a class="sl3-ic" href="../index.html" title="처음 화면으로">${slIc('home')}<span>처음 화면</span></a><button class="sl3-ic" data-act="new" title="새로 만들기">${slIc('plus')}<span>새로 만들기</span></button><button class="sl3-start" data-act="go">${slIc(has ? 'play' : 'spark')}${has ? '게임 시작' : '새 모험 시작'}</button>${(() => { const g = document.getElementById('get-game'); return g && g.style.display !== 'none' ? `<button class="sl3-ic" data-act="get" title="게임 받기">${slIc('download')}<span>게임 설치</span></button>` : ''; })()}<button class="sl3-ic del" data-act="del" title="삭제" ${has ? '' : 'disabled'}>${slIc('trash')}<span>삭제</span></button></div>`;
+    <div class="sl3-bar-bottom sl3-icons"><a class="sl3-ic" href="./index.html" title="로비로">${slIc('home')}<span>처음 화면</span></a><button class="sl3-ic" data-act="new" title="새로 만들기">${slIc('plus')}<span>새로 만들기</span></button><button class="sl3-start" data-act="go">${slIc(has ? 'play' : 'spark')}${has ? '게임 시작' : '새 모험 시작'}</button>${(() => { const g = document.getElementById('get-game'); return g && g.style.display !== 'none' ? `<button class="sl3-ic" data-act="get" title="게임 받기">${slIc('download')}<span>게임 설치</span></button>` : ''; })()}<button class="sl3-ic del" data-act="del" title="삭제" ${has ? '' : 'disabled'}>${slIc('trash')}<span>삭제</span></button></div>`;
   const startNew = async i => {
     AudioSys.resume();
     if (loadSlot(i) && !(await uiConfirm({ icon: 'new', title: `슬롯 ${i + 1}에 새 모험`, msg: '지금 슬롯에 있는 진행도는 사라지고\n새 모험이 시작돼요.', ok: '새 모험 시작', danger: true }))) return;
@@ -2075,8 +2075,8 @@ function startGame(state, fresh) {
   $('#title').classList.remove('open');
   PLAYER = { x: 0, y: 0, px: 0, py: 0, dir: 3, moving: 0, fr: 0, spr: null };
   PLAYER.spr = playerSprite();
-  loadMap(fresh ? 'inn2' : (MAPS[S.map] ? S.map : 'town'));
-  if (fresh) { S.x = 7; S.y = 3; S.dir = 0; } // 여관 「신뢰구간 95%」 2층 객실, 침대 옆에서 눈을 뜬다
+  loadMap(fresh ? (MAPS.innmy ? 'innmy' : 'inn2') : (MAPS[S.map] ? S.map : 'town'));
+  if (fresh) { if (MAPS.innmy) { S.x = 9; S.y = 6; S.dir = 0; } else { S.x = 7; S.y = 3; S.dir = 0; } } // 여관 「신뢰구간 95%」 2층 내 방, 침대 옆에서 눈을 뜬다
   PLAYER.x = S.x; PLAYER.y = S.y; PLAYER.dir = S.dir;
   if (!walkable(PLAYER.x, PLAYER.y, true)) { const p = nearestFree(PLAYER.x, PLAYER.y); PLAYER.x = p[0]; PLAYER.y = p[1]; }
   PLAYER.px = PLAYER.x * TS; PLAYER.py = PLAYER.y * TS;

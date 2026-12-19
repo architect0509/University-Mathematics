@@ -243,17 +243,24 @@ const ROOMS = {
     '#S______________#',
     '#n_____________n#',
     '########D########'] },
-  inn2: { name: '여관 2층 · 객실', theme: 'interior', music: 'innroom', npcs: ['veil', 'nurungji'], signs: ['sign_inn2'], rows: [
+  // 2층: 복도 + 방 두 개 (왼쪽 = 베일의 어두운 방 innveil, 오른쪽 = 내 방 innmy · 로비의 「내 방」과 같은 방, myroom.js)
+  inn2: { name: '여관 2층 · 복도', noWin: true, theme: 'interior', music: 'innroom', npcs: ['nurungji'], signs: ['sign_inn2'], rows: [
     '###############',
-    '###############',
-    '#Y_Y_#Y_Y_#_v_#',
-    '#__0_#____#___#',
-    '#____#__1_#___#',
-    '##_###_####___#',
+    '##D#######D####',
+    '#___________v_#',
     '#_____________#',
-    '#t__________B_#',
+    '#t_____1_____B#',
     '#S____________#',
     '###############'] },
+  innveil: { name: '여관 2층 · 베일의 방', theme: 'interior', music: 'innroom', npcs: ['veil'], signs: [], rows: [
+    '###########',
+    '###########',
+    '#Y_k_q_kY_#',
+    '#_________#',
+    '#__th_0___#',
+    '#_________#',
+    '#H______kH#',
+    '#####D#####'] },
   smithy: { name: '자유도 대장간', theme: 'interior', music: 'smithy', npcs: ['volkan'], signs: ['sign_smith'], rows: [
     '#############',
     '#############',
@@ -358,7 +365,7 @@ function roomFromRows(id, def) {
     if (g[y][x] === 'S' && def.signs[si]) signs[x + ',' + y] = def.signs[si++];
     if (g[y][x] === 'C' && def.chests && def.chests[ci]) chests[x + ',' + y] = def.chests[ci++];
   }
-  return { id, name: def.name, theme: def.theme, w, h, g, signs, chests, slots, npcSlots: def.npcs, dark: !!def.dark, music: def.music, secret: def.secret, under: def.under || null, seed: id.length * 31 };
+  return { id, name: def.name, theme: def.theme, w, h, g, signs, chests, slots, npcSlots: def.npcs, dark: !!def.dark, noWin: !!def.noWin, music: def.music, secret: def.secret, under: def.under || null, seed: id.length * 31 };
 }
 
 // -------------------------------------------------------------------------

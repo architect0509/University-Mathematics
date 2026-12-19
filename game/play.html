@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<script>/* 벨레스타 연대기 안에서 다른 화면으로 넘어갈 때 표시 (주소창 referrer가 비는 환경에서도 로비가 캐릭터 선택으로 튕기지 않게) */addEventListener('pagehide',function(){try{sessionStorage.setItem('hub_nav',String(Date.now()))}catch(e){}});</script>
+<script src="../js/thaniya-intro.js?v=2026.12.12-4" data-text="THANIYA PROJECT" data-once="session"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>벨레스타 연대기 · 확통허브 모험</title>
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap">
+<meta name="theme-color" content="#1a1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="확률과 통계 중 통계(추정·검정·범주형 자료분석)를 모험하며 배우는 탑다운 RPG">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="대학교 확통허브">
+<meta property="og:title" content="⚔ 벨레스타 연대기 · 확통 RPG">
+<meta property="og:description" content="표지판을 모아 던전의 결계를 열고, 문제로 수호자를 쓰러뜨려라. 확률과 통계를 RPG로!">
+<meta property="og:url" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/">
+<meta property="og:image" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/assets/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/assets/og-image.jpg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="벨레스타">
+<link rel="stylesheet" href="css/game.css?v=2026.12.12-4">
+<link rel="stylesheet" href="css/pixel.css?v=2026.12.13-1">
+<link rel="stylesheet" href="css/mobile.css?v=2026.12.13-93">
+
+<style id="ld-clean">
+/* 로딩 화면: 배경 장면 + 가운데 아래 팁 한 줄 + 맨 아래 얇은 진행 막대 (깔끔하게) */
+#loading { background: #07040c !important; }
+#loading #ld-sky { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; image-rendering: pixelated; filter: brightness(.82) saturate(.9); animation: ldPan 30s ease-in-out infinite alternate; transform-origin: 50% 70%; }
+@keyframes ldPan { to { transform: scale(1.06) translateX(-1.5%); } }
+#loading::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(4,2,8,.15) 0%, rgba(4,2,8,0) 40%, rgba(4,2,8,.55) 78%, rgba(4,2,8,.85) 100%); }
+#loading .ld-moon, #loading .ld-dice, #loading .ld-coin, #loading .ld-card .logo, #loading .ld-curve { display: none !important; }
+#loading .ld-stars { opacity: .5; }
+#loading .ld-card { position: absolute !important; inset: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; z-index: 2; display: block !important; }
+#loading .ld-tipbox { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + clamp(34px, 9vh, 64px)); transform: translateX(-50%); width: min(880px, 90vw); margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; display: block !important; }
+#loading .ld-tipbox b { display: none !important; }
+#loading .ld-tipbox #load-tip { text-align: center !important; margin: 0 !important; padding: 0 !important; font: 500 clamp(13px, min(2vw, 3.4vh), 17px)/1.6 'Pretendard Variable', 'Pretendard', system-ui, sans-serif !important; color: #f4efe8 !important; text-shadow: 0 1px 2px rgba(0,0,0,.8); letter-spacing: .01em; word-break: keep-all; }
+#loading .ld-row { width: auto !important; position: absolute; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px); display: flex; justify-content: space-between; align-items: baseline; margin: 0 !important; }
+#loading #load-msg { font: 500 11.5px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.55) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#loading #load-pct { font: 600 13px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.85) !important; font-variant-numeric: tabular-nums; }
+#loading .barbox { position: absolute !important; left: 0; right: 0; bottom: max(0px, env(safe-area-inset-bottom)); height: 4px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: rgba(255,255,255,.06) !important; box-shadow: none !important; overflow: visible !important; }
+#loading #load-bar { height: 100% !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(232,90,20,.25), #e8641e 60%, #ffb347) !important; box-shadow: 0 0 10px rgba(255,140,40,.6) !important; position: relative; transition: width .3s ease-out; }
+#loading #load-bar::after { content: ''; position: absolute; right: -3px; top: 50%; width: 30px; height: 8px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 80% 50%, #fff4c8, #ffb347 40%, rgba(255,120,30,0) 75%); filter: blur(.5px); animation: ldFlick .5s ease-in-out infinite alternate; }
+@keyframes ldFlick { to { opacity: .7; width: 36px; } }
+#loading .ld-card::before, #loading .ld-card::after, #loading .barbox::after, #loading .barbox::before { display: none !important; }
+#loading .ld-tipbox { display: block !important; }
+@media (prefers-reduced-motion: reduce) { #loading #ld-sky, #loading #load-bar::after { animation: none; } }
+</style>
+<style id="no-caret">/* 글씨 위에 텍스트 커서(I자)·깜빡이는 캐럿이 뜨지 않게. 입력 칸만 예외 */
+  html { cursor: default; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body, body * { caret-color: transparent; }
+  input, textarea, select, [contenteditable="true"], [contenteditable=""] { cursor: text; -webkit-user-select: text; user-select: text; caret-color: auto !important; }
+  input[type="range"], input[type="checkbox"], input[type="radio"], select { cursor: pointer; }
+  a[href], button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="rotate"><div class="ph"></div><b>가로로 돌려 주세요</b><p>벨레스타 연대기는 가로 화면 전용이에요.<br>휴대폰을 옆으로 눕히면 바로 시작돼요.</p><button id="rotate-btn" type="button">⛶ 전체화면 · 가로로 고정</button></div>
+<canvas id="game"></canvas>
+<div id="fx"></div><div id="grain"></div><div id="fade"></div>
+
+<!-- 로딩 화면 -->
+<div id="loading">
+  <canvas id="ld-sky" width="320" height="180" aria-hidden="true"></canvas>
+  <div class="ld-stars"></div><div class="ld-stars s2"></div>
+  <div class="ld-moon"></div>
+  <div class="ld-card">
+    <div class="logo"><div class="k">벨레스타 연대기</div><div class="s">흔들리는 분포 · 확통허브 통계</div></div>
+    <div class="ld-curve">
+      <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ldFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a93b" stop-opacity=".55"/></linearGradient>
+          <clipPath id="ldClip"><rect id="ld-clip" x="0" y="0" width="0" height="110"/></clipPath>
+        </defs>
+        <path class="ld-axis" d="M6 100H314"/>
+        <path class="ld-ghost" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100Z"/>
+        <path class="ld-area" clip-path="url(#ldClip)" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100Z"/>
+        <path class="ld-line" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100"/>
+        <path class="ld-mu" d="M160 8V100"/>
+        <text x="160" y="108" text-anchor="middle">μ</text>
+      </svg>
+      <svg class="walker" id="ld-walker" viewBox="0 0 16 16" shape-rendering="crispEdges"><g id="lw"><rect x="5" y="2" width="6" height="2" fill="#3e2766"/><rect x="3" y="4" width="10" height="1" fill="#3e2766"/><rect x="6" y="0" width="3" height="2" fill="#3e2766"/><rect x="5" y="5" width="6" height="4" fill="#ffe0c4"/><rect x="6" y="6" width="1" height="2" fill="#2a1d2b"/><rect x="9" y="6" width="1" height="2" fill="#2a1d2b"/><rect x="5" y="9" width="6" height="4" fill="#5b3fa0"/><rect x="5" y="13" width="2" height="2" fill="#5a3a2a"><animate attributeName="y" values="13;12;13" dur=".4s" repeatCount="indefinite"/></rect><rect x="9" y="13" width="2" height="2" fill="#5a3a2a"><animate attributeName="y" values="12;13;12" dur=".4s" repeatCount="indefinite"/></rect></g></svg>
+    </div>
+    <div class="ld-row"><div id="load-msg">불러오는 중…</div><div id="load-pct">0%</div></div>
+    <div class="barbox"><div id="load-bar"></div></div>
+    <div class="ld-tipbox"><b>TIP</b><div id="load-tip"></div></div>
+  </div>
+  <div class="ld-dice">⚀</div><div class="ld-dice d2">⚄</div><div class="ld-coin"></div>
+</div>
+<script>
+/* 로딩 화면 배경: 도트 밤하늘 + 벨레스타 성 실루엣 (320×180을 픽셀 그대로 키운다) */
+(function () {
+  var c = document.getElementById('ld-sky'); if (!c) return; var x = c.getContext('2d'), W = 320, H = 180;
+  var R = function (a, b, w, h, col) { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  var band = ['#0b0718', '#120a26', '#1a0f34', '#241444', '#2e1a52', '#3a2160', '#4a2a6a'];
+  for (var i = 0; i < band.length; i++) { var y0 = Math.floor(i * 120 / band.length), y1 = Math.floor((i + 1) * 120 / band.length); R(0, y0, W, y1 - y0, band[i]);
+    if (i + 1 < band.length) for (var yy = y1 - 3; yy < y1; yy++) for (var xx = (yy % 2); xx < W; xx += 2) R(xx, yy, 1, 1, band[i + 1]); }
+  R(0, 120, W, 60, '#4a2a6a');
+  var seed = 7; var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (var k = 0; k < 90; k++) { var sx = rnd() * W | 0, sy = rnd() * 110 | 0, b = rnd(); R(sx, sy, 1, 1, b > .85 ? '#fff6d0' : b > .5 ? '#c8b8ff' : '#7a6aa8'); if (b > .93) { R(sx - 1, sy, 3, 1, 'rgba(255,246,208,.5)'); R(sx, sy - 1, 1, 3, 'rgba(255,246,208,.5)'); } }
+  // 달
+  var mx = 252, my = 34; for (var dy = -11; dy <= 11; dy++) for (var dx = -11; dx <= 11; dx++) { var d = dx * dx + dy * dy; if (d <= 121) R(mx + dx, my + dy, 1, 1, d > 90 ? '#f0c860' : (dx > 3 && dy < -2) ? '#fff6d8' : '#ffe8a0'); }
+  R(mx - 4, my + 2, 3, 2, '#e8c070'); R(mx + 3, my - 5, 2, 2, '#e8c070'); R(mx - 1, my + 6, 2, 1, '#e8c070');
+  // 먼 언덕
+  for (var hx = 0; hx < W; hx++) { var hy = 128 + Math.round(6 * Math.sin(hx / 23) + 3 * Math.sin(hx / 9)); R(hx, hy, 1, H - hy, '#2a1844'); }
+  // 성 실루엣 (가운데 창에 가리지 않게 왼쪽 언덕 위)
+  var S = '#160c24', L = '#ffd86a'; x.save(); x.translate(-92, 0);
+  R(118, 96, 84, 44, S); for (var t = 118; t < 202; t += 6) R(t, 92, 3, 4, S);
+  R(132, 70, 14, 70, S); R(174, 70, 14, 70, S); R(152, 56, 16, 84, S);
+  for (var q = 0; q < 8; q++) { R(156 - q, 48 + q, 8 + 2 * q, 1, S); } R(159, 40, 2, 8, S); R(161, 40, 6, 4, '#c83a4a');
+  for (var q2 = 0; q2 < 6; q2++) { R(136 - q2, 64 + q2, 6 + 2 * q2, 1, S); R(178 - q2, 64 + q2, 6 + 2 * q2, 1, S); }
+  [[138, 80], [180, 80], [158, 66], [158, 80], [126, 108], [192, 108], [150, 112], [166, 112]].forEach(function (p) { R(p[0], p[1], 2, 3, L); });
+  R(154, 122, 12, 18, '#0a0612'); R(156, 124, 8, 2, '#2a1a3a'); x.restore();
+  // 마을 지붕들
+  var houses = [[2, 14, 10], [118, 22, 14], [214, 24, 16], [240, 30, 12], [262, 20, 18], [290, 28, 14]];
+  houses.forEach(function (h) { var hx0 = h[0], hw = h[1], hh = h[2], base = 158; R(hx0, base - hh, hw, hh + 30, '#1c1030'); for (var r = 0; r < hw / 2; r++) R(hx0 + r, base - hh - (hw / 2 - r) + 1, hw - 2 * r, 1, '#1c1030');
+    R(hx0 + 4, base - hh + 5, 3, 3, (hx0 * 7) % 3 ? L : '#6a4a8a'); if (hw > 15) R(hx0 + hw - 7, base - hh + 5, 3, 3, L); });
+  R(0, 158, W, 22, '#120a1e'); for (var gx = 0; gx < W; gx += 2) R(gx, 158, 1, 1, '#2a1a3a');
+})();
+</script>
+
+<!-- 타이틀 -->
+<div id="title">
+  <div class="logo"><div class="k">벨레스타 연대기</div><div class="s">흔들리는 분포</div></div>
+  <div class="tcard">
+    <label for="title-name">모험가 이름 <small>(새 모험을 시작할 때 쓰여요)</small></label>
+    <input id="title-name" maxlength="10" placeholder="비워 두면 「모험가」">
+    <div id="slots" class="slots"></div>
+    <div class="t-row2"><a href="./index.html" class="pbtn ghost t-home" style="text-align:center;text-decoration:none">← 로비로</a><button class="pbtn ghost t-get" id="get-game" type="button">게임 설치</button></div>
+    <div class="tnote">탑다운 RPG · 통계(7~10장) 내용이 표지판과 사람들 속에 숨어 있다. 모든 행동은 주사위로 판정된다. 당신이 무엇을 말하고 느끼는지는 당신이 정한다. 소리가 나요 🔊</div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="topbar">
+    <div class="locbox">
+      <div class="l1"><span id="hud-time"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span id="loc-name">벨레스타</span><span class="g2"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span id="hud-gold2">0</span></span></div>
+      <div class="hpbar"><div id="hud-hp"></div><span id="hud-hptxt"></span></div>
+      <div id="hud-status"></div>
+      <div id="hud-guide"></div>
+    </div>
+    <div class="icons">
+      <button class="ib" data-panel="map"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.56 2.27a2 2 0 0 1-1.78 0l-4.22-2.1a2 2 0 0 0-1.78 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.56-2.27a2 2 0 0 1 1.78 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/></svg></i>지도</button>
+      <button class="ib" data-panel="info"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>내 정보</button>
+      <button class="ib" data-panel="quest"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></i>퀘스트<span id="hud-qn"></span></button>
+      <button class="ib" data-panel="diary" title="모험 일기 (J)"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></i>일기<span id="hud-dyn" style="display:none"></span></button>
+      <button class="ib" data-panel="bag"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></i>가방</button>
+      <div class="goldbox"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span id="hud-gold">0</span></div>
+      <button class="ib ib-ev" data-panel="event" title="출석 · 패스 · 주간 레이드"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></i>이벤트<span id="hud-ev" style="display:none"></span></button>
+      <button class="ib" data-panel="settings"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></i>설정</button>
+    </div>
+  </div>
+  <div class="zoombox"><button id="zoom-in" aria-label="확대">+</button><button id="zoom-out" aria-label="축소">−</button></div>
+  <div id="joyzone"><div id="joy" class="joy"><div id="joy-knob"></div></div></div>
+  <div class="abtns">
+    <button class="rb small" id="btn-q" aria-label="퀘스트"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></button>
+    <button class="rb" id="btn-a" aria-label="상호작용"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></button>
+  </div>
+  <div class="kbhint">WASD 이동 · E 대화 · Q 퀘스트 · J 일기 · M 지도 · 휠 줌</div>
+</div>
+<div id="banner"></div>
+<div id="toast"></div>
+
+<!-- 대화창: 상황 묘사 / 상태창 / 선택지 -->
+<div id="dlg">
+  <div class="dlg-right">
+    <div class="dlg-top">
+      <div class="dlg-left"><div id="dlg-portrait"></div><div><div id="dlg-name"></div><div id="dlg-aff"></div></div></div>
+      <div class="sec sec-desc"><h5>상황 묘사</h5><div id="dlg-desc"></div><div class="stat-sec" id="stat-sec"><h5><button type="button" id="stat-toggle" aria-expanded="false"><span>상태창</span><span id="stat-mini"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></h5><div id="dlg-status"></div></div></div>
+    </div>
+    <div class="sec sec-choice" style="border-bottom:none">
+      <h5>선택지</h5>
+      <div id="dlg-choices"></div>
+      <div class="freerow"><input id="dlg-input" autocomplete="off"><button id="dlg-send">입력</button></div>
+      <div class="dlg-tools"><div id="dlg-help"></div><button id="focus-btn">집중 사용</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="cut"><div class="bar top"></div><div class="bar bot"></div>
+  <div class="cut-stage"><div id="cut-left" class="cut-por"></div><div id="cut-right" class="cut-por"></div></div>
+  <div class="cut-box"><div id="cut-name"></div><div id="cut-text"></div><div class="cut-hint">클릭 · Enter ▶</div></div>
+  <button id="cut-skip" class="skipbtn" aria-label="건너뛰기"><span class="sk-t">건너뛰기</span><svg class="sk-ic" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1zM7 1h2v1h1v1h1v1h1v2h-1v1h-1v1H9v1H7z" fill="currentColor"/><path d="M12 1h1.5v8H12z" fill="currentColor"/></svg><kbd>Esc</kbd></button></div>
+<div id="flash"></div>
+<div id="panel"><div class="pbox"><div class="phead"><span id="panel-title"></span><button id="panel-close" aria-label="닫기">✕</button></div><div id="panel-body"></div></div></div>
+
+<div id="credits"><div class="roll">
+  <b>벨레스타 연대기</b><br>흔들리는 분포<br><br>
+  기획 · 코드 · 도트 · 음악<br>전부 코드로 찍었음<br><br>
+  출연<br>브루노 · 모아 할멈 · 리라 · 핀 · 오웬 · 데이지 · 사이라 · 레온 · 한스<br>엘리스 · 콘피 · 에스티마 · 토비 · 하이포 · 알파 · 베타 · 그림 · 눌<br>카테고리아 · 페어 · 리페어 · 하산 · 마르타 · 고드릭 · 베일 · 누룽지<br>볼칸 · 키아라 · 카이 · 세레나 · 종지기 · 몬테 · 민지 · 타니아 · 로그<br>실바 · 오크통 · 피오 · 감리 · 피발루 · 노라 · 상자? · 젠 · 스켈리<br>그리고 아웃라이어 군주<br><br>
+  감사<br>확통허브 · Thaniya Project<br>그리고 시험 공부 대신 이걸 하고 있는 당신<br><br>
+  <b>모험은 계속된다</b><br>(화면을 누르면 돌아갑니다)
+</div></div>
+
+<script src="js/scramble.js?v=2026.12.13-96"></script>
+<script src="js/art.js?v=2026.12.13-50"></script>
+<script src="js/chibi.js?v=2026.12.12-4"></script>
+<script src="js/maps.js?v=2026.12.19-10"></script>
+<script src="js/content.js?v=2026.12.19-9"></script>
+<script src="js/silly.js?v=2026.12.12-4"></script>
+<script src="js/story.js?v=2026.12.12-4"></script>
+<script src="js/help.js?v=2026.12.13-80"></script>
+<script src="js/glossary.js?v=2026.12.12-4"></script>
+<script src="js/world2.js?v=2026.12.19-9"></script>
+<script src="js/seo.js?v=2026.12.12-4"></script>
+<script src="js/voice.js?v=2026.12.12-4"></script>
+<script src="js/homes.js?v=2026.12.12-4"></script>
+<script src="js/puzzles.js?v=2026.12.13-50"></script>
+<script src="js/review.js?v=2026.12.12-4"></script>
+<script src="js/ambient.js?v=2026.12.12-4"></script>
+<script src="js/mathfmt.js?v=2026.12.13-50"></script>
+<script src="js/haunt.js?v=2026.12.12-4"></script>
+<script src="js/cards.js?v=2026.12.12-4"></script>
+<script src="js/costume.js?v=2026.12.12-4"></script>
+<script src="js/costume_art.js?v=2026.12.13-50"></script>
+<script src="js/cosmetics.js?v=2026.12.12-4"></script>
+<script src="js/concepts.js?v=2026.12.13-54"></script>
+<script src="js/audio.js?v=2026.12.19-1"></script>
+<script src="js/engine.js?v=2026.12.19-11"></script>
+<script src="js/regions.js?v=2026.12.13-83"></script>
+<script src="js/dungeons.js?v=2026.12.13-70"></script>
+<script src="js/school.js?v=2026.12.13-81"></script>
+<script src="js/diary.js?v=2026.12.13-30"></script>
+<script src="js/stattips.js?v=2026.12.12-4"></script>
+<script src="js/lore.js?v=2026.12.12-4"></script>
+<script src="js/cinema.js?v=2026.12.19-10"></script>
+<script src="js/looks.js?v=2026.12.12-4"></script>
+<script src="js/quizgen.js?v=2026.12.12-4"></script>
+<script src="js/quiztools.js?v=2026.12.14-124"></script>
+<script src="js/progress.js?v=2026.12.12-4"></script>
+<script src="js/creep.js?v=2026.12.12-4"></script>
+<script src="js/events.js?v=2026.12.13-40"></script>
+<script src="js/kkoripyo.js?v=2026.12.12-4"></script>
+<script src="js/events_plus.js?v=2026.12.19-2"></script>
+<script src="js/biasfx.js?v=2026.12.13-83"></script>
+<script src="js/messenger.js?v=2026.12.19-1"></script>
+<script src="js/msgreply.js?v=2026.12.14-123"></script>
+<script src="js/dm.js?v=2026.12.19-1"></script>
+<script src="js/phonestory.js?v=2026.12.19-1"></script>
+<script src="js/dayevents.js?v=2026.12.14-127"></script>
+<script src="js/dayfx.js?v=2026.12.14-132"></script>
+<script src="js/story3.js?v=2026.12.13-90"></script>
+<script src="js/halluclore.js?v=2026.12.13-91"></script>
+<script src="js/parody.js?v=2026.12.13-70"></script>
+<script src="js/finals.js?v=2026.12.13-83"></script>
+<script src="js/mode.js?v=2026.12.14-135"></script>
+<script src="js/battle.js?v=2026.12.14-119"></script>
+<script src="js/notify.js?v=2026.12.13-83"></script>
+<script src="js/calcplus.js?v=2026.12.14-124"></script>
+<script src="js/escape.js?v=2026.12.13-107"></script>
+<script src="js/titlefx.js?v=2026.12.19-4"></script>
+<script src="js/hudfx.js?v=2026.12.14-138"></script>
+<script src="js/windows.js?v=2026.12.19-1"></script>
+<script src="js/dungeonfx.js?v=2026.12.14-123"></script>
+<script src="js/ash.js?v=2026.12.14-134"></script>
+<script src="js/crowd.js?v=2026.12.19-1"></script>
+<script src="js/onsen.js?v=2026.12.14-143"></script>
+<script src="js/commute.js?v=2026.12.14-142"></script>
+<script src="js/story4.js?v=2026.12.19-9"></script>
+<script src="js/pages.js?v=2026.12.14-139"></script>
+<script src="js/normal.js?v=2026.12.13-115"></script>
+<script src="js/pixelui.js?v=2026.12.12-7"></script>
+<script src="js/camfocus.js?v=2026.12.14-128"></script>
+<script src="js/perf.js?v=2026.12.12-4"></script>
+<script src="js/ctrlpos.js?v=2026.12.12-7"></script>
+<script src="js/install.js?v=2026.12.19-3"></script>
+<script src="js/myroom.js?v=2026.12.19-9"></script>
+<script src="js/pub.js?v=2026.12.19-9"></script>
+<script src="js/launch.js?v=2026.12.19-22"></script>
+<script src="js/selfx.js?v=2026.12.19-1"></script>
+<script src="js/lobbyback.js?v=2026.12.19-3"></script>
+<script src="js/itemget.js?v=2026.12.19-3"></script>
+<script src="js/uifix.js?v=2026.12.19-6"></script>
+<script src="js/boot.js?v=2026.12.13-11"></script>
+</body>
+</html>

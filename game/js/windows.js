@@ -9,7 +9,7 @@
   function spots(m) {
     if (cache[m.id]) return cache[m.id];
     const out = [];
-    if (m.theme === 'interior' && !m.dark && m.g && m.g.length > 4) {
+    if (m.theme === 'interior' && !m.dark && !m.noWin && m.g && m.g.length > 4) {
       const w = m.w || m.g[0].length, row = y => m.g[y] || [];
       const wall = x => row(0)[x] === '#' && row(1)[x] === '#';
       const n = Math.max(1, Math.round((w - 4) / 5));

@@ -1755,6 +1755,7 @@
     p_lantern: ['벨레스타력 212년 3월 10일 · 밤', '달그림자 안개숲 입구', '등불지기 한스가 수레 행렬 앞에서 등불을 껐다'],
     k_mist: ['같은 날 저녁', '남문 초소', '브루노와 한스가 안개숲 등불 이야기를 했다']
   };
+  window.ELSEWHERE_META = META;
   (function cardCss() {
     const st = document.createElement('style');
     st.textContent = `
@@ -2083,6 +2084,7 @@
     @keyframes mvPulse { 50% { box-shadow: 0 0 0 2px #2a1d2b, 0 0 0 9px rgba(255,216,77,0); } }
     .mapv .mk.npc { width: 7px; height: 7px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px #2a1d2b; opacity: .9; }
     .mapv .mk.lbl.school { background: rgba(40,70,150,.88); box-shadow: 0 0 0 1.5px #ffe14a; z-index: 2; }
+    .mapv .mk.lbl.pub { background: rgba(150,60,30,.92); box-shadow: 0 0 0 1.5px #ffd36a; z-index: 2; }
     .mapv .mk.lbl { transform: translate(-50%, -130%) scale(var(--inv, 1)); font: 800 11px 'Galmuri11', sans-serif; color: #fff; padding: 2px 6px; border-radius: 4px; background: rgba(20,14,28,.72); box-shadow: 0 0 0 1px rgba(255,236,170,.35); }
     .mapv .mk.lm { font: 800 10px 'Galmuri11', sans-serif; color: #ffe9a8; background: rgba(40,30,60,.78); padding: 1px 5px; border-radius: 99px; box-shadow: 0 0 0 1px #c9a55c; }
     .mapv .mk.pad { font: 800 10px 'Galmuri11', sans-serif; color: #fff; background: rgba(232,96,74,.85); padding: 1px 5px; border-radius: 99px; box-shadow: 0 0 0 1px #fff; }
@@ -2118,6 +2120,8 @@
     if (m.id === 'town' && typeof BUILDINGS !== 'undefined') BUILDINGS.forEach(b => { if (b.id === 'house' || !b.door || !b.name) return; mk('lbl', b.door[0] * TS + 8, b.door[1] * TS, esc(b.name)); });
     // 🏫 학당 (민가 하나가 학당이 된 것 · school.js)
     if (m.id === 'town' && window.SCHOOL_ID && MAPS[window.SCHOOL_ID] && MAPS[window.SCHOOL_ID].homeDoor) { const d = MAPS[window.SCHOOL_ID].homeDoor; mk('lbl school', d[0] * TS + 8, d[1] * TS, '🏫 벨레스타 학당'); }
+    // 🍺 선술집 (pub.js)
+    if (m.id === 'town' && MAPS.pub && MAPS.pub.homeDoor) { const d = MAPS.pub.homeDoor; mk('lbl pub', d[0] * TS + 8, d[1] * TS, '🍺 ' + esc(MAPS.pub.name || '선술집')); }
     (m.landmarks || []).forEach(l => { const lm = LANDMARKS.find(q => q.id === l.id); if (!lm) return; const seen = S.lmSeen && S.lmSeen[l.id]; mk('lm', (l.x + l.fw / 2) * TS, (l.y + l.fh) * TS + 4, seen ? '🗿 ' + esc(lm.n) : '🗿 ???'); });
     (m.jumpPads || []).forEach(p => mk('pad', p.x * TS + 8, p.y * TS + 8, '🦘'));
     mk('me', PLAYER.x * TS + 8, PLAYER.y * TS + 8);

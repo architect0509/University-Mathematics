@@ -2,96 +2,595 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script>/* 벨레스타 연대기 안에서 다른 화면으로 넘어갈 때 표시 (주소창 referrer가 비는 환경에서도 로비가 캐릭터 선택으로 튕기지 않게) */addEventListener('pagehide',function(){try{sessionStorage.setItem('hub_nav',String(Date.now()))}catch(e){}});</script>
+<script>/* 캐릭터 선택 창에서 캐릭터를 골라야 로비(메인 화면)로 들어옴 · 벨레스타 연대기 밖(첫 화면 등)에서 다시 들어오면 캐릭터 선택부터 */try{var nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;var rf=document.referrer||'';var inGame=rf&&rf.indexOf(location.origin)===0&&/\/game\//.test(rf.slice(location.origin.length));var hn=+sessionStorage.getItem('hub_nav')||0;sessionStorage.removeItem('hub_nav');if(hn&&Date.now()-hn<15000)inGame=true;if(nv==='navigate'&&!inGame)sessionStorage.removeItem('hub_picked');if(!sessionStorage.getItem('hub_picked'))location.replace('play.html?select=1')}catch(e){}</script>
 <script src="../js/thaniya-intro.js?v=2026.12.12-4" data-text="THANIYA PROJECT" data-once="session"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>벨레스타 연대기 · 확통허브 모험</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>벨레스타 연대기 · 로비</title>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap">
-<meta name="theme-color" content="#1a1220">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#121316">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="확률과 통계 2학기(추정·검정·범주형 자료분석)를 모험하며 배우는 탑다운 RPG">
+<meta name="apple-mobile-web-app-title" content="벨레스타">
+<meta name="description" content="확통허브 게임 로비 · 벨레스타 연대기 (확통 모드 · 일반 모드 · 내 방 · 업적)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="대학교 확통허브">
-<meta property="og:title" content="⚔ 벨레스타 연대기 · 확통 RPG">
+<meta property="og:title" content="벨레스타 연대기 · 확통 RPG">
 <meta property="og:description" content="표지판을 모아 던전의 결계를 열고, 문제로 수호자를 쓰러뜨려라. 확률과 통계를 RPG로!">
 <meta property="og:url" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/">
 <meta property="og:image" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/assets/og-image.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/assets/og-image.jpg">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="벨레스타">
-<link rel="stylesheet" href="css/game.css?v=2026.12.12-4">
-<link rel="stylesheet" href="css/pixel.css?v=2026.12.13-1">
-<link rel="stylesheet" href="css/mobile.css?v=2026.12.13-93">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* =====================================================================
+   * 벨레스타 연대기 — 로비 (game/index.html)
+   *  인디 게임 런처 톤: 1px 헤어라인과 여백, 따뜻한 차콜, 머스타드 + 소프트 라벤더, 메인 비주얼은 도트 하나
+   * ===================================================================== */
+  @font-face { font-family: 'Galmuri11'; src: url(assets/fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+  :root {
+    /* 표면 */
+    --bg: #121316;          /* 따뜻한 차콜 */
+    --bg-raised: #17181C;   /* 조금 떠 있는 면 (모달 · 입력칸) */
+    --bg-hover: rgba(236, 228, 210, .04);
+    /* 선 */
+    --hair: rgba(236, 228, 210, .08);
+    --hair-strong: rgba(236, 228, 210, .16);
+    /* 글자 */
+    --ink: #ECE6DA;
+    --ink-2: #A7A196;
+    --ink-3: #6E6A63;
+    /* 포인트 */
+    --amber: #C9A24A;       /* 머스타드/앰버: 주 행동 · 진행 */
+    --amber-hi: #D3AE58;
+    --amber-ink: #1A1508;
+    --amber-soft: rgba(201, 162, 74, .12);
+    --lav: #A99BD6;         /* 소프트 라벤더: 일반 모드 · 선택 표시 */
+    --lav-soft: rgba(169, 155, 214, .12);
+    --danger: #C9776A;
+    /* 모양 */
+    --r: 6px; --r-sm: 4px;
+    --pad: 20px;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --pixel: 'Galmuri11', var(--font);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .ic { width: 16px; height: 16px; flex-shrink: 0; }
 
-<style id="ld-clean">
-/* 로딩 화면: 배경 장면 + 가운데 아래 팁 한 줄 + 맨 아래 얇은 진행 막대 (깔끔하게) */
-#loading { background: #07040c !important; }
-#loading #ld-sky { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; image-rendering: pixelated; filter: brightness(.82) saturate(.9); animation: ldPan 30s ease-in-out infinite alternate; transform-origin: 50% 70%; }
-@keyframes ldPan { to { transform: scale(1.06) translateX(-1.5%); } }
-#loading::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(4,2,8,.15) 0%, rgba(4,2,8,0) 40%, rgba(4,2,8,.55) 78%, rgba(4,2,8,.85) 100%); }
-#loading .ld-moon, #loading .ld-dice, #loading .ld-coin, #loading .ld-card .logo, #loading .ld-curve { display: none !important; }
-#loading .ld-stars { opacity: .5; }
-#loading .ld-card { position: absolute !important; inset: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; z-index: 2; display: block !important; }
-#loading .ld-tipbox { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + clamp(34px, 9vh, 64px)); transform: translateX(-50%); width: min(880px, 90vw); margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; display: block !important; }
-#loading .ld-tipbox b { display: none !important; }
-#loading .ld-tipbox #load-tip { text-align: center !important; margin: 0 !important; padding: 0 !important; font: 500 clamp(13px, min(2vw, 3.4vh), 17px)/1.6 'Pretendard Variable', 'Pretendard', system-ui, sans-serif !important; color: #f4efe8 !important; text-shadow: 0 1px 2px rgba(0,0,0,.8); letter-spacing: .01em; word-break: keep-all; }
-#loading .ld-row { width: auto !important; position: absolute; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px); display: flex; justify-content: space-between; align-items: baseline; margin: 0 !important; }
-#loading #load-msg { font: 500 11.5px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.55) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#loading #load-pct { font: 600 13px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.85) !important; font-variant-numeric: tabular-nums; }
-#loading .barbox { position: absolute !important; left: 0; right: 0; bottom: max(0px, env(safe-area-inset-bottom)); height: 4px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: rgba(255,255,255,.06) !important; box-shadow: none !important; overflow: visible !important; }
-#loading #load-bar { height: 100% !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(232,90,20,.25), #e8641e 60%, #ffb347) !important; box-shadow: 0 0 10px rgba(255,140,40,.6) !important; position: relative; transition: width .3s ease-out; }
-#loading #load-bar::after { content: ''; position: absolute; right: -3px; top: 50%; width: 30px; height: 8px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 80% 50%, #fff4c8, #ffb347 40%, rgba(255,120,30,0) 75%); filter: blur(.5px); animation: ldFlick .5s ease-in-out infinite alternate; }
-@keyframes ldFlick { to { opacity: .7; width: 36px; } }
-#loading .ld-card::before, #loading .ld-card::after, #loading .barbox::after, #loading .barbox::before { display: none !important; }
-#loading .ld-tipbox { display: block !important; }
-@media (prefers-reduced-motion: reduce) { #loading #ld-sky, #loading #load-bar::after { animation: none; } }
+  /* ---------- 틀: 위 막대 · 본문 3단 · 하단 독 ---------- */
+  .app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 52px 1fr 44px; }
+  .bar { display: flex; align-items: center; gap: 18px; padding: 0 var(--pad); border-bottom: 1px solid var(--hair); min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .brand img { width: 22px; height: 22px; border-radius: 4px; }
+  .brand b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .brand span { color: var(--ink-3); font-size: 13px; }
+  .notice { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 18px; border-left: 1px solid var(--hair); height: 20px; color: var(--ink-2); font-size: 13px; }
+  .notice em { font-style: normal; color: var(--lav); font-weight: 700; flex-shrink: 0; }
+  .notice span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .3s; }
+  .tally { display: flex; align-items: center; height: 20px; }
+  .tally > * { display: flex; align-items: baseline; gap: 6px; padding: 0 14px; border-left: 1px solid var(--hair); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .tally b { font-size: 14px; color: var(--ink); font-weight: 700; }
+  .tally .snd { align-items: center; background: none; border: 0; border-left: 1px solid var(--hair); color: var(--ink-2); font: 600 12px var(--font); cursor: pointer; height: 20px; }
+  .tally .snd:hover { color: var(--ink); }
+  .tally .snd svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tally .snd.wait { color: var(--amber-hi); animation: sndp 1.4s ease-in-out infinite; } @keyframes sndp { 50% { opacity: .45; } }
+  .tally .snd .x { display: none; } .tally .snd.off { color: var(--ink-3); } .tally .snd.off .x { display: inline; } .tally .snd.off .w { display: none; }
+
+  .main { min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; }
+  .col { min-height: 0; overflow: auto; padding: 24px var(--pad); }
+  .col-l { border-right: 1px solid var(--hair); }
+  .col-r { border-left: 1px solid var(--hair); display: flex; flex-direction: column; }
+  .h { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; display: flex; align-items: center; justify-content: space-between; }
+  .h button { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .h button:hover { color: var(--ink); }
+  .sec + .sec { margin-top: 18px; }
+
+  /* ---------- 왼쪽: 캐릭터 · 모드별 진행도 ---------- */
+  .card-me { padding: 14px; border-radius: var(--r); background: rgba(236,228,210,.04); border: 1px solid var(--hair); }
+  .who { display: flex; gap: 14px; align-items: center; }
+  .face { position: relative; width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--r); overflow: hidden; display: grid; place-items: start center;
+    background: linear-gradient(#2a2440 0 62%, #2b2420 62% 100%); box-shadow: inset 0 0 0 1px rgba(236,228,210,.12); }
+  .face img { width: 100%; image-rendering: pixelated; margin-top: 4px; }
+  .who-n { min-width: 0; flex: 1; }
+  .who-n b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who-n b[role=button] { cursor: text; }
+  .who-n b[role=button]:hover { color: var(--amber-hi); }
+  .who-n b[role=button]::after { content: "✎"; margin-left: 6px; font-size: 12px; color: var(--ink-3); font-weight: 400; opacity: 0; transition: opacity .15s; }
+  .who-n b[role=button]:hover::after { opacity: 1; }
+  #name-edit { width: 100%; height: 28px; padding: 0 8px; font: 800 17px var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--amber); border-radius: var(--r-sm); outline: none; }
+  .badges { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 3px; background: rgba(236,228,210,.10); color: var(--ink); white-space: nowrap; }
+  .badge.lv { background: rgba(201,162,74,.22); color: #F0CF7A; }
+  .ch:has(+ .ch-prog) { border-bottom: 0; padding-bottom: 10px; }
+  /* 챕터 접기 · 펼치기 */
+  .chw { border-bottom: 1px solid var(--hair); }
+  .ch-hd { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 4px; text-align: left; }
+  .ch-hd .ch-k { flex: none; min-width: 54px; }
+  .ch-hd .ch-ht { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-hd .ch-hs { flex: none; font-size: 12px; color: var(--ink-3); white-space: nowrap; } .ch-hd .ch-hs b { color: var(--amber); font-weight: 700; }
+  .ch-cv { flex: none; width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s; }
+  .chw.open .ch-cv { transform: rotate(-135deg) translate(-2px, -2px); border-color: var(--amber); }
+  .ch-hd:hover .ch-ht { color: #fff; }
+  .chw.lockw .ch-hd { opacity: .45; } .chw.lockw .ch-hd .ch-k { color: var(--ink-3); }
+  .ch-bd { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.3,0,.2,1); }
+  .chw.open .ch-bd { grid-template-rows: 1fr; }
+  .ch-in { min-height: 0; overflow: hidden; }
+  .chw .ch { padding-top: 0; border-bottom: 0; } .chw .ch .ch-k, .chw .ch .ch-t { display: none; } .chw .ch .ch-d { margin-top: 0; }
+  .chw .ch-prog { border-bottom: 0; }
+  .chw:not(.open) .ch-in { visibility: hidden; transition: visibility 0s .3s; }
+  .ch-prog { padding: 0 0 16px; border-bottom: 1px solid var(--hair); } .ch-prog .mode { margin-left: 212px; }
+  @media (max-width: 860px) { .ch-prog .mode { margin-left: 0; } }
+  .slots { margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .name-row[hidden] { display: none !important; }
+  .slots .swap { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: var(--r-sm); background: rgba(236,228,210,.06); border: 1px solid var(--hair-strong); color: var(--ink); font-size: 14px; font-weight: 700; transition: background .15s, border-color .15s; }
+  .slots .swap:hover { background: rgba(201,162,74,.14); border-color: rgba(201,162,74,.5); }
+  .slots .swap svg { width: 18px; height: 18px; fill: none; stroke: var(--amber-hi); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .slots .swap span { flex: 1; }
+  .slots .swap em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .slots button { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: var(--r-sm); background: rgba(236,228,210,.05); border: 1px solid var(--hair-strong); color: var(--ink); transition: background .15s, border-color .15s, color .15s; min-width: 0; text-align: left; }
+  .slots button i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 3px; background: rgba(236,228,210,.10); font: 700 12px var(--font); font-style: normal; color: var(--ink-2); }
+  .slots button span { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slots button.empty span { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+  .slots button:hover { background: rgba(236,228,210,.07); color: var(--ink); }
+  .slots button.on { background: rgba(201,162,74,.18); border-color: var(--amber); color: #fff; }
+  .slots button.on i { background: var(--amber); color: var(--amber-ink); }
+
+  #modes { display: flex; flex-direction: column; gap: 10px; }
+  .mode { padding: 14px; border-radius: var(--r); background: var(--tint); border: 1px solid var(--tint-bd); }
+  .mode-h { display: flex; align-items: center; gap: 8px; }
+  .mode-h b { font-size: 14px; font-weight: 700; }
+  .mode-h i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .mode-h .pct { margin-left: auto; font-size: 22px; font-weight: 800; line-height: 1; }
+  .mode-h .pct small { font-size: 12px; color: var(--ink-3); font-weight: 600; margin-left: 1px; }
+  .track { margin-top: 10px; height: 4px; border-radius: 2px; background: rgba(236,228,210,.08); overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; background: var(--c); border-radius: inherit; transition: width .6s ease; }
+  .dl { margin: 12px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .dl div { padding: 6px 0 5px; border-radius: var(--r-sm); background: rgba(18,19,22,.35); text-align: center; }
+  .dl dt { font-size: 10.5px; color: var(--ink-3); }
+  .dl dd { margin: 1px 0 0; font-size: 15px; font-weight: 700; }
+  .mode-f { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .mode-f span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reset { font-size: 11.5px; font-weight: 600; color: var(--ink-3); padding: 3px 8px; border-radius: 3px; border: 1px solid var(--hair-strong); transition: color .15s, border-color .15s, background .15s; }
+  .reset:hover { color: var(--danger); border-color: rgba(201,119,106,.5); background: rgba(201,119,106,.08); }
+  .cpbtn { font-size: 11.5px; font-weight: 600; color: var(--ink-2); padding: 3px 8px; border-radius: 3px; border: 1px solid rgba(169,155,214,.35); background: rgba(169,155,214,.08); transition: color .15s, border-color .15s, background .15s; }
+  .cpbtn:hover { color: var(--ink); border-color: rgba(169,155,214,.6); background: rgba(169,155,214,.16); }
+  /* 이전 지점 창 */
+  #m-cp .sheet { width: min(640px, 100%); height: min(600px, 100%); }
+  #m-cp .sheet-b { flex: 1; min-height: 0; overflow-y: auto; padding-top: 12px; }
+  .cp-list { display: grid; gap: 8px; }
+  .cp { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--hair); background: rgba(236,228,210,.03); }
+  .cp .n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px; background: rgba(169,155,214,.14); color: var(--lav); font-weight: 800; font-size: 13px; }
+  .cp.bk .n { background: rgba(201,162,74,.14); color: var(--amber); }
+  .cp b { display: block; font-size: 14px; } .cp span { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cp small { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .cp > div { min-width: 0; }
+  .cp button { height: 32px; padding: 0 12px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 700; color: #17141f; background: var(--lav); white-space: nowrap; }
+  .cp button:hover { filter: brightness(1.08); }
+  .cp-empty { padding: 30px 6px; color: var(--ink-3); font-size: 14px; line-height: 1.7; }
+  .cp-note { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-3); }
+  .mode.empty .pct, .mode.empty .dl { opacity: .45; }
+  .mode.m-stat { --c: var(--amber); --tint: rgba(201,162,74,.07); --tint-bd: rgba(201,162,74,.16); }
+  .mode.m-normal { --c: var(--lav); --tint: rgba(169,155,214,.07); --tint-bd: rgba(169,155,214,.16); }
+
+  .links { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .links a { display: flex; justify-content: center; padding: 9px 6px; white-space: nowrap; border-radius: var(--r-sm); background: rgba(236,228,210,.04); border: 1px solid var(--hair); font-size: 13.5px; font-weight: 700; transition: background .15s, border-color .15s; }
+  .links a span { color: var(--ink-3); font-size: 11px; font-weight: 500; }
+  .links a:hover { background: rgba(236,228,210,.08); border-color: var(--hair-strong); }
+
+  /* ---------- 가운데: 도트 무대 ---------- */
+  .stage { position: relative; min-height: 0; overflow: hidden; background: #0f0d18; }
+  #room-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; image-rendering: pixelated; filter: brightness(.8) saturate(.95); }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,170,80,.10), transparent 60%), radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(18,19,22,.6)); }
+  @keyframes pan { from { transform: scale(1.02); } to { transform: scale(1.08) translateX(-1.5%); } }
+  .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(18,19,22,.92)); pointer-events: none; }
+  .hero { position: absolute; z-index: 1; left: 50%; bottom: 128px; transform: translateX(-50%); image-rendering: pixelated; height: 234px; }
+  .hero-shadow { position: absolute; z-index: 0; left: 50%; bottom: 122px; width: 96px; height: 12px; transform: translateX(-50%); background: rgba(0,0,0,.45); }
+  /* 게임으로 들어가는 연출 */
+  .stage { transition: transform 1.1s cubic-bezier(.5,0,.2,1); }
+  body.going .stage { transform: scale(1.9); }
+  body.going .hero { animation: heroHop .5s cubic-bezier(.3,.8,.4,1) 2; }
+  body.going .col-l, body.going .col-r, body.going .bar, body.going .dock { opacity: 0; transition: opacity .45s; }
+  body.going .cap { opacity: 0; transition: opacity .3s; }
+  @keyframes heroHop { 0%, 100% { transform: translateX(-50%) translateY(0); } 45% { transform: translateX(-50%) translateY(-22px); } }
+  #iris { position: fixed; inset: 0; z-index: 200; pointer-events: all; }
+  .cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 18px 28px 22px; display: flex; align-items: flex-end; gap: 24px; }
+  .cap-t { flex: 1; min-width: 0; }
+  .cap-k { font-size: 12px; color: var(--amber); font-weight: 700; }
+  .cap-t h1 { margin: 4px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .cap-t p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); max-width: 60ch; }
+  .cap-m { display: flex; gap: 20px; flex-shrink: 0; }
+  .cap-m div { text-align: right; }
+  .cap-m small { display: block; font-size: 11px; color: var(--ink-3); }
+  .cap-m b { font-size: 16px; }
+
+  /* ---------- 오른쪽: 메뉴 ---------- */
+  .start { display: block; width: 100%; text-align: left; padding: 18px 18px 16px; border-radius: var(--r); background: var(--amber); color: var(--amber-ink); transition: background .15s; }
+  .start:hover { background: var(--amber-hi); }
+  .start:active { transform: translateY(1px); }
+  .start b { display: flex; align-items: center; justify-content: space-between; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .start span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; font-size: 13px; color: rgba(26,21,8,.72); font-weight: 600; }
+  .menu { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .mi { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: var(--r); background: var(--bg-btn, rgba(236,228,210,.06)); border: 1px solid var(--bd-btn, rgba(236,228,210,.08)); transition: background .15s, border-color .15s; }
+  .mi:hover { background: var(--bg-btn-hi, rgba(236,228,210,.1)); }
+  .mi:active { transform: translateY(1px); }
+  .mi .mk { width: 3px; align-self: stretch; background: var(--c, var(--hair-strong)); border-radius: 1px; }
+  .mi .mt { flex: 1; min-width: 0; }
+  .mi .mt b { display: block; font-size: 16px; font-weight: 700; }
+  .mi .mt span { display: block; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mi .mv { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .mi .mv b { color: var(--ink); font-weight: 700; }
+  .mi.m-normal { --bg-btn: rgba(169,155,214,.16); --bg-btn-hi: rgba(169,155,214,.24); --bd-btn: rgba(169,155,214,.22); }
+  .mi.m-room { --bg-btn: rgba(236,228,210,.07); --bg-btn-hi: rgba(236,228,210,.12); --bd-btn: rgba(236,228,210,.12); }
+  .mi.m-ach { --bg-btn: rgba(201,162,74,.14); --bg-btn-hi: rgba(201,162,74,.22); --bd-btn: rgba(201,162,74,.22); }
+  .mi.m-normal .mv, .mi.m-ach .mv, .mi.m-duel .mv { color: var(--ink-2); }
+  .mi.m-duel { --bg-btn: rgba(216,100,79,.14); --bg-btn-hi: rgba(216,100,79,.22); --bd-btn: rgba(216,100,79,.24); }
+  #m-duel .sheet { width: min(1100px, 100%); height: min(760px, 100%); }
+  #m-duel iframe { flex: 1; width: 100%; border: 0; background: #0c0a0e; }
+  /* 모바일: 내 방 · 진검승부는 화면 전체로 (오른쪽 위 ✕ 버튼만 남김) */
+  @media (max-width: 860px), (max-height: 520px) {
+    #m-room, #m-duel { padding: 0; }
+    #m-room .sheet, #m-duel .sheet { position: relative; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border-radius: 0; border: 0; }
+    #m-room .sheet-h, #m-duel .sheet-h { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); z-index: 3; padding: 0; border: 0; background: none; }
+    #m-room .sheet-h > div, #m-duel .sheet-h > div { display: none; }
+    #m-room .sheet-h .x, #m-duel .sheet-h .x { width: 38px; height: 38px; border-radius: 10px; background: rgba(18,14,24,.82); color: #fff; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 4px 12px rgba(0,0,0,.4); font-size: 16px; }
+  }
+  .menu-sub { margin-top: auto; padding-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ghost { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 1px solid var(--hair-strong); border-radius: var(--r-sm); font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s; }
+  .ghost:hover { background: var(--bg-hover); border-color: rgba(236,228,210,.28); }
+
+  /* ---------- 하단 독 ---------- */
+  .dock { display: flex; align-items: center; gap: 4px; padding: 0 calc(var(--pad) - 10px); border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dock a, .dock button { padding: 6px 10px; border-radius: var(--r-sm); }
+  .dock a:hover, .dock button:hover { color: var(--ink); background: var(--bg-hover); }
+  .dock .sp { flex: 1; }
+  .dock .note { color: var(--ink-3); padding: 0 10px; }
+  .dock .th { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--hair); border-radius: 0; padding-left: 14px; }
+  .dock .th img { width: 18px; height: 18px; border-radius: 3px; }
+  .dock .th b { color: var(--ink); font-weight: 700; }
+
+  /* ---------- 창 ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(10,10,12,.72); opacity: 0; pointer-events: none; transition: opacity .18s; }
+  .modal.on { opacity: 1; pointer-events: auto; }
+  .sheet { width: min(860px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--bg-raised); border: 1px solid var(--hair-strong); border-radius: var(--r); overflow: hidden; }
+  .sheet-h { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--hair); }
+  .sheet-h h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .sheet-h p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .sheet-h > div:first-child { flex: 1; min-width: 0; }
+  .x { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--hair-strong); border-radius: var(--r-sm); color: var(--ink-2); }
+  .x:hover { color: var(--ink); background: var(--bg-hover); }
+  .sheet-b { padding: 4px 20px 20px; overflow: auto; }
+  .tabs { display: flex; gap: 18px; }
+  .tabs button { position: relative; padding: 6px 0; font-size: 13.5px; font-weight: 700; color: var(--ink-3); }
+  .tabs button:hover { color: var(--ink-2); }
+  .tabs button.on { color: var(--ink); }
+  .tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--lav); }
+  .tabs button em { font-style: normal; color: var(--ink-3); font-weight: 600; margin-left: 4px; }
+
+  /* 챕터 줄 */
+  .ch { display: grid; grid-template-columns: 192px 1fr auto; gap: 20px; align-items: center; width: 100%; text-align: left; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+  .ch-art { width: 192px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); border: 1px solid var(--hair); overflow: hidden; background: #0f0d18; }
+  .ch-art canvas { width: 100%; height: 100%; display: block; object-fit: cover; image-rendering: pixelated; }
+  .ch-k { font-size: 12px; font-weight: 700; color: var(--amber); }
+  .ch-t { margin-top: 2px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .ch-d { margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+  .ch-m { margin-top: 8px; display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; }
+  .ch-m b { color: var(--ink-2); font-weight: 600; }
+  .ch-go { height: 40px; padding: 0 18px; border-radius: var(--r-sm); background: var(--amber); color: var(--amber-ink); font-weight: 800; font-size: 14px; display: flex; align-items: center; white-space: nowrap; }
+  button.ch:hover .ch-go { background: var(--amber-hi); }
+  button.ch:hover .ch-t { color: #fff; }
+  .ch.lock { opacity: .4; cursor: not-allowed; }
+  .ch.lock .ch-k { color: var(--ink-3); }
+  .ch.lock .ch-art { filter: grayscale(1) brightness(.6); }
+  .ch.lock .ch-go { background: none; border: 1px solid var(--hair-strong); color: var(--ink-3); font-weight: 600; }
+  .mode-note { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-3); }
+  .name-row { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
+  .name-row label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .name-row input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--hair-strong); background: var(--bg); color: var(--ink); font: inherit; outline: none; }
+  .name-row input:focus { border-color: var(--amber); }
+
+  /* 업적 */
+  .ach-wrap { display: grid; grid-template-columns: 180px 1fr; gap: 24px; padding-top: 16px; }
+  .ach-side button { display: block; width: 100%; text-align: left; padding: 10px 0 10px 12px; border-left: 2px solid var(--hair); }
+  .ach-side button b { display: block; font-size: 14px; }
+  .ach-side button span { font-size: 12px; color: var(--ink-3); }
+  .ach-side button.on { border-left-color: var(--amber); }
+  .ach-side button.lock { opacity: .4; cursor: not-allowed; }
+  .ach-sum { margin: 18px 0 0 12px; }
+  .ach-sum b { font-size: 28px; font-weight: 800; }
+  .ach-sum span { display: block; font-size: 12px; color: var(--ink-3); }
+  .ach-sum .track { --c: var(--amber); }
+  .ach-list { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .ac { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+  .ac i { width: 10px; height: 10px; margin-top: 5px; flex-shrink: 0; border: 1px solid var(--hair-strong); border-radius: 1px; }
+  .ac.on i { background: var(--amber); border-color: var(--amber); }
+  .ac b { display: block; font-size: 14px; font-weight: 700; }
+  .ac span { display: block; font-size: 12px; color: var(--ink-3); }
+  .ac:not(.on) b { color: var(--ink-2); font-weight: 600; }
+  .ac .by { color: var(--amber); }
+  .empty-ch { padding: 40px 0; color: var(--ink-3); font-size: 14px; }
+
+  /* 왼쪽 패널: 기록 (업적 · 회상 앨범) */
+  .h > span { font-weight: 500; font-size: 11px; color: var(--ink-3); opacity: .8; }
+  .recs { display: grid; gap: 8px; }
+  .rec { position: relative; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 11px 12px 13px; border-radius: var(--r-sm); background: var(--rb); border: 1px solid var(--rbd); overflow: hidden; transition: background .15s, border-color .15s; }
+  .rec:hover { background: var(--rbh); border-color: var(--hair-strong); }
+  .rec:active { transform: translateY(1px); }
+  .rec.r-ach { --rc: var(--amber); --rb: rgba(201,162,74,.1); --rbh: rgba(201,162,74,.17); --rbd: rgba(201,162,74,.2); }
+  .rec.r-alb { --rc: var(--lav); --rb: rgba(169,155,214,.1); --rbh: rgba(169,155,214,.17); --rbd: rgba(169,155,214,.2); }
+  .rec .ri { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px; background: rgba(0,0,0,.25); border: 1px solid var(--rbd); }
+  .rec .ri svg { width: 18px; height: 18px; fill: none; stroke: var(--rc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rec .rt { min-width: 0; } .rec .rt b { display: block; font-size: 14.5px; font-weight: 700; }
+  .rec .rt span { display: block; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec .rv { font-size: 12px; color: var(--ink-3); white-space: nowrap; } .rec .rv b { color: var(--ink); font-size: 14px; }
+  .rec .rbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.25); } .rec .rbar i { display: block; height: 100%; width: 0; background: var(--rc); transition: width .4s; }
+
+  /* 회상 앨범 창 */
+  #m-album .sheet { height: min(620px, 100%); width: min(980px, 100%); }
+  #m-album .sheet-b { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }
+  #m-album .ach-wrap { flex: 1; min-height: 0; } #m-album .ach-sum .track { --c: var(--lav); }
+  #alb-main { display: flex; flex-direction: column; min-height: 0; }
+  .alb-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .alb-top .tabs { margin-right: auto; }
+  .alb-all { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r-sm); background: var(--lav); color: #17141f; font-weight: 800; font-size: 13px; }
+  .alb-all:disabled { opacity: .35; cursor: not-allowed; } .alb-all svg { width: 12px; height: 12px; fill: currentColor; }
+  .alb-grid { flex: 1; min-height: 0; overflow-y: auto; margin: 12px -6px 0 0; padding: 0 10px 16px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-content: start; grid-auto-rows: max-content; }
+  .alb { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 104px; padding: 12px 14px; text-align: left; border-radius: var(--r-sm); border: 1px solid var(--hair); background: linear-gradient(180deg, rgba(169,155,214,.08), rgba(236,228,210,.02)); }
+  .alb.past { background: linear-gradient(180deg, rgba(201,162,74,.12), rgba(236,228,210,.02)); }
+  .alb:not(.lock):hover { border-color: var(--hair-strong); background-color: rgba(236,228,210,.05); }
+  .alb .k { font-size: 11px; letter-spacing: .08em; color: var(--lav); } .alb.past .k { color: var(--amber); }
+  .alb b { font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .alb small { font-size: 11.5px; color: var(--ink-3); }
+  .alb .pl { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-3); }
+  .alb .pl em { font-style: normal; color: var(--ink-2); font-weight: 700; } .alb:not(.lock):hover .pl em { color: var(--ink); }
+  .alb.lock { cursor: default; border-style: dashed; background: rgba(0,0,0,.12); } .alb.lock b, .alb.lock .k { color: var(--ink-3); }
+  #m-albplay .sheet { width: min(1040px, 100%); height: min(700px, 100%); }
+  #m-albplay iframe { flex: 1; width: 100%; border: 0; background: #0c0a0e; }
+
+  /* 내 방 */
+  #m-room .sheet { width: min(1040px, 100%); height: min(740px, 100%); }
+  /* 업적 창: 높이를 줄이고, 목록만 안에서 스크롤 */
+  #m-ach .sheet { height: min(580px, 100%); }
+  #m-ach .sheet-b { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }
+  #m-ach .ach-wrap { flex: 1; min-height: 0; }
+  #ach-main { display: flex; flex-direction: column; min-height: 0; }
+  #ach-main .ach-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 16px 0; margin-right: -6px; }
+  /* 스크롤바: 차콜 위 가는 앰버 막대 (게임 런처 느낌) */
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.55) transparent; } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(201,162,74,.38); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; min-height: 40px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(211,174,88,.75); background-clip: padding-box; border: 3px solid transparent; }
+  ::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  #m-room iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+
+  /* 확인 창 */
+  #m-ask .sheet { width: min(400px, 100%); }
+  #m-ask .sheet-b { padding: 16px 20px 20px; }
+  #m-ask p { margin: 0; color: var(--ink-2); font-size: 14px; white-space: pre-line; }
+  .ask-btns { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+  .ask-btns button { height: 36px; padding: 0 16px; border-radius: var(--r-sm); font-weight: 700; font-size: 13.5px; }
+  .ask-btns .no { border: 1px solid var(--hair-strong); }
+  .ask-btns .yes { background: var(--danger); color: #1b0f0c; }
+  .ask-btns .yes.go { background: var(--lav); color: #17141f; }
+
+  /* ---------- 화면 크기별 ---------- */
+  @media (max-width: 1120px) { .main { grid-template-columns: 250px minmax(0, 1fr) 300px; } .tally .opt, .notice { display: none; } .bar { justify-content: space-between; } }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100dvh; grid-template-rows: 52px auto auto; }
+    .main { grid-template-columns: 1fr; }
+    .stage { order: -1; height: 56vh; min-height: 340px; }
+    .col { overflow: visible; }
+    .col-l, .col-r { border: 0; border-top: 1px solid var(--hair); }
+    .menu-sub { margin-top: 16px; }
+    .cap { padding: 14px 18px 16px; } .cap-t h1 { font-size: 22px; } .cap-m { display: none; }
+    .col-r { order: 0; } .col-l { order: 1; }
+    .hero { height: 156px; bottom: 132px; } .hero-shadow { bottom: 126px; width: 64px; }
+    .dock { flex-wrap: wrap; height: auto; padding: 8px 10px; } .dock .sp { display: none; }
+    .ch { grid-template-columns: 120px 1fr; } .ch-art { width: 120px; } .ch-go { grid-column: 1 / -1; justify-content: center; }
+    .ach-wrap { grid-template-columns: 1fr; } .ach-side { display: flex; gap: 16px; } .ach-side button { width: auto; } .ach-sum { margin: 0 0 0 auto; text-align: right; }
+    .ach-list { grid-template-columns: 1fr; }
+  }
+  /* 휴대폰 가로 (낮은 화면) */
+  @media (max-height: 520px) and (min-width: 600px) {
+    body { overflow: hidden; }
+    .app { height: 100dvh; grid-template-rows: 40px 1fr 34px; }
+    .main { grid-template-columns: 220px minmax(0, 1fr) 250px; }
+    .stage, .col-r, .col-l { order: 0; } .stage { height: auto; min-height: 0; }
+    .col { overflow: auto; padding: 12px 14px; }
+    .col-l { border-right: 1px solid var(--hair); border-top: 0; } .col-r { border-left: 1px solid var(--hair); border-top: 0; }
+    .notice, .tally .opt { display: none; }
+    .card-me { padding: 10px; } .face { width: 40px; height: 40px; } .who-n b { font-size: 16px; } .badges { margin-top: 3px; } .slots { margin-top: 8px; gap: 4px; } .slots button { height: 30px; padding: 0 8px; } .slots button span { font-size: 12.5px; }
+    .sec + .sec { margin-top: 12px; } #modes { gap: 6px; } .mode { padding: 8px 10px; } .mode-h .pct { font-size: 17px; } .track { margin-top: 6px; } .dl { display: none; } .mode-f { margin-top: 6px; }
+    .links { display: none; }
+    .start { padding: 10px 12px; } .start b { font-size: 17px; } .start span { font-size: 11.5px; }
+    .menu { margin-top: 6px; gap: 6px; } .mi { padding: 8px 10px; } .mi .mt b { font-size: 14px; } .mi .mt span { font-size: 11px; }
+    .menu-sub { padding-top: 10px; } .ghost { height: 32px; }
+    .hero { height: 117px; bottom: 74px; } .hero-shadow { bottom: 70px; width: 48px; height: 8px; }
+    .cap { padding: 10px 16px 12px; } .cap-t h1 { font-size: 18px; } .cap-t p { display: none; } .cap-m { display: none; }
+    .dock { flex-wrap: nowrap; padding: 0 6px; } .dock .note { display: none; }
+    /* 줄바꿈 없이 · 글씨 한 단계 작게 */
+    .col-l, .col-r, .bar, .dock { font-size: 12px; }
+    .col-l *, .col-r *, .bar *, .dock * { white-space: nowrap; }
+    .col-l b, .col-l span, .col-l small, .col-l em, .col-r b, .col-r span, .col-r small { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .who-n b { font-size: 14px; } .slots button span, .swap span { font-size: 11.5px; } .swap em { font-size: 10.5px; }
+    .start b { font-size: 15px; } .start span { font-size: 10.5px; } .mi .mt b { font-size: 12.5px; } .mi .mt span { font-size: 10px; }
+    .sec-h, .sec h3, .sec-t { font-size: 10.5px; } .dock a, .dock span, .dock b { font-size: 11px; } .bar { font-size: 11.5px; }
+    /* 기록 카드 (업적 · 회상 앨범): 잘리는 설명 대신 제목 아래에 개수 */
+    .rec { grid-template-columns: 28px minmax(0, 1fr); gap: 1px 9px; padding: 8px 10px 10px; }
+    .rec .ri { width: 28px; height: 28px; grid-row: 1 / span 2; } .rec .ri svg { width: 15px; height: 15px; }
+    .rec .rt span { display: none; } .rec .rt b { font-size: 13px; }
+    .rec .rv { grid-column: 2; grid-row: 2; font-size: 10.5px; } .rec .rv b { font-size: 12px; }
+    /* 가운데 방 · 캐릭터를 작게: 방 전체가 보이게 */
+    #room-bg { object-fit: contain; object-position: 50% 35%; }
+    .hero { height: 84px; bottom: auto; top: calc(35% + 28px); } .hero-shadow { bottom: auto; top: calc(35% + 108px); width: 36px; height: 6px; }
+  }
+
+</style>
+<script>try { if (sessionStorage.getItem('hub_back') === '1') { document.documentElement.dataset.back = '1'; window.__hubBack = true; } if (sessionStorage.getItem('hub_sel') === '1') { document.documentElement.dataset.back = '1'; document.documentElement.dataset.fromsel = '1'; } } catch (e) {}</script>
+<style>html[data-back="1"] body::after { content: ''; position: fixed; inset: 0; background: #000; z-index: 199; pointer-events: none; }
+  body.backin .stage { transition: none !important; }
+  body.backin.land .stage { transition: transform 1.15s cubic-bezier(.3,0,.2,1) !important; transform: none !important; }
+  body.backin .col-l, body.backin .col-r, body.backin .bar, body.backin .dock { opacity: 0; }
+  body.backin.land .col-l, body.backin.land .col-r, body.backin.land .bar, body.backin.land .dock { opacity: 1; transition: opacity .5s .7s; }
+  body.backin.land .hero { animation: heroHop .5s cubic-bezier(.3,.8,.4,1) .75s 1; }
+  /* 캐릭터 선택에서 왔을 때: 캐릭터가 위에서 내려서며 살짝 눌렸다 펴진다 */
+  body.backin.fromsel .hero { opacity: 0; }
+  body.backin.fromsel.land .hero { opacity: 1; animation: heroDrop .75s cubic-bezier(.3,0,.3,1) .35s both; }
+  @keyframes heroDrop { 0% { opacity: 0; transform: translateX(-50%) translateY(-120px); } 55% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08, .9); } 75% { transform: translateX(-50%) translateY(-6px) scale(.97, 1.04); } 100% { opacity: 1; transform: translateX(-50%) translateY(0); } }
+</style>
+<style id="no-caret">/* 글씨 위에 텍스트 커서(I자)·깜빡이는 캐럿이 뜨지 않게. 입력 칸만 예외 */
+  html { cursor: default; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body, body * { caret-color: transparent; }
+  input, textarea, select, [contenteditable="true"], [contenteditable=""] { cursor: text; -webkit-user-select: text; user-select: text; caret-color: auto !important; }
+  input[type="range"], input[type="checkbox"], input[type="radio"], select { cursor: pointer; }
+  a[href], button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
 </style>
 </head>
 <body>
-<div id="rotate"><div class="ph"></div><b>가로로 돌려 주세요</b><p>벨레스타 연대기는 가로 화면 전용이에요.<br>휴대폰을 옆으로 눕히면 바로 시작돼요.</p><button id="rotate-btn" type="button">⛶ 전체화면 · 가로로 고정</button></div>
-<canvas id="game"></canvas>
-<div id="fx"></div><div id="grain"></div><div id="fade"></div>
-
-<!-- 로딩 화면 -->
-<div id="loading">
-  <canvas id="ld-sky" width="320" height="180" aria-hidden="true"></canvas>
-  <div class="ld-stars"></div><div class="ld-stars s2"></div>
-  <div class="ld-moon"></div>
-  <div class="ld-card">
-    <div class="logo"><div class="k">벨레스타 연대기</div><div class="s">흔들리는 분포 · 확통허브 2학기</div></div>
-    <div class="ld-curve">
-      <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="ldFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a93b" stop-opacity=".55"/></linearGradient>
-          <clipPath id="ldClip"><rect id="ld-clip" x="0" y="0" width="0" height="110"/></clipPath>
-        </defs>
-        <path class="ld-axis" d="M6 100H314"/>
-        <path class="ld-ghost" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100Z"/>
-        <path class="ld-area" clip-path="url(#ldClip)" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100Z"/>
-        <path class="ld-line" d="M6 100C70 100 105 96 130 60S150 8 160 8 175 24 190 60 250 100 314 100"/>
-        <path class="ld-mu" d="M160 8V100"/>
-        <text x="160" y="108" text-anchor="middle">μ</text>
-      </svg>
-      <svg class="walker" id="ld-walker" viewBox="0 0 16 16" shape-rendering="crispEdges"><g id="lw"><rect x="5" y="2" width="6" height="2" fill="#3e2766"/><rect x="3" y="4" width="10" height="1" fill="#3e2766"/><rect x="6" y="0" width="3" height="2" fill="#3e2766"/><rect x="5" y="5" width="6" height="4" fill="#ffe0c4"/><rect x="6" y="6" width="1" height="2" fill="#2a1d2b"/><rect x="9" y="6" width="1" height="2" fill="#2a1d2b"/><rect x="5" y="9" width="6" height="4" fill="#5b3fa0"/><rect x="5" y="13" width="2" height="2" fill="#5a3a2a"><animate attributeName="y" values="13;12;13" dur=".4s" repeatCount="indefinite"/></rect><rect x="9" y="13" width="2" height="2" fill="#5a3a2a"><animate attributeName="y" values="12;13;12" dur=".4s" repeatCount="indefinite"/></rect></g></svg>
+<div class="app">
+  <!-- 위 막대 -->
+  <header class="bar">
+    <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>확통 RPG · 로비</span></a>
+    <div class="notice" aria-live="polite"><em>공지</em><span id="notice"></span></div>
+    <div class="tally">
+      <div title="모든 캐릭터에서 달성한 업적">업적 <b class="num" id="t-ach">0</b><span id="t-acht">/ 0</span></div>
+      <div class="opt" title="지금 캐릭터의 골드 (확통 모드)">골드 <b class="num" id="t-gold">0</b></div>
+      <button type="button" class="snd" id="snd" title="로비 음악 끄기" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg><span>음악</span></button>
     </div>
-    <div class="ld-row"><div id="load-msg">불러오는 중…</div><div id="load-pct">0%</div></div>
-    <div class="barbox"><div id="load-bar"></div></div>
-    <div class="ld-tipbox"><b>TIP</b><div id="load-tip"></div></div>
-  </div>
-  <div class="ld-dice">⚀</div><div class="ld-dice d2">⚄</div><div class="ld-coin"></div>
+  </header>
+
+  <main class="main">
+    <!-- 왼쪽: 캐릭터와 모드별 진행도 -->
+    <aside class="col col-l">
+      <section class="sec card-me">
+        <div class="who">
+          <div class="face"><img id="face" alt="" src="assets/sprites/hero_default_0.png"></div>
+          <div class="who-n"><b id="name" title="눌러서 이름 바꾸기" tabindex="0" role="button">새 모험가</b><input id="name-edit" maxlength="10" hidden aria-label="캐릭터 이름"><div class="badges" id="who-sub"></div></div>
+        </div>
+        <div class="slots" id="slots"></div>
+      </section>
+      <section class="sec">
+        <h3 class="h">기록 <span>모든 캐릭터</span></h3>
+        <div class="recs">
+          <button type="button" class="rec r-ach" data-open="ach"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg></i><span class="rt"><b>업적</b><span>챕터별로 모아 보기</span></span><span class="rv num" id="mv-a"><b>0</b> / 0</span><span class="rbar"><i id="rb-a"></i></span></button>
+          <button type="button" class="rec r-alb" data-open="album"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></i><span class="rt"><b>회상 앨범</b><span>본 장면을 챕터별로 몰아보기</span></span><span class="rv num" id="mv-al"><b>0</b> / 0</span><span class="rbar"><i id="rb-al"></i></span></button>
+        </div>
+      </section>
+      <section class="sec">
+        <h3 class="h">공부</h3>
+        <nav class="links">
+          <a href="../study.html">확률과 통계 개념공부</a>
+        </nav>
+      </section>
+    </aside>
+
+    <!-- 가운데: 도트 무대 -->
+    <section class="stage" aria-label="지금 챕터">
+      <img id="room-bg" src="assets/sprites/lobby_room.png" alt="" aria-hidden="true">
+      <i class="hero-shadow"></i>
+      <img class="hero" id="hero" alt="내 캐릭터" src="assets/sprites/hero_default_0.png">
+      <div class="cap">
+        <div class="cap-t">
+          <div class="cap-k">벨레스타 연대기 · 챕터 1</div>
+          <h1>흔들리는 분포</h1>
+          <p>전쟁의 전조 — 추정 · 검정 · 범주형 자료분석을 모험하며 익히는 도트 RPG</p>
+        </div>
+        <div class="cap-m">
+          <div><small>확통 모드</small><b class="num" id="cap-s">0%</b></div>
+          <div><small>일반 모드</small><b class="num" id="cap-n">0%</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 메뉴 -->
+    <nav class="col col-r" aria-label="메뉴">
+      <button type="button" class="start" data-open="stat"><b>게임 시작<svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg></b><span id="start-sub">확통 모드 · 챕터를 골라 바로 시작</span></button>
+      <div class="menu">
+        <button type="button" class="mi m-normal" data-open="normal" style="--c:var(--lav)"><i class="mk"></i><span class="mt"><b>일반 모드</b><span>문제 없이 즐기는 판타지 RPG</span></span><span class="mv num" id="mv-n">0%</span></button>
+        <button type="button" class="mi m-room" data-open="room"><i class="mk"></i><span class="mt"><b>내 방</b><span>옷장 · 옷 갈아입기</span></span><span class="mv">두 모드 공통</span></button>
+        <button type="button" class="mi m-duel" data-open="duel" style="--c:#d8644f"><i class="mk"></i><span class="mt"><b>선술집의 진검승부</b><span>고드릭 형과 별문제 대결 · 파트 선택</span></span><span class="mv num" id="mv-q">최고 0</span></button>
+      </div>
+    </nav>
+  </main>
+
+  <!-- 하단 독 -->
+  <footer class="dock">
+    <a href="../index.html">처음 화면</a>
+    <a href="play.html?install=1">게임 받기</a>
+    <a href="play.html?select=1">캐릭터 선택</a>
+    <span class="sp"></span>
+    <span class="note">기록은 이 브라우저에만 저장돼요</span>
+    <a class="th" href="https://thaniya.co.kr/" target="_blank" rel="noopener noreferrer"><img src="../assets/logo.png" alt=""><span>개발</span><b>Thaniya Project</b></a>
+  </footer>
 </div>
+
+<!-- 챕터 고르기 -->
+<div class="modal" id="m-chap" role="dialog" aria-modal="true" aria-labelledby="chap-t">
+  <div class="sheet">
+    <div class="sheet-h"><div><h2 id="chap-t">게임 시작</h2><p id="chap-p">챕터를 누르면 바로 시작해요</p></div>
+      <nav class="tabs" id="chap-tabs"><button type="button" data-mode="stat">확통 모드</button><button type="button" data-mode="normal">일반 모드</button></nav>
+      <button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b">
+      <div id="chaps"></div>
+      <div class="name-row" id="name-row" hidden><label for="name-in">캐릭터 이름</label><input id="name-in" maxlength="10" placeholder="비워 두면 「모험가」" autocomplete="off"></div>
+      <p class="mode-note" id="chap-note"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 업적 -->
+<div class="modal" id="m-ach" role="dialog" aria-modal="true" aria-labelledby="ach-t">
+  <div class="sheet">
+    <div class="sheet-h"><div><h2 id="ach-t">업적</h2><p>모든 캐릭터의 확통 · 일반 모드에서 달성한 업적을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b"><div class="ach-wrap"><div class="ach-side" id="ach-side"></div><div id="ach-main"></div></div></div>
+  </div>
+</div>
+
+<!-- 회상 앨범 -->
+<div class="modal" id="m-album" role="dialog" aria-modal="true" aria-labelledby="alb-t">
+  <div class="sheet">
+    <div class="sheet-h"><div><h2 id="alb-t">회상 앨범</h2><p>모든 캐릭터가 모험 중에 본 「한편, …」 장면과 과거의 기억을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b"><div class="ach-wrap"><div class="ach-side" id="alb-side"></div><div id="alb-main"></div></div></div>
+  </div>
+</div>
+<div class="modal" id="m-albplay" role="dialog" aria-modal="true" aria-labelledby="albp-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="albp-t">회상 앨범</h2><p id="albp-p">클릭 · Enter로 넘기기 · Esc로 장면 건너뛰기</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div></div>
+</div>
+
+<!-- 선술집의 진검승부 -->
+<div class="modal" id="m-duel" role="dialog" aria-modal="true" aria-labelledby="duel-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="duel-t">선술집의 진검승부</h2><p>선술집 「p = 0.049」 · 고드릭 형 옆 빈 의자에 앉으면 승부가 시작돼요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div></div>
+</div>
+
+<!-- 이전 지점부터 -->
+<div class="modal" id="m-cp" role="dialog" aria-modal="true" aria-labelledby="cp-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="cp-t">이전 지점부터</h2><p id="cp-p"></p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b"><p class="cp-note">메인 퀘스트의 새 단계에 들어설 때마다 그 순간이 자동으로 남아요. 고른 지점부터 다시 시작하면, 지금 진행도는 「되돌리기 직전」으로 따로 남겨 둬요.</p><div id="cp-list"></div></div></div>
+</div>
+
+<!-- 내 방 -->
+<div class="modal" id="m-room" role="dialog" aria-modal="true" aria-labelledby="room-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="room-t">내 방</h2><p>옷장 앞에서 E 또는 「옷 갈아입기」 · 바꾼 모습은 두 모드에 함께 저장돼요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div></div>
+</div>
+
+<!-- 확인 -->
+<div class="modal" id="m-ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="ask-t"></h2></div></div>
+    <div class="sheet-b"><p id="ask-msg"></p><div class="ask-btns"><button type="button" class="no" data-ask="0">취소</button><button type="button" class="yes" data-ask="1">초기화</button></div></div></div>
+</div>
+
 <script>
-/* 로딩 화면 배경: 도트 밤하늘 + 벨레스타 성 실루엣 (320×180을 픽셀 그대로 키운다) */
-(function () {
-  var c = document.getElementById('ld-sky'); if (!c) return; var x = c.getContext('2d'), W = 320, H = 180;
+/* 도트 밤하늘 + 벨레스타 성 (게임 로딩 화면과 같은 그림, 320×180) */
+function drawSky(c) {
+  if (!c) return; var x = c.getContext('2d'), W = 320, H = 180;
   var R = function (a, b, w, h, col) { x.fillStyle = col; x.fillRect(a, b, w, h); };
   var band = ['#0b0718', '#120a26', '#1a0f34', '#241444', '#2e1a52', '#3a2160', '#4a2a6a'];
   for (var i = 0; i < band.length; i++) { var y0 = Math.floor(i * 120 / band.length), y1 = Math.floor((i + 1) * 120 / band.length); R(0, y0, W, y1 - y0, band[i]);
@@ -117,155 +616,408 @@
   houses.forEach(function (h) { var hx0 = h[0], hw = h[1], hh = h[2], base = 158; R(hx0, base - hh, hw, hh + 30, '#1c1030'); for (var r = 0; r < hw / 2; r++) R(hx0 + r, base - hh - (hw / 2 - r) + 1, hw - 2 * r, 1, '#1c1030');
     R(hx0 + 4, base - hh + 5, 3, 3, (hx0 * 7) % 3 ? L : '#6a4a8a'); if (hw > 15) R(hx0 + hw - 7, base - hh + 5, 3, 3, L); });
   R(0, 158, W, 22, '#120a1e'); for (var gx = 0; gx < W; gx += 2) R(gx, 158, 1, 1, '#2a1a3a');
+}
+
+</script>
+<script src="js/hub-achs.js?v=2026.12.19-3"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  const J = k => { try { return JSON.parse(LS.get(k) || 'null'); } catch (e) { return null; } };
+
+  if (/[?&]install=1/.test(location.search)) { location.replace('play.html?install=1'); return; }
+
+  // ---------------------------------------------------------------- 저장 (게임 launch.js와 같은 열쇠)
+  const SLOT_N = 4, MODES = ['stat', 'normal'];
+  const MODE_NAME = { stat: '확통 모드', normal: '일반 모드' };
+  const slotKey = i => i === 0 ? 'belesta_save_v1' : 'belesta_save_v1_s' + i;
+  const modeKey = (i, m) => slotKey(i) + (m === 'normal' ? '_n' : '');
+  const save = (i, m) => { const s = J(modeKey(i, m)); return s && s.v === 1 ? s : null; };
+  // 예전 저장: 일반 모드였던 슬롯은 일반 모드 칸으로
+  for (let i = 0; i < SLOT_N; i++) { const s = save(i, 'stat'); if (s && s.mode === 'normal' && !save(i, 'normal')) { LS.set(modeKey(i, 'normal'), JSON.stringify(s)); LS.del(slotKey(i)); } }
+  function charOf(i) {
+    const c = J('belesta_char_' + i), s = save(i, 'stat') || save(i, 'normal');
+    if (!c && !s) return null;
+    return { name: (c && c.name) || (s && s.name) || '모험가', at: Math.max((save(i, 'stat') || {}).savedAt || 0, (save(i, 'normal') || {}).savedAt || 0, (c && c.at) || 0) };
+  }
+  function curSlot() {
+    const v = +LS.get('belesta_slot');
+    if (v >= 0 && v < SLOT_N && (charOf(v) || !Array.from({ length: SLOT_N }, (_, i) => i).some(charOf))) return v;
+    const list = Array.from({ length: SLOT_N }, (_, i) => ({ i, c: charOf(i) })).filter(x => x.c).sort((a, b) => b.c.at - a.c.at);
+    return list.length ? list[0].i : (v >= 0 && v < SLOT_N ? v : 0);
+  }
+  let SLOT = curSlot();
+  const lessons = () => (J('hub_meta') || {}).lessons || 0;
+  function prog(i, m) {
+    const s = save(i, m); if (!s) return null;
+    const h = ((J('hub_prog') || {})[i] || {})[m] || {};
+    const signs = Object.keys(s.read || {}).length, solved = Object.keys(s.solvedQ || {}).length, L = lessons();
+    return { pct: h.pct != null && h.at >= (s.savedAt || 0) - 5000 ? h.pct : (L ? Math.round(signs / L * 100) : (h.pct || 0)), signs, solved, ach: Object.keys(s.ach || {}).length,
+      gold: s.gold || 0, day: h.day || null, place: h.place || '', at: s.savedAt || 0, lv: 1 + Math.floor((solved + signs) / 4) };
+  }
+  function agoText(ts) {
+    if (!ts) return ''; const m = Math.round((Date.now() - ts) / 60000);
+    if (m < 1) return '방금 전'; if (m < 60) return `${m}분 전`; const h = Math.round(m / 60); if (h < 24) return `${h}시간 전`; const d = Math.round(h / 24); return d < 30 ? `${d}일 전` : new Date(ts).toLocaleDateString('ko-KR');
+  }
+
+  // ---------------------------------------------------------------- 업적
+  function defsOf(ch) {
+    const d = Object.assign({}, ch.achs);
+    if (ch.id === 1) { const live = J('hub_achdefs'); if (live) for (const k in live) if (!d[k] && Array.isArray(live[k])) d[k] = [live[k][0], live[k][1], 'etc']; }
+    return d;
+  }
+  function owned() {
+    const o = {};
+    for (let i = 0; i < SLOT_N; i++) MODES.forEach(m => { const s = save(i, m); if (s && s.ach) for (const k in s.ach) if (s.ach[k] && !o[k]) o[k] = `${s.name || '모험가'} · ${MODE_NAME[m]}`; });
+    return o;
+  }
+  const achCount = ch => { const d = defsOf(ch), o = owned(), ks = Object.keys(d); return { got: ks.filter(k => o[k]).length, all: ks.length }; };
+
+  // ---------------------------------------------------------------- 그리기
+  let faceTimer = null;
+  function render() {
+    SLOT = curSlot();
+    const c = charOf(SLOT), faces = J('hub_face_' + SLOT);
+    const frames = Array.isArray(faces) && faces.length ? faces : [0, 1, 2].map(n => `assets/sprites/hero_default_${n}.png`);
+    clearInterval(faceTimer); let f = 0; const hero = $('#hero');
+    $('#face').src = hero.src = frames[0];
+    faceTimer = setInterval(() => { f = (f + 1) % frames.length; hero.src = frames[f]; }, 360);
+    $('#name').textContent = c ? c.name : (LS.get('hub_name') || '새 모험가');
+    const ps = prog(SLOT, 'stat'), pn = prog(SLOT, 'normal');
+    $('#who-sub').innerHTML = c ? `<span class="badge lv">Lv.${Math.max(ps ? ps.lv : 1, pn ? pn.lv : 1)}</span><span class="badge">슬롯 ${SLOT + 1}</span>` : `<span class="badge">슬롯 ${SLOT + 1} · 새 캐릭터</span>`;
+    // 슬롯
+    // 슬롯 바꾸기: 캐릭터 선택 화면으로
+    { const n = Array.from({ length: SLOT_N }, (_, i) => charOf(i)).filter(Boolean).length;
+      $('#slots').innerHTML = `<a class="swap" href="play.html?select=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-2"/><path d="m17 20 4-4-4-4"/></svg><span>캐릭터 바꾸기</span><em>${n} / ${SLOT_N}</em></a>`; }
+    $('#cap-s').textContent = (ps ? ps.pct : 0) + '%'; $('#cap-n').textContent = (pn ? pn.pct : 0) + '%';
+    $('#mv-n').textContent = pn ? pn.pct + '%' : '새로';
+    $('#start-sub').textContent = ps ? `확통 모드 · ${ps.pct}% · ${esc(ps.place || '벨레스타')}에서 이어서` : '확통 모드 · 챕터를 골라 바로 시작';
+    const a = achCount(HUB_CHAPTERS[0]);
+    $('#t-ach').textContent = a.got; $('#t-acht').textContent = '/ ' + a.all;
+    $('#mv-a').innerHTML = `<b>${a.got}</b> / ${a.all}`; $('#rb-a').style.width = (a.all ? a.got / a.all * 100 : 0) + '%';
+    { const al = albCount(HUB_CHAPTERS[0]); $('#mv-al').innerHTML = `<b>${al.got}</b> / ${al.all || '–'}`; $('#rb-al').style.width = (al.all ? al.got / al.all * 100 : 0) + '%'; }
+    $('#t-gold').textContent = ps ? ps.gold.toLocaleString('ko-KR') : '0';
+    { const q = J('hub_quizshow'); $('#mv-q').textContent = q && q.plays ? `최고 ${q.best}` : '새로'; }
+  }
+
+  // ---------------------------------------------------------------- 캐릭터 이름 (하나로: 로비 · 확통 모드 · 일반 모드 모두 같은 이름)
+  function setName(i, nm) {
+    nm = (nm || '').trim() || '모험가';
+    const c = J('belesta_char_' + i) || {}; c.name = nm; c.at = c.at || Date.now(); LS.set('belesta_char_' + i, JSON.stringify(c));
+    MODES.forEach(m => { const s = save(i, m); if (s) { s.name = nm; LS.set(modeKey(i, m), JSON.stringify(s)); } });
+  }
+  (function () {
+    const b = $('#name'), inp = $('#name-edit');
+    const edit = () => { inp.value = charOf(SLOT) ? charOf(SLOT).name : (LS.get('hub_name') || ''); b.hidden = true; inp.hidden = false; inp.focus(); inp.select(); };
+    const done = ok => { if (inp.hidden) return; if (ok) { const v = inp.value.trim(); if (charOf(SLOT)) setName(SLOT, v); else LS.set('hub_name', v); } inp.hidden = true; b.hidden = false; render(); };
+    b.addEventListener('click', edit); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); edit(); } });
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
+    inp.addEventListener('blur', () => done(true));
+  })();
+
+  // ---------------------------------------------------------------- 공지
+  const NOTICE = ['벨레스타 연대기 챕터 1 「흔들리는 분포」를 플레이할 수 있어요. 챕터 2는 준비 중이에요.',
+    '확통 모드와 일반 모드는 진행도가 따로 저장돼요. 외모와 치장품은 함께 써요.',
+    '모드별 진행도는 게임 시작 · 일반 모드 창의 챕터 아래에서 보고 초기화할 수 있어요.',
+    '개념공부에서 확률과 통계 4~10장을 한곳에서 볼 수 있어요.'];
+  (function () { let i = 0; const el = $('#notice'); const show = () => { el.style.opacity = 0; setTimeout(() => { el.textContent = NOTICE[i++ % NOTICE.length]; el.style.opacity = 1; }, 300); }; el.textContent = NOTICE[i++]; setInterval(show, 6000); })();
+
+  // ---------------------------------------------------------------- 창
+  let lastFocus = null;
+  function openModal(id) { lastFocus = document.activeElement; $(id).classList.add('on'); setTimeout(() => { const f = $(id).querySelector('button.ch, [data-ask="0"], .x'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }, 40); }
+  function closeModal(m) {
+    m.classList.remove('on');
+    if (m.id === 'm-duel') { setTimeout(() => { const f = m.querySelector('iframe'); if (f) f.remove(); }, 200); render(); if (window.hubBgm) hubBgm.hold(false); }
+    if (m.id === 'm-albplay') { setTimeout(() => { const f = m.querySelector('iframe'); if (f) f.remove(); }, 200); if (window.hubBgm) hubBgm.hold(false); }
+    if (m.id === 'm-room') { setTimeout(() => { const f = m.querySelector('iframe'); if (f) f.remove(); }, 200); render(); if (window.hubBgm) hubBgm.hold(false); }
+    if (m.id === 'm-ask' && askCb) { const cb = askCb; askCb = null; cb(false); }
+    if (lastFocus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
+  addEventListener('keydown', e => { if (e.key === 'Escape') { const m = [...document.querySelectorAll('.modal.on')].pop(); if (m) closeModal(m); } });
+
+  // 진행도 초기화 (모드 하나만)
+  let askCb = null;
+  function askReset(m) {
+    const c = charOf(SLOT);
+    $('#ask-t').textContent = `${MODE_NAME[m]} 진행도 초기화`;
+    $('#ask-msg').textContent = `${c ? c.name : '이 캐릭터'}의 ${MODE_NAME[m]} 진행도를 지우고 처음부터 시작할까요?\n${MODE_NAME[m === 'stat' ? 'normal' : 'stat']} 진행도와 외모 · 치장품은 그대로 남아요. 되돌릴 수 없어요.`;
+    askCb = ok => { if (!ok) return; LS.del(modeKey(SLOT, m)); const all = J('hub_prog'); if (all && all[SLOT]) { delete all[SLOT][m]; LS.set('hub_prog', JSON.stringify(all)); } render(); if ($('#m-chap').classList.contains('on')) renderChapters(); };
+    openModal('#m-ask');
+  }
+  document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const cb = askCb; askCb = null; $('#m-ask').classList.remove('on'); if (cb) cb(b.dataset.ask === '1'); if (lastFocus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} });
+
+  // ---------------------------------------------------------------- 이전 지점부터 (게임이 남긴 체크포인트: 모드 저장 키 + '_cp')
+  function openCp(m) {
+    const c = charOf(SLOT), key = modeKey(SLOT, m) + '_cp', list = (J(key) || []).slice().reverse();
+    $('#cp-t').textContent = `이전 지점부터 · ${MODE_NAME[m]}`;
+    $('#cp-p').textContent = `${c ? c.name : '이 캐릭터'}의 ${MODE_NAME[m]} 진행 기록`;
+    const total = list.filter(x => !/^backup/.test(x.k)).length;
+    let n = total + 1;
+    $('#cp-list').innerHTML = list.length ? `<div class="cp-list">${list.map((x, i) => { const bk = /^backup/.test(x.k); if (!bk) n--; return `<div class="cp ${bk ? 'bk' : ''}"><i class="n">${bk ? '↺' : n}</i><div><b>${esc(x.label)}</b><span>${esc(x.sub || '')}</span><small>${x.day ? x.day + '일째 · ' : ''}${esc(x.place || '')}${x.at ? ' · ' + agoText(x.at) : ''}</small></div><button type="button" data-i="${i}">여기서 시작</button></div>`; }).join('')}</div>`
+      : `<p class="cp-empty">아직 남은 이전 지점이 없어요.<br>게임에서 메인 퀘스트를 진행하면 단계마다 자동으로 남아요.</p>`;
+    $('#cp-list').querySelectorAll('[data-i]').forEach(b => b.onclick = () => askCp(m, list[+b.dataset.i]));
+    openModal('#m-cp');
+  }
+  function askCp(m, cp) {
+    $('#ask-t').textContent = '이 지점부터 다시 시작';
+    $('#ask-msg').textContent = `「${cp.label}」\n${cp.sub || ''}\n\n이 지점부터 다시 시작할까요? 지금 진행도는 「되돌리기 직전」으로 남겨 두니까 언제든 돌아올 수 있어요.`;
+    const yes = $('#m-ask [data-ask="1"]'), old = yes.textContent; yes.textContent = '여기서 시작'; yes.classList.add('go');
+    askCb = ok => {
+      yes.textContent = old; yes.classList.remove('go');
+      if (!ok) return;
+      const key = modeKey(SLOT, m), cur = LS.get(key), cpKey = key + '_cp';
+      try {
+        const list = J(cpKey) || [];
+        if (cur) { const s = JSON.parse(cur); list.push({ k: 'backup:' + Date.now(), label: '되돌리기 직전 (자동 백업)', sub: `${MODE_NAME[m]} · 이전 지점으로 가기 전 진행도`, place: '', at: Date.now(), day: 0, s: cur }); }
+        localStorage.setItem(cpKey, JSON.stringify(list));
+      } catch (e) {}
+      LS.set(key, cp.s);
+      LS.set('belesta_slot', String(SLOT)); LS.set('belesta_mode', m);
+      goGame(`play.html?play=${m}&ch=1`);
+    };
+    openModal('#m-ask');
+  }
+
+  // ---------------------------------------------------------------- 챕터 고르기
+  let MODE = 'stat';
+  function thumb(locked) { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; drawSky(cv); return cv; }
+  function modeCard(m, p) {
+    return `<div class="mode m-${m} ${p ? '' : 'empty'}">
+        <div class="mode-h"><i></i><b>${MODE_NAME[m]} 진행도</b><span class="pct num">${p ? p.pct : 0}<small>%</small></span></div>
+        <div class="track"><i style="width:0" data-w="${p ? p.pct : 0}"></i></div>
+        <dl class="dl"><div><dt>${m === 'stat' ? '푼 문제' : '전투'}</dt><dd class="num">${p ? p.solved : 0}</dd></div><div><dt>${m === 'stat' ? '표지판' : '비석'}</dt><dd class="num">${p ? p.signs : 0}</dd></div><div><dt>업적</dt><dd class="num">${p ? p.ach : 0}</dd></div><div><dt>모험</dt><dd class="num">${p && p.day ? p.day + '일' : '-'}</dd></div></dl>
+        <div class="mode-f"><span>${p ? `${esc(p.place || '벨레스타')} · ${agoText(p.at)}` : '아직 시작하지 않았어요'}</span>${p ? `<button type="button" class="cpbtn" data-cp="${m}">이전 지점부터</button><button type="button" class="reset" data-reset="${m}">진행도 초기화</button>` : ''}</div></div>`;
+  }
+  let OPEN_CH = null;
+  function renderChapters() {
+    $('#chap-t').textContent = MODE === 'normal' ? '일반 모드' : '게임 시작';
+    $('#chap-p').textContent = MODE === 'normal' ? '확통 문제 없이 즐기는 판타지 RPG예요' : '표지판과 문제로 확통을 배우는 RPG예요';
+    document.querySelectorAll('#chap-tabs [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === MODE));
+    const c = charOf(SLOT), p = prog(SLOT, MODE);
+    const box = $('#chaps'); box.innerHTML = '';
+    // 지금 진행 중인 챕터(열 수 있는 마지막 챕터)만 펼쳐 두고, 나머지는 접어 둔다. 다른 챕터를 누르면 그 챕터가 펼쳐지고 나머지는 접힌다.
+    const cur = (HUB_CHAPTERS.filter(x => x.ready).pop() || HUB_CHAPTERS[0]).id;
+    if (OPEN_CH == null || !HUB_CHAPTERS.some(x => x.id === OPEN_CH)) OPEN_CH = cur;
+    HUB_CHAPTERS.forEach(ch => {
+      const w = document.createElement('section'); w.className = 'chw' + (ch.id === OPEN_CH ? ' open' : '') + (ch.ready ? '' : ' lockw'); w.dataset.ch = ch.id;
+      w.innerHTML = `<button type="button" class="ch-hd" aria-expanded="${ch.id === OPEN_CH}"><span class="ch-k">${esc(ch.k)}</span><span class="ch-ht">${esc(ch.t)}</span><span class="ch-hs">${ch.ready ? (ch.id === cur ? (p ? `진행 중 · <b class="num">${p.pct}%</b>` : '진행 중') : '') : (/준비/.test(ch.t) ? '' : '준비 중')}</span><i class="ch-cv" aria-hidden="true"></i></button><div class="ch-bd"><div class="ch-in"></div></div>`;
+      w.querySelector('.ch-hd').onclick = () => {
+        const was = w.classList.contains('open');
+        box.querySelectorAll('.chw.open').forEach(o => { o.classList.remove('open'); o.querySelector('.ch-hd').setAttribute('aria-expanded', 'false'); });
+        if (!was) { w.classList.add('open'); w.querySelector('.ch-hd').setAttribute('aria-expanded', 'true'); OPEN_CH = ch.id; } else OPEN_CH = -1;
+      };
+      box.appendChild(w); const inner = w.querySelector('.ch-in');
+      const el = document.createElement(ch.ready ? 'button' : 'div');
+      el.className = 'ch' + (ch.ready ? '' : ' lock');
+      if (ch.ready) { el.type = 'button'; el.onclick = () => launch(ch.id); } else el.setAttribute('aria-disabled', 'true');
+      const a = achCount(ch);
+      el.innerHTML = `<div class="ch-art"></div>
+        <div><div class="ch-k">${esc(ch.k)}${ch.ready ? '' : ' · 준비 중'}</div><div class="ch-t">${esc(ch.t)}</div><div class="ch-d">${esc(ch.ready ? ch.s + ' — ' + ch.d : ch.d)}</div>
+        <div class="ch-m">${ch.ready ? `<span>${esc(MODE === 'normal' ? '문제 없음' : ch.part)}</span><span>업적 <b class="num">${a.got} / ${a.all}</b></span><span>${p ? `${esc(c.name)} · <b class="num">${p.pct}%</b> · ${agoText(p.at)}` : (c ? `${esc(c.name)} · 이 모드는 처음` : '새 캐릭터')}</span>` : `<span>${esc(ch.part)}</span><span>선택할 수 없어요</span>`}</div></div>
+        <span class="ch-go">${ch.ready ? (p ? '이어서 하기' : '시작하기') : '준비 중'}</span>`;
+      el.querySelector('.ch-art').appendChild(thumb(!ch.ready));
+      inner.appendChild(el);
+      if (ch.ready && c) { // 이 챕터에서 지금 모드의 진행도
+        const pg = document.createElement('div'); pg.className = 'ch-prog'; pg.innerHTML = modeCard(MODE, p);
+        pg.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => askReset(b.dataset.reset));
+        pg.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => openCp(b.dataset.cp));
+        inner.appendChild(pg);
+        requestAnimationFrame(() => pg.querySelectorAll('.track i').forEach(x => x.style.width = x.dataset.w + '%'));
+      }
+    });
+    $('#name-row').hidden = !!c;
+    $('#name-in').value = c ? c.name : (LS.get('hub_name') || '');
+    $('#chap-note').textContent = c ? `슬롯 ${SLOT + 1}의 「${c.name}」로 플레이해요. 다른 캐릭터는 왼쪽 슬롯에서 고를 수 있어요.` : `슬롯 ${SLOT + 1}에 새 캐릭터를 만들어 시작해요.`;
+  }
+  function launch(ch) {
+    if (!$('#name-row').hidden) LS.set('hub_name', $('#name-in').value.trim());
+    LS.set('belesta_slot', String(SLOT));
+    goGame(`play.html?play=${MODE}&ch=${ch}`);
+  }
+  // 로비의 캐릭터가 그대로 게임 속으로: 창을 닫고, 캐릭터가 폴짝 뛰며 카메라가 다가가고, 캐릭터를 중심으로 원이 닫힌다.
+  //   게임은 같은 자리(플레이어)를 중심으로 원이 열리며 시작한다 (sessionStorage hub_iris → launch.js)
+  let going = false;
+  function goGame(url, toSel) {
+    if (going) return; going = true;
+    if (toSel) { try { sessionStorage.setItem('sel_in', '1'); } catch (e) {} }
+    document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!toSel) try { sessionStorage.setItem('hub_iris', '1'); } catch (e) {}
+    if (reduce) { location.href = url; return; }
+    const hero = $('#hero'), st = $('.stage'), r = hero.getBoundingClientRect(), sr = st.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+    st.style.transformOrigin = `${cx - sr.left}px ${cy - sr.top}px`;
+    document.body.classList.add('going');
+    try { if (window.hubBgm) hubBgm.fadeOut(900); } catch (e) {}
+    const ov = document.createElement('div'); ov.id = 'iris'; document.body.appendChild(ov);
+    const R0 = Math.hypot(innerWidth, innerHeight), t0 = performance.now(), D = 1100;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / D), e = k < .35 ? 0 : (k - .35) / .65, R = R0 * (1 - e * e * (3 - 2 * e)) + (1 - e) * 0;
+      ov.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${Math.max(0, R - 1)}px, #000 ${R}px)`;
+      if (k < 1) requestAnimationFrame(tick); else setTimeout(() => { location.href = url; }, 120);
+    };
+    requestAnimationFrame(tick);
+  }
+  // 게임 → 로비: 게임 속 캐릭터를 중심으로 닫혔던 원이, 로비 캐릭터를 중심으로 다시 열리며 카메라가 물러난다 (js/lobbyback.js)
+  (function backIn() {
+    if (document.documentElement.dataset.back !== '1') return;
+    try { sessionStorage.removeItem('hub_back'); sessionStorage.removeItem('hub_sel'); } catch (e) {}
+    const fromSel = document.documentElement.dataset.fromsel === '1'; delete document.documentElement.dataset.fromsel; if (fromSel) document.body.classList.add('fromsel');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ov = document.createElement('div'); ov.id = 'iris'; ov.style.background = '#000'; ov.style.pointerEvents = 'none'; document.body.appendChild(ov);
+    delete document.documentElement.dataset.back;
+    if (reduce) { ov.remove(); return; }
+    const hero = $('#hero'), st = $('.stage');
+    const start = () => {
+      const r = hero.getBoundingClientRect(), sr = st.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+      st.style.transformOrigin = `${cx - sr.left}px ${cy - sr.top}px`; st.style.transform = 'scale(1.9)';
+      document.body.classList.add('backin'); void st.offsetWidth;
+      requestAnimationFrame(() => { st.style.transform = ''; document.body.classList.add('land'); });
+      const R1 = Math.hypot(innerWidth, innerHeight), t0 = performance.now(), D = 1100;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / D), e = k * k * (3 - 2 * k), R = 24 + (R1 - 24) * e;
+        ov.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R + 1}px)`;
+        if (k < 1) requestAnimationFrame(tick); else { ov.remove(); setTimeout(() => document.body.classList.remove('backin', 'land', 'fromsel'), 1300); }
+      };
+      setTimeout(() => requestAnimationFrame(tick), 120);
+    };
+    if (hero.complete && hero.naturalWidth) setTimeout(start, 60); else { hero.addEventListener('load', () => setTimeout(start, 60), { once: true }); setTimeout(() => { if (!document.body.classList.contains('backin')) start(); }, 900); }
+  })();
+  // 로비 → 캐릭터 선택: 게임으로 들어갈 때처럼 로비 캐릭터를 중심으로 원이 닫힌다 (선택 화면에서 다시 열림, js/selfx.js)
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="select=1"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); goGame(a.getAttribute('href'), true); }, true);
+  addEventListener('pageshow', e => { if (e.persisted) { going = false; document.body.classList.remove('going'); const o = $('#iris'); if (o) o.remove(); const st = $('.stage'); if (st) st.style.transform = ''; } });
+  document.querySelectorAll('#chap-tabs [data-mode]').forEach(b => b.onclick = () => { MODE = b.dataset.mode; renderChapters(); });
+  $('#name-in').addEventListener('keydown', e => { if (e.key === 'Enter') launch(1); });
+
+  // ---------------------------------------------------------------- 업적 창
+  let ACH_CH = 1, ACH_CAT = 'all';
+  function renderAch() {
+    const o = owned();
+    $('#ach-side').innerHTML = HUB_CHAPTERS.map(ch => { const a = achCount(ch); return `<button type="button" class="${ch.id === ACH_CH ? 'on' : ''} ${ch.ready ? '' : 'lock'}" data-ch="${ch.id}"><b>${esc(ch.k)}</b><span>${ch.ready ? `${esc(ch.t)} · ${a.got}/${a.all}` : '준비 중'}</span></button>`; }).join('')
+      + (() => { const a = achCount(HUB_CHAPTERS[0]), pc = a.all ? Math.round(a.got / a.all * 100) : 0; return `<div class="ach-sum"><b class="num">${pc}%</b><span>챕터 1 달성률</span><div class="track"><i style="width:${pc}%"></i></div></div>`; })();
+    $('#ach-side').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const ch = HUB_CHAPTERS.find(x => x.id === +b.dataset.ch); if (!ch.ready) return; ACH_CH = ch.id; ACH_CAT = 'all'; renderAch(); });
+    const ch = HUB_CHAPTERS.find(x => x.id === ACH_CH), d = defsOf(ch), ks = Object.keys(d);
+    if (!ks.length) { $('#ach-main').innerHTML = '<p class="empty-ch">이 챕터의 업적은 챕터가 열리면 공개돼요.</p>'; return; }
+    const cats = Object.keys(HUB_ACH_CATS).filter(c => ks.some(k => d[k][2] === c));
+    const list = ks.filter(k => ACH_CAT === 'all' || d[k][2] === ACH_CAT).sort((a, b) => { const w = k => o[k] ? 0 : d[k][2] === 'hid' ? 2 : 1; return w(a) - w(b); });
+    $('#ach-main').innerHTML = `<nav class="tabs">${[['all', '전체', ks.length]].concat(cats.map(c => [c, HUB_ACH_CATS[c], ks.filter(k => d[k][2] === c).length])).map(([c, n, cnt]) => `<button type="button" class="${ACH_CAT === c ? 'on' : ''}" data-cat="${c}">${esc(n)}<em>${cnt}</em></button>`).join('')}</nav>
+      <div class="ach-list">${list.map(k => { const [n, desc, c] = d[k], on = !!o[k], hid = c === 'hid' && !on;
+        return `<div class="ac ${on ? 'on' : ''}"><i></i><div><b>${hid ? '숨겨진 업적' : esc(n)}</b><span>${hid ? '달성하면 공개돼요' : esc(desc)}</span>${on ? `<span class="by">${esc(o[k])}</span>` : ''}</div></div>`; }).join('')}</div>`;
+    $('#ach-main').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ACH_CAT = b.dataset.cat; renderAch(); });
+  }
+
+  // ---------------------------------------------------------------- 내 방
+  function openRoom() {
+    LS.set('belesta_slot', String(SLOT));
+    const sh = $('#m-room .sheet');
+    if (!sh.querySelector('iframe')) { const f = document.createElement('iframe'); f.title = '내 방'; f.src = 'play.html?room=1'; f.onload = () => { try { f.focus(); } catch (e) {} }; sh.appendChild(f); }
+    openModal('#m-room');
+    if (window.hubBgm) hubBgm.hold(true);
+  }
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.hub === 'room-close') closeModal($('#m-room')); });
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.hub === 'quiz-close' && $('#m-duel').classList.contains('on')) closeModal($('#m-duel')); });
+  function openDuel() {
+    LS.set('belesta_slot', String(SLOT));
+    const sh = $('#m-duel .sheet'); const old = sh.querySelector('iframe'); if (old) old.remove();
+    const f = document.createElement('iframe'); f.title = '선술집의 진검승부'; f.src = 'play.html?quiz=1'; f.onload = () => { try { f.focus(); } catch (e) {} }; sh.appendChild(f);
+    openModal('#m-duel');
+    if (window.hubBgm) hubBgm.hold(true);
+  }
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.hub === 'album-close' && $('#m-albplay').classList.contains('on')) closeModal($('#m-albplay')); });
+
+  // ---------------------------------------------------------------- 회상 앨범 (게임이 남긴 장면 목록 hub_albumdefs + 모든 캐릭터 저장의 elseSeen)
+  let ALB_CH = 1, ALB_CAT = 'all';
+  const albDefs = ch => { const d = J('hub_albumdefs') || {}; return Array.isArray(d[ch]) ? d[ch] : []; };
+  function albSeen() {
+    const o = {};
+    for (let i = 0; i < SLOT_N; i++) MODES.forEach(m => { const s = save(i, m); if (s && s.elseSeen) for (const k in s.elseSeen) if (s.elseSeen[k] && !o[k]) o[k] = s.name || '모험가'; });
+    return o;
+  }
+  function albCount(ch) { const d = albDefs(ch.id), o = albSeen(); return { got: d.filter(x => o[x.id]).length, all: d.length }; }
+  function renderAlbum() {
+    const o = albSeen();
+    $('#alb-side').innerHTML = HUB_CHAPTERS.map(ch => { const a = albCount(ch); return `<button type="button" class="${ch.id === ALB_CH ? 'on' : ''} ${ch.ready ? '' : 'lock'}" data-ch="${ch.id}"><b>${esc(ch.k)}</b><span>${ch.ready ? `${esc(ch.t)} · ${a.got}/${a.all}` : '준비 중'}</span></button>`; }).join('')
+      + (() => { const a = albCount(HUB_CHAPTERS.find(x => x.id === ALB_CH) || HUB_CHAPTERS[0]), pc = a.all ? Math.round(a.got / a.all * 100) : 0; return `<div class="ach-sum"><b class="num">${pc}%</b><span>챕터 ${ALB_CH} 수집률</span><div class="track"><i style="width:${pc}%"></i></div></div>`; })();
+    $('#alb-side').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const ch = HUB_CHAPTERS.find(x => x.id === +b.dataset.ch); if (!ch.ready) return; ALB_CH = ch.id; ALB_CAT = 'all'; renderAlbum(); });
+    const d = albDefs(ALB_CH);
+    if (!d.length) { $('#alb-main').innerHTML = `<p class="empty-ch">${(HUB_CHAPTERS.find(x => x.id === ALB_CH) || {}).ready ? '게임을 한 번 열면 이 챕터의 장면 목록이 채워져요.' : '이 챕터의 회상은 챕터가 열리면 공개돼요.'}</p>`; return; }
+    const cats = [['all', '전체', d], ['now', '한편, …', d.filter(x => !x.past)], ['past', '과거의 기억', d.filter(x => x.past)]];
+    const list = (cats.find(c => c[0] === ALB_CAT) || cats[0])[2].slice().sort((a, b) => (o[a.id] ? 0 : 1) - (o[b.id] ? 0 : 1));
+    const seenIds = list.filter(x => o[x.id]).map(x => x.id);
+    $('#alb-main').innerHTML = `<div class="alb-top"><nav class="tabs">${cats.map(([c, n, l]) => `<button type="button" class="${ALB_CAT === c ? 'on' : ''}" data-cat="${c}">${esc(n)}<em>${l.filter(x => o[x.id]).length}/${l.length}</em></button>`).join('')}</nav>
+      <button type="button" class="alb-all" id="alb-all" ${seenIds.length ? '' : 'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>모두 몰아보기 · ${seenIds.length}장면</button></div>
+      <div class="alb-grid">${list.map(x => { const on = !!o[x.id];
+        return on ? `<button type="button" class="alb ${x.past ? 'past' : ''}" data-id="${esc(x.id)}"><span class="k">${x.past ? '과거의 기억' : '한편, …'}</span><b>${esc(x.sum || x.cap)}</b><small>${esc([x.when, x.where].filter(Boolean).join(' · '))}</small><span class="pl"><span>${esc((x.cast || []).filter(Boolean).join(' · '))}</span><em>▶ 다시 보기</em></span></button>`
+          : `<div class="alb lock ${x.past ? 'past' : ''}"><span class="k">${x.past ? '과거의 기억' : '한편, …'}</span><b>아직 보지 못한 장면</b><small>${x.past ? '그 장소 근처에서 떠오를지도' : '모험하다 보면 「한편, …」으로 보여요'}</small></div>`; }).join('')}</div>`;
+    $('#alb-main').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ALB_CAT = b.dataset.cat; renderAlbum(); });
+    $('#alb-main').querySelectorAll('.alb[data-id]').forEach(b => b.onclick = () => playAlbum([b.dataset.id], (d.find(x => x.id === b.dataset.id) || {}).sum));
+    $('#alb-all').onclick = () => playAlbum(seenIds, `몰아보기 · ${seenIds.length}장면`);
+  }
+  function playAlbum(ids, label) {
+    if (!ids.length) return;
+    LS.set('belesta_slot', String(SLOT));
+    const sh = $('#m-albplay .sheet'); const old = sh.querySelector('iframe'); if (old) old.remove();
+    $('#albp-t').textContent = '회상 앨범 · ' + (label || '');
+    const f = document.createElement('iframe'); f.title = '회상 앨범'; f.src = 'play.html?album=' + ids.map(encodeURIComponent).join(','); f.onload = () => { try { f.focus(); } catch (e) {} }; sh.appendChild(f);
+    openModal('#m-albplay');
+    if (window.hubBgm) hubBgm.hold(true);
+  }
+
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.open;
+    if (k === 'stat' || k === 'normal') { MODE = k; renderChapters(); openModal('#m-chap'); }
+    else if (k === 'ach') { renderAch(); openModal('#m-ach'); }
+    else if (k === 'album') { renderAlbum(); openModal('#m-album'); }
+    else if (k === 'duel') openDuel();
+    else if (k === 'room') openRoom();
+  }));
+
+  render();
+  addEventListener('pageshow', render);
+  addEventListener('storage', render);
+})();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('../sw.js', { scope: '../', updateViaCache: 'none' }).catch(() => {});
+</script>
+<audio id="bgm" src="assets/bgm/emerald_hill.mp3" loop preload="auto"></audio>
+<script>
+/* 로비 전용 음악: PeriTune 「Emerald Hill」
+ *  · 새로고침 · 게임에서 돌아올 때 끊긴 자리부터 이어서 재생 (위치를 sessionStorage에 저장)
+ *  · 브라우저가 소리 있는 자동 재생을 막으면: 소리 없이 먼저 틀어 두고(자리가 계속 흘러감) 첫 클릭 · 터치 · 키 입력 때 소리를 켠다 */
+(function () {
+  const a = document.getElementById('bgm'), b = document.getElementById('snd'); if (!a || !b) return;
+  const KEY = 'hub_music', POS = 'hub_bgm_pos', VOL = 0.35; let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  let blocked = false, held = false;
+  const paint = () => { b.classList.toggle('off', !on); b.classList.toggle('wait', on && blocked); b.setAttribute('aria-pressed', String(on)); b.title = !on ? '로비 음악 켜기' : blocked ? '아무 곳이나 누르면 음악이 나와요' : '로비 음악 끄기'; };
+  // 이어 듣기: 저장된 자리 + 저장 뒤 흐른 시간
+  let fresh = !!window.__hubBack; try { if (sessionStorage.getItem('hub_fresh') === '1') { fresh = true; sessionStorage.removeItem('hub_fresh'); } } catch (e) {}
+  if (fresh) { try { sessionStorage.removeItem(POS); } catch (e) {} } // 게임에서 돌아오면 로비 음악은 처음부터
+  else try { const p = JSON.parse(sessionStorage.getItem(POS) || 'null'); if (p && p.t >= 0) { const t = p.t + Math.min(30, (Date.now() - p.at) / 1000); const seek = () => { try { a.currentTime = a.duration ? t % a.duration : t; } catch (e) {} }; if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once: true }); } } catch (e) {}
+  const keep = () => { try { if (!a.paused || a.currentTime) sessionStorage.setItem(POS, JSON.stringify({ t: a.currentTime, at: Date.now() })); } catch (e) {} };
+  setInterval(keep, 1000); addEventListener('pagehide', keep); addEventListener('beforeunload', keep);
+  const fadeIn = () => { a.volume = 0; let v = 0; const iv = setInterval(() => { v = Math.min(VOL, v + VOL / 12); a.volume = v; if (v >= VOL) clearInterval(iv); }, 60); };
+  function play() {
+    if (!on || held || document.hidden) return;
+    a.muted = false; fadeIn();
+    const p = a.play();
+    if (p && p.then) p.then(() => { blocked = false; paint(); }).catch(() => {
+      // 소리 있는 자동 재생이 막힘 → 소리 없이라도 흘려 두고 첫 입력에 소리를 켠다
+      blocked = true; paint(); a.muted = true; a.play().catch(er => { window._bgmErr = String(er); });
+    });
+  }
+  const kick = e => { if (e && e.target && e.target.closest && e.target.closest('#snd')) return; if (!on || held) return; if (blocked || a.paused || a.muted) { a.muted = false; play(); } };
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(t => addEventListener(t, kick, true));
+  b.addEventListener('click', e => { e.stopPropagation(); on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} if (on) play(); else { a.pause(); blocked = false; } paint(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); a.pause(); } else play(); });
+  // 내 방(옷 갈아입기) 창이 떠 있는 동안은 음악을 멈춘다
+  window.hubBgm = { hold(v) { held = !!v; if (held) a.pause(); else play(); }, fadeOut(ms) { const v0 = a.volume, t0 = performance.now(); const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)); a.volume = Math.max(0, Math.min(1, v0 * (1 - k))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
+  paint(); play();
+  if (document.body.classList.contains('backin') || document.getElementById('iris')) { const v1 = a.volume || 1, t0 = performance.now(); a.volume = 0; const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1600)); a.volume = Math.max(0, Math.min(1, v1 * k)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 })();
 </script>
-
-<!-- 타이틀 -->
-<div id="title">
-  <div class="logo"><div class="k">벨레스타 연대기</div><div class="s">흔들리는 분포</div></div>
-  <div class="tcard">
-    <label for="title-name">모험가 이름 <small>(새 모험을 시작할 때 쓰여요)</small></label>
-    <input id="title-name" maxlength="10" placeholder="비워 두면 「모험가」">
-    <div id="slots" class="slots"></div>
-    <div class="t-row2"><a href="../index.html" class="pbtn ghost t-home" style="text-align:center;text-decoration:none">← 처음 화면으로</a><button class="pbtn ghost t-get" id="get-game" type="button">게임 설치</button></div>
-    <div class="tnote">탑다운 RPG · 2학기(7~10장) 내용이 표지판과 사람들 속에 숨어 있다. 모든 행동은 주사위로 판정된다. 당신이 무엇을 말하고 느끼는지는 당신이 정한다. 소리가 나요 🔊</div>
-  </div>
-</div>
-
-<!-- HUD -->
-<div id="hud">
-  <div class="topbar">
-    <div class="locbox">
-      <div class="l1"><span id="hud-time"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span id="loc-name">벨레스타</span><span class="g2"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span id="hud-gold2">0</span></span></div>
-      <div class="hpbar"><div id="hud-hp"></div><span id="hud-hptxt"></span></div>
-      <div id="hud-status"></div>
-      <div id="hud-guide"></div>
-    </div>
-    <div class="icons">
-      <button class="ib" data-panel="map"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.56 2.27a2 2 0 0 1-1.78 0l-4.22-2.1a2 2 0 0 0-1.78 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.56-2.27a2 2 0 0 1 1.78 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/></svg></i>지도</button>
-      <button class="ib" data-panel="info"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>내 정보</button>
-      <button class="ib" data-panel="quest"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></i>퀘스트<span id="hud-qn"></span></button>
-      <button class="ib" data-panel="diary" title="모험 일기 (J)"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></i>일기<span id="hud-dyn" style="display:none"></span></button>
-      <button class="ib" data-panel="bag"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></i>가방</button>
-      <div class="goldbox"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span id="hud-gold">0</span></div>
-      <button class="ib ib-ev" data-panel="event" title="출석 · 패스 · 주간 레이드"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></i>이벤트<span id="hud-ev" style="display:none"></span></button>
-      <button class="ib" data-panel="settings"><i><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></i>설정</button>
-    </div>
-  </div>
-  <div class="zoombox"><button id="zoom-in" aria-label="확대">+</button><button id="zoom-out" aria-label="축소">−</button></div>
-  <div id="joyzone"><div id="joy" class="joy"><div id="joy-knob"></div></div></div>
-  <div class="abtns">
-    <button class="rb small" id="btn-q" aria-label="퀘스트"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></button>
-    <button class="rb" id="btn-a" aria-label="상호작용"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></button>
-  </div>
-  <div class="kbhint">WASD 이동 · E 대화 · Q 퀘스트 · J 일기 · M 지도 · 휠 줌</div>
-</div>
-<div id="banner"></div>
-<div id="toast"></div>
-
-<!-- 대화창: 상황 묘사 / 상태창 / 선택지 -->
-<div id="dlg">
-  <div class="dlg-right">
-    <div class="dlg-top">
-      <div class="dlg-left"><div id="dlg-portrait"></div><div><div id="dlg-name"></div><div id="dlg-aff"></div></div></div>
-      <div class="sec sec-desc"><h5>상황 묘사</h5><div id="dlg-desc"></div><div class="stat-sec" id="stat-sec"><h5><button type="button" id="stat-toggle" aria-expanded="false"><span>상태창</span><span id="stat-mini"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></h5><div id="dlg-status"></div></div></div>
-    </div>
-    <div class="sec sec-choice" style="border-bottom:none">
-      <h5>선택지</h5>
-      <div id="dlg-choices"></div>
-      <div class="freerow"><input id="dlg-input" autocomplete="off"><button id="dlg-send">입력</button></div>
-      <div class="dlg-tools"><div id="dlg-help"></div><button id="focus-btn">집중 사용</button></div>
-    </div>
-  </div>
-</div>
-
-<div id="cut"><div class="bar top"></div><div class="bar bot"></div>
-  <div class="cut-stage"><div id="cut-left" class="cut-por"></div><div id="cut-right" class="cut-por"></div></div>
-  <div class="cut-box"><div id="cut-name"></div><div id="cut-text"></div><div class="cut-hint">클릭 · Enter ▶</div></div>
-  <button id="cut-skip" class="skipbtn" aria-label="건너뛰기"><span class="sk-t">건너뛰기</span><svg class="sk-ic" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1zM7 1h2v1h1v1h1v1h1v2h-1v1h-1v1H9v1H7z" fill="currentColor"/><path d="M12 1h1.5v8H12z" fill="currentColor"/></svg><kbd>Esc</kbd></button></div>
-<div id="flash"></div>
-<div id="panel"><div class="pbox"><div class="phead"><span id="panel-title"></span><button id="panel-close" aria-label="닫기">✕</button></div><div id="panel-body"></div></div></div>
-
-<div id="credits"><div class="roll">
-  <b>벨레스타 연대기</b><br>흔들리는 분포<br><br>
-  기획 · 코드 · 도트 · 음악<br>전부 코드로 찍었음<br><br>
-  출연<br>브루노 · 모아 할멈 · 리라 · 핀 · 오웬 · 데이지 · 사이라 · 레온 · 한스<br>엘리스 · 콘피 · 에스티마 · 토비 · 하이포 · 알파 · 베타 · 그림 · 눌<br>카테고리아 · 페어 · 리페어 · 하산 · 마르타 · 고드릭 · 베일 · 누룽지<br>볼칸 · 키아라 · 카이 · 세레나 · 종지기 · 몬테 · 민지 · 타니아 · 로그<br>실바 · 오크통 · 피오 · 감리 · 피발루 · 노라 · 상자? · 젠 · 스켈리<br>그리고 아웃라이어 군주<br><br>
-  감사<br>확통허브 · Thaniya Project<br>그리고 시험 공부 대신 이걸 하고 있는 당신<br><br>
-  <b>모험은 계속된다</b><br>(화면을 누르면 돌아갑니다)
-</div></div>
-
-<script src="js/scramble.js?v=2026.12.13-96"></script>
-<script src="js/art.js?v=2026.12.13-50"></script>
-<script src="js/chibi.js?v=2026.12.12-4"></script>
-<script src="js/maps.js?v=2026.12.13-1"></script>
-<script src="js/content.js?v=2026.12.12-4"></script>
-<script src="js/silly.js?v=2026.12.12-4"></script>
-<script src="js/story.js?v=2026.12.12-4"></script>
-<script src="js/help.js?v=2026.12.13-80"></script>
-<script src="js/glossary.js?v=2026.12.12-4"></script>
-<script src="js/world2.js?v=2026.12.14-139"></script>
-<script src="js/seo.js?v=2026.12.12-4"></script>
-<script src="js/voice.js?v=2026.12.12-4"></script>
-<script src="js/homes.js?v=2026.12.12-4"></script>
-<script src="js/puzzles.js?v=2026.12.13-50"></script>
-<script src="js/review.js?v=2026.12.12-4"></script>
-<script src="js/ambient.js?v=2026.12.12-4"></script>
-<script src="js/mathfmt.js?v=2026.12.13-50"></script>
-<script src="js/haunt.js?v=2026.12.12-4"></script>
-<script src="js/cards.js?v=2026.12.12-4"></script>
-<script src="js/costume.js?v=2026.12.12-4"></script>
-<script src="js/costume_art.js?v=2026.12.13-50"></script>
-<script src="js/cosmetics.js?v=2026.12.12-4"></script>
-<script src="js/concepts.js?v=2026.12.13-54"></script>
-<script src="js/audio.js?v=2026.12.14-133"></script>
-<script src="js/engine.js?v=2026.12.14-142"></script>
-<script src="js/regions.js?v=2026.12.13-83"></script>
-<script src="js/dungeons.js?v=2026.12.13-70"></script>
-<script src="js/school.js?v=2026.12.13-81"></script>
-<script src="js/diary.js?v=2026.12.13-30"></script>
-<script src="js/stattips.js?v=2026.12.12-4"></script>
-<script src="js/lore.js?v=2026.12.12-4"></script>
-<script src="js/cinema.js?v=2026.12.14-119"></script>
-<script src="js/looks.js?v=2026.12.12-4"></script>
-<script src="js/quizgen.js?v=2026.12.12-4"></script>
-<script src="js/quiztools.js?v=2026.12.14-124"></script>
-<script src="js/progress.js?v=2026.12.12-4"></script>
-<script src="js/creep.js?v=2026.12.12-4"></script>
-<script src="js/events.js?v=2026.12.13-40"></script>
-<script src="js/kkoripyo.js?v=2026.12.12-4"></script>
-<script src="js/events_plus.js?v=2026.12.13-104"></script>
-<script src="js/biasfx.js?v=2026.12.13-83"></script>
-<script src="js/messenger.js?v=2026.12.14-139"></script>
-<script src="js/msgreply.js?v=2026.12.14-123"></script>
-<script src="js/dm.js?v=2026.12.14-139"></script>
-<script src="js/phonestory.js?v=2026.12.14-133"></script>
-<script src="js/dayevents.js?v=2026.12.14-127"></script>
-<script src="js/dayfx.js?v=2026.12.14-132"></script>
-<script src="js/story3.js?v=2026.12.13-90"></script>
-<script src="js/halluclore.js?v=2026.12.13-91"></script>
-<script src="js/parody.js?v=2026.12.13-70"></script>
-<script src="js/finals.js?v=2026.12.13-83"></script>
-<script src="js/mode.js?v=2026.12.14-135"></script>
-<script src="js/battle.js?v=2026.12.14-119"></script>
-<script src="js/notify.js?v=2026.12.13-83"></script>
-<script src="js/calcplus.js?v=2026.12.14-124"></script>
-<script src="js/escape.js?v=2026.12.13-107"></script>
-<script src="js/titlefx.js?v=2026.12.13-117"></script>
-<script src="js/hudfx.js?v=2026.12.14-138"></script>
-<script src="js/windows.js?v=2026.12.14-122"></script>
-<script src="js/dungeonfx.js?v=2026.12.14-123"></script>
-<script src="js/ash.js?v=2026.12.14-134"></script>
-<script src="js/crowd.js?v=2026.12.14-142"></script>
-<script src="js/onsen.js?v=2026.12.14-143"></script>
-<script src="js/commute.js?v=2026.12.14-142"></script>
-<script src="js/story4.js?v=2026.12.14-145"></script>
-<script src="js/pages.js?v=2026.12.14-139"></script>
-<script src="js/normal.js?v=2026.12.13-115"></script>
-<script src="js/pixelui.js?v=2026.12.12-7"></script>
-<script src="js/camfocus.js?v=2026.12.14-128"></script>
-<script src="js/perf.js?v=2026.12.12-4"></script>
-<script src="js/ctrlpos.js?v=2026.12.12-7"></script>
-<script src="js/install.js?v=2026.12.13-70"></script>
-<script src="js/boot.js?v=2026.12.13-11"></script>
 </body>
 </html>

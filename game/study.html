@@ -2,6 +2,7 @@
 <html lang="ko" class="dark">
 <head>
 <meta charset="UTF-8">
+<script>/* 벨레스타 연대기 안에서 다른 화면으로 넘어갈 때 표시 (주소창 referrer가 비는 환경에서도 로비가 캐릭터 선택으로 튕기지 않게) */addEventListener('pagehide',function(){try{sessionStorage.setItem('hub_nav',String(Date.now()))}catch(e){}});</script>
 <script src="./js/thaniya-intro.js" data-text="THANIYA PROJECT" data-once="session"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>개념공부 · 대학교 확통허브</title>
@@ -342,6 +343,13 @@
   #gloss-tip { background: rgba(23,23,26,.97); border: 1px solid rgba(255,255,255,.08); }
   #gloss-tip b { color: #d9bf55; }
   ::selection { background: rgba(217,191,85,.35); }
+</style>
+<style id="no-caret">/* 글씨 위에 텍스트 커서(I자)·깜빡이는 캐럿이 뜨지 않게. 입력 칸만 예외 */
+  html { cursor: default; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body, body * { caret-color: transparent; }
+  input, textarea, select, [contenteditable="true"], [contenteditable=""] { cursor: text; -webkit-user-select: text; user-select: text; caret-color: auto !important; }
+  input[type="range"], input[type="checkbox"], input[type="radio"], select { cursor: pointer; }
+  a[href], button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
 </style>
 </head>
 <body>
