@@ -57,15 +57,21 @@
   // 입구 자리: 그 지도에서 길로 이어진 빈 칸 하나 (주어진 기준점에서 가까운 곳)
   function placeGate(d) {
     const m = MAPS[d.from]; if (!m) return;
-    const want = { town: [m.cx - 9, m.cy + 7], gateN: [4, 16], mistS: [8, 24], bambooW: [16, 20] }[d.from] || [m.w >> 1, m.h >> 1];
-    const free = (x, y) => m.g[y] && '.,=s_M'.includes(m.g[y][x]) && m.g[y + 1] && '.,=s_M'.includes(m.g[y + 1][x]);
+    // 슬라임 하수도: 강이 남쪽 성벽 밑으로 빠져나가는 강가(배수구 자리). 다른 던전은 예전 자리 근처.
+    const want = { town: [39, 63], gateN: [4, 16], mistS: [8, 24], bambooW: [16, 20] }[d.from] || [m.w >> 1, m.h >> 1];
+    const G = '.,=s_M', gr = (x, y) => m.g[y] && G.includes(m.g[y][x]);
+    // 입구는 돌무더기(가로 3칸 · 세로 2칸) 아래 가운데. 앞칸이 비어 있고, 둘레가 넉넉히 트인 곳만 (길을 막지 않게)
+    const free = (x, y) => { for (let yy = y - 1; yy <= y; yy++) for (let xx = x - 1; xx <= x + 1; xx++) if (!gr(xx, yy)) return false; if (!gr(x, y + 1)) return false;
+      let n = 0; for (let yy = y - 2; yy <= y + 1; yy++) for (let xx = x - 2; xx <= x + 2; xx++) if (gr(xx, yy)) n++; return n >= 16; };
     let best = null, bd = 1e9;
-    for (let y = 2; y < m.h - 3; y++) for (let x = 2; x < m.w - 2; x++) if (free(x, y)) { const dd = Math.abs(x - want[0]) + Math.abs(y - want[1]); if (dd < bd) { bd = dd; best = [x, y]; } }
+    for (let y = 3; y < m.h - 3; y++) for (let x = 3; x < m.w - 3; x++) if (free(x, y)) { const dd = Math.abs(x - want[0]) + Math.abs(y - want[1]); if (dd < bd) { bd = dd; best = [x, y]; } }
     if (!best) return;
-    m.g[best[1]][best[0]] = 'K'; m.dgGates = m.dgGates || []; m.dgGates.push({ x: best[0], y: best[1], to: d.id });
+    const [gx, gy] = best;
+    for (let yy = gy - 1; yy <= gy; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) m.g[yy][xx] = 'x'; // 돌무더기는 지나갈 수 없다
+    m.g[gy][gx] = 'K'; m.dgGates = m.dgGates || []; m.dgGates.push({ x: gx, y: gy, to: d.id, kind: d.theme === 'dungeon' ? 'crypt' : 'cave' });
     MAPS[d.id].arrive[d.from] = MAPS[d.id].dg.start.concat([2]);
-    m.arrive = m.arrive || {}; m.arrive[d.id] = [best[0], best[1] + 1, 0];
-    (m.labels = m.labels || []).push({ x: best[0], y: best[1] - 1, text: '⚠ ' + d.name });
+    m.arrive = m.arrive || {}; m.arrive[d.id] = [gx, gy + 1, 0];
+    (m.labels = m.labels || []).push({ x: gx, y: gy - 2, text: '⚠ ' + d.name });
   }
   if (typeof buildExtraMaps === 'function') { const _b = buildExtraMaps; window.buildExtraMaps = buildExtraMaps = function () { _b.apply(this, arguments); DG.forEach(d => { MAPS[d.id] = build(d); }); DG.forEach(placeGate); }; }
 
@@ -131,12 +137,50 @@
   (function loop(t) { try { step(t); } catch (e) {} requestAnimationFrame(loop); })(0);
 
   // ---------------------------------------------------------------- 그리기
-  function drawGate(ctx, x, y, t, label) {
-    const px = x * TS, py = y * TS;
-    ctx.fillStyle = '#3a3440'; ctx.fillRect(px - 1, py - 4, 18, 20); ctx.fillStyle = '#5a5464'; ctx.fillRect(px, py - 3, 16, 3); ctx.fillRect(px, py - 3, 3, 18); ctx.fillRect(px + 13, py - 3, 3, 18);
-    ctx.fillStyle = '#07040c'; ctx.fillRect(px + 3, py, 10, 15);
-    ctx.fillStyle = `rgba(160,80,255,${.25 + .15 * Math.sin(t / 300)})`; ctx.fillRect(px + 3, py + 2, 10, 13);
-    ctx.fillStyle = '#8a8496'; for (let i = 0; i < 3; i++) ctx.fillRect(px + 5, py + 4 + i * 4, 6, 1); // 사다리
+  // 던전 입구: 돌로 쌓은 동굴 입구(납골당은 돌 제단 · 묘실 문) + 앞마당 판석 + 양옆 선돌. 정적인 그림은 한 번만 그려 둔다
+  const GATE_ART = {};
+  function gateArt(kind) {
+    if (GATE_ART[kind]) return GATE_ART[kind];
+    const c = document.createElement('canvas'); c.width = 64; c.height = 56; const x = c.getContext('2d'); // (0,0) = 입구 칸 왼쪽 위에서 (-24,-24)
+    const P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const crypt = kind === 'crypt';
+    const st = crypt ? ['#3a3646', '#8e8a9c', '#b4b0c2', '#d6d2e2'] : ['#2e2a2a', '#6e6862', '#8e8780', '#b2aba2']; // 외곽선 · 그늘 · 본색 · 빛
+    // 앞마당 판석 (입구 아래 한 줄 + 양옆)
+    for (let i = 0; i < 6; i++) { const w = 9 + (i % 3), xx = 3 + i * 10 - (i % 2); P(xx, 41, w, 6, st[1]); P(xx, 41, w, 1, st[3]); P(xx, 46, w, 1, st[0]); }
+    for (let i = 0; i < 3; i++) { P(17 + i * 10, 48, 9, 5, st[1]); P(17 + i * 10, 48, 9, 1, st[2]); }
+    // 돌무더기(동굴) 또는 묘실 문(납골당)
+    const boulder = (bx, by, w, h) => { P(bx, by + 1, w, h - 2, st[0]); P(bx + 1, by, w - 2, h, st[0]); P(bx + 1, by + 1, w - 2, h - 2, st[2]); P(bx + 1, by + h - 3, w - 2, 2, st[1]); P(bx + 2, by + 1, Math.max(1, w - 5), 1, st[3]); };
+    if (crypt) {
+      P(6, 6, 52, 36, st[0]); P(7, 7, 50, 34, st[2]); for (let r = 0; r < 5; r++) { P(7, 13 + r * 6, 50, 1, st[1]); for (let k = 0; k < 4; k++) P(10 + ((r % 2) * 6) + k * 12, 7 + r * 6, 1, 6, st[1]); }
+      P(4, 3, 56, 5, st[0]); P(5, 3, 54, 3, st[3]); P(4, 7, 56, 1, st[1]); // 지붕돌
+      P(28, 0, 8, 4, st[0]); P(29, 0, 6, 3, st[3]); // 꼭대기 장식
+      P(6, 8, 6, 34, st[1]); P(52, 8, 6, 34, st[1]); P(7, 8, 1, 34, st[3]); P(53, 8, 1, 34, st[3]); // 기둥
+    } else {
+      // 바위 언덕 바탕 (돌 사이로 풀이 비치지 않게 둥글게 채운다)
+      x.fillStyle = st[0]; x.beginPath(); x.moveTo(1, 42); x.quadraticCurveTo(0, 6, 32, 2); x.quadraticCurveTo(64, 6, 63, 42); x.closePath(); x.fill();
+      x.fillStyle = st[1]; x.beginPath(); x.moveTo(3, 41); x.quadraticCurveTo(3, 8, 32, 4); x.quadraticCurveTo(61, 8, 61, 41); x.closePath(); x.fill();
+      [[0, 22, 14, 20], [5, 12, 13, 13], [10, 4, 14, 12], [20, 1, 16, 12], [33, 4, 14, 12], [44, 12, 14, 13], [49, 22, 14, 20], [2, 30, 12, 12], [50, 30, 12, 12]].forEach(b => boulder(...b));
+      [[8, 10], [23, 3], [40, 7], [52, 16], [3, 24]].forEach(([a, b]) => { P(a, b, 3, 1, '#4f8a3a'); P(a + 1, b - 1, 2, 1, '#6fae4e'); }); // 이끼
+    }
+    // 어두운 입구 (둥근 아치) + 아래로 이어지는 계단
+    P(25, 19, 14, 22, st[0]); P(27, 17, 10, 2, st[0]); P(26, 20, 12, 21, '#07040c'); P(28, 18, 8, 2, '#07040c');
+    for (let i = 0; i < 4; i++) { const yy = 37 - i * 4; P(27 + i, yy, 10 - i * 2, 3, ['#8a7a68', '#6a5c4e', '#4a4038', '#302a26'][i]); }
+    if (crypt) { P(24, 17, 16, 2, st[3]); P(23, 19, 2, 22, st[3]); P(39, 19, 2, 22, st[3]); }
+    // 양옆 선돌
+    [[1, 28], [57, 28]].forEach(([a, b]) => { P(a, b, 6, 14, st[0]); P(a + 1, b + 1, 4, 12, st[2]); P(a + 1, b + 1, 1, 12, st[3]); P(a + 2, b + 5, 2, 3, st[0]); });
+    return (GATE_ART[kind] = c);
+  }
+  function drawGate(ctx, x, y, t, kind) {
+    const px = x * TS, py = y * TS, k = .5 + .5 * Math.sin(t / 260);
+    ctx.drawImage(gateArt(kind || 'cave'), px - 24, py - 24);
+    // 안쪽에서 새어 나오는 빛 · 선돌의 룬
+    ctx.fillStyle = `rgba(160,90,255,${.18 + .14 * Math.sin(t / 300)})`; ctx.fillRect(px + 2, py - 4, 12, 13);
+    ctx.fillStyle = `rgba(180,140,255,${.45 + .4 * k})`; ctx.fillRect(px - 21, py + 9, 2, 3); ctx.fillRect(px + 35, py + 9, 2, 3);
+    // 계단처럼 눈에 띄게: 깜빡이는 금빛 테두리 + 통통 튀는 화살표
+    ctx.strokeStyle = `rgba(255,216,77,${.55 + .45 * k})`; ctx.lineWidth = 1; ctx.strokeRect(px + 1.5, py - 5.5, 13, 22);
+    const b = Math.round(Math.sin(t / 220) * 1.5), ax = px + 8, ay = py + 2 + b;
+    const tri = (c, o) => { ctx.fillStyle = c; for (let i = 0; i < 4 + o; i++) { const w = 2 * i + 1; ctx.fillRect(ax - i, ay + 1 - i + o, w, 1); } };
+    tri('#2b1a24', 1); tri('#ffd84d', 0);
   }
   function drawPortal(ctx, x, y, t) {
     const px = x * TS + 8, py = y * TS + 9;
@@ -154,7 +198,7 @@
     window.drawPuzzles = drawPuzzles = function (ctx, t) {
       _dp.apply(this, arguments);
       const m = MAP; if (!m) return;
-      (m.dgGates || []).forEach(g => drawGate(ctx, g.x, g.y, t));
+      (m.dgGates || []).forEach(g => drawGate(ctx, g.x, g.y, t, g.kind));
       if (m.dg) { drawPortal(ctx, m.dg.portal[0], m.dg.portal[1], t); const ck = S.dgCk && S.dgCk[m.id]; m.dg.checks.forEach(([x, y]) => drawFlame(ctx, x, y, t, ck && ck[0] === x && ck[1] === y)); }
     };
   }

@@ -49,7 +49,12 @@
   }
 
   // 타이틀의 캐릭터 카드: 확통 저장이 없으면 일반 모드 저장으로 보여 준다
-  if (typeof loadSlot === 'function') { const _ls = loadSlot; window.loadSlot = loadSlot = function (i) { return _ls(i) || modeSave(i, 'normal'); }; }
+  if (typeof loadSlot === 'function') { const _ls = loadSlot; window.loadSlot = loadSlot = function (i) {
+    const s = _ls(i) || modeSave(i, 'normal'); if (s) return s;
+    // 선택 화면에서 막 만든 캐릭터(아직 어느 모드도 시작 전): 카드에 보이도록 이름 · 외모만 담은 임시 판
+    const c = charOf(i); if (!c) return null;
+    const st = { v: 1, _charOnly: true, name: c.name || '모험가', savedAt: c.at || 0, time: 0, read: {} }; SHARED.forEach(k => { if (c[k]) st[k] = c[k]; }); return st;
+  }; }
   // 어떤 길로 시작하든 그 모드의 칸에 저장되게
   if (typeof startGame === 'function') {
     const _sg = startGame;
@@ -167,7 +172,7 @@
     addEventListener('keydown', unlockAudio, { once: true, capture: true });
     unlockAudio();
     let i = hasChar(CUR_SLOT) ? CUR_SLOT : null;
-    if (i == null) for (let k = 0; k < SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
+    if (i == null) for (let k = 0; k <= SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
     if (i == null) {
       document.documentElement.classList.remove('lx-quick');
       const T = document.getElementById('title'); if (T) T.dataset.stage = 'select'; try { renderSlots(); } catch (e) {}
@@ -207,7 +212,7 @@
   function openRoom() {
     let i = hasChar(CUR_SLOT) ? CUR_SLOT : null;
     if (i == null) for (let k = 0; k < SLOT_N; k++) if (hasChar(k)) { i = k; break; }
-    if (i == null) for (let k = 0; k < SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
+    if (i == null) for (let k = 0; k <= SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
     useSlot(i); roomSlot = i;
     const st = modeSave(i, 'stat') || modeSave(i, 'normal'), c = charOf(i);
     const base = st ? JSON.parse(JSON.stringify(st)) : newState((c && c.name) || LS.get('hub_name') || '');
@@ -263,7 +268,7 @@
   function openPub() {
     let i = hasChar(CUR_SLOT) ? CUR_SLOT : null;
     if (i == null) for (let k = 0; k < SLOT_N; k++) if (hasChar(k)) { i = k; break; }
-    if (i == null) for (let k = 0; k < SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
+    if (i == null) for (let k = 0; k <= SLOT_N; k++) if (!hasChar(k)) { i = k; break; }
     useSlot(i); roomSlot = i;
     const st = modeSave(i, 'stat') || modeSave(i, 'normal'), c = charOf(i);
     const base = st ? JSON.parse(JSON.stringify(st)) : newState((c && c.name) || LS.get('hub_name') || '');
@@ -358,8 +363,11 @@
       if (fresh && !PLAY && !ROOM && typeof titleMode !== 'undefined' && titleMode) {
         const i = CUR_SLOT; window.belestaDeleteChar(i);
         LS.set(charKey(i), JSON.stringify({ name: (state && state.name) || '모험가', at: Date.now() }));
-        try { localStorage.setItem('belesta_slot', String(i)); if (state && state.mode) localStorage.setItem('belesta_mode', state.mode); sessionStorage.setItem('hub_picked', '1'); } catch (e) {}
-        if (window.selToLobby) selToLobby(); else location.href = './index.html'; return;
+        try { localStorage.setItem('belesta_slot', String(i)); if (state && state.mode) localStorage.setItem('belesta_mode', state.mode); } catch (e) {}
+        // 새 슬롯을 만들면 로비로 가지 않고 선택 화면에 남아 새 카드를 골라 둔다
+        SLOT_N = Math.max(SLOT_N, i + 1); SEL_SLOT = i;
+        try { renderSlots(); const card = document.querySelector(`#title .tc[data-sel="${i}"]`); if (card) { card.classList.add('tc-born'); setTimeout(() => card.classList.remove('tc-born'), 900); } AudioSys.sfx('select'); } catch (e) {}
+        return;
       }
       if (!ROOM) { try { sessionStorage.setItem('hub_picked', '1'); } catch (e) {} }
       return _sg2.apply(this, arguments);

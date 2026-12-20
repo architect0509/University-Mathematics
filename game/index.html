@@ -456,6 +456,27 @@
     .hero { height: 84px; bottom: auto; top: calc(35% + 28px); } .hero-shadow { bottom: auto; top: calc(35% + 108px); width: 36px; height: 6px; }
   }
 
+  /* 설정 창 */
+  .tally .setb { display: inline-flex; gap: 5px; padding-left: 12px; }
+  #m-set .sheet { width: min(560px, 100%); }
+  #m-set .sheet-b { padding: 8px 20px 20px; }
+  .st-g { padding: 14px 0; border-bottom: 1px solid var(--hair); } .st-g:last-child { border-bottom: 0; padding-bottom: 0; }
+  .st-g h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; }
+  .st-row { display: flex; align-items: center; gap: 12px; min-height: 40px; } .st-row + .st-row { margin-top: 6px; }
+  .st-row > .st-l { flex: 1; min-width: 0; } .st-row > .st-l b { display: block; font-size: 14px; font-weight: 700; } .st-row > .st-l small { display: block; font-size: 12px; color: var(--ink-3); }
+  .st-in { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--hair-strong); background: var(--bg); color: var(--ink); font: 600 14px var(--font); outline: none; }
+  .st-in:focus { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .st-btn { flex: none; height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 700; font-size: 13px; border: 1px solid var(--hair-strong); color: var(--ink); background: rgba(255,255,255,.03); white-space: nowrap; }
+  .st-btn:hover { background: rgba(255,255,255,.08); } .st-btn.pri { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); } .st-btn.pri:hover { background: var(--amber-hi); }
+  .st-btn.dng { color: var(--danger); border-color: rgba(201,119,106,.4); } .st-btn.dng:hover { background: rgba(201,119,106,.12); }
+  .st-sw { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: rgba(255,255,255,.12); transition: background .15s; }
+  .st-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f3ece4; transition: transform .15s; }
+  .st-sw[aria-checked="true"] { background: var(--amber); } .st-sw[aria-checked="true"]::after { transform: translateX(18px); }
+  .st-rng { flex: none; width: 140px; accent-color: var(--amber); }
+  .st-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .st-btn:disabled { opacity: .38; cursor: default; pointer-events: none; }
+  .st-ok { font-size: 12px; color: var(--amber-hi); min-height: 18px; margin-top: 4px; }
+  @media (max-width: 520px) { .tally .setb span { display: none; } .st-rng { width: 110px; } }
 </style>
 <script>try { if (sessionStorage.getItem('hub_back') === '1') { document.documentElement.dataset.back = '1'; window.__hubBack = true; } if (sessionStorage.getItem('hub_sel') === '1') { document.documentElement.dataset.back = '1'; document.documentElement.dataset.fromsel = '1'; } } catch (e) {}</script>
 <style>html[data-back="1"] body::after { content: ''; position: fixed; inset: 0; background: #000; z-index: 199; pointer-events: none; }
@@ -484,9 +505,10 @@
     <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>대학교 수학 RPG · 로비</span></a>
     <div class="notice" aria-live="polite"><em>공지</em><span id="notice"></span></div>
     <div class="tally">
-      <div title="모든 캐릭터에서 달성한 업적">업적 <b class="num" id="t-ach">0</b><span id="t-acht">/ 0</span></div>
+      <div title="지금 캐릭터가 달성한 업적">업적 <b class="num" id="t-ach">0</b><span id="t-acht">/ 0</span></div>
       <div class="opt" title="지금 캐릭터의 골드 (확통 모드)">골드 <b class="num" id="t-gold">0</b></div>
       <button type="button" class="snd" id="snd" title="로비 음악 끄기" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg><span>음악</span></button>
+      <button type="button" class="snd setb" id="set-open" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>설정</span></button>
     </div>
   </header>
 
@@ -501,7 +523,7 @@
         <div class="slots" id="slots"></div>
       </section>
       <section class="sec">
-        <h3 class="h">기록 <span>모든 캐릭터</span></h3>
+        <h3 class="h">기록 <span id="rec-who">지금 캐릭터</span></h3>
         <div class="recs">
           <button type="button" class="rec r-ach" data-open="ach"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg></i><span class="rt"><b>업적</b><span>챕터별로 모아 보기</span></span><span class="rv num" id="mv-a"><b>0</b> / 0</span><span class="rbar"><i id="rb-a"></i></span></button>
           <button type="button" class="rec r-alb" data-open="album"><i class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></i><span class="rt"><b>회상 앨범</b><span>본 장면을 챕터별로 몰아보기</span></span><span class="rv num" id="mv-al"><b>0</b> / 0</span><span class="rbar"><i id="rb-al"></i></span></button>
@@ -572,7 +594,7 @@
 <!-- 업적 -->
 <div class="modal" id="m-ach" role="dialog" aria-modal="true" aria-labelledby="ach-t">
   <div class="sheet">
-    <div class="sheet-h"><div><h2 id="ach-t">업적</h2><p>모든 캐릭터의 확통 · 일반 모드에서 달성한 업적을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-h"><div><h2 id="ach-t">업적</h2><p id="ach-p">지금 캐릭터가 확통 · 일반 모드에서 달성한 업적을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
     <div class="sheet-b"><div class="ach-wrap"><div class="ach-side" id="ach-side"></div><div id="ach-main"></div></div></div>
   </div>
 </div>
@@ -580,7 +602,7 @@
 <!-- 회상 앨범 -->
 <div class="modal" id="m-album" role="dialog" aria-modal="true" aria-labelledby="alb-t">
   <div class="sheet">
-    <div class="sheet-h"><div><h2 id="alb-t">회상 앨범</h2><p>모든 캐릭터가 모험 중에 본 「한편, …」 장면과 과거의 기억을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-h"><div><h2 id="alb-t">회상 앨범</h2><p id="alb-p">지금 캐릭터가 모험 중에 본 「한편, …」 장면과 과거의 기억을 챕터별로 모았어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
     <div class="sheet-b"><div class="ach-wrap"><div class="ach-side" id="alb-side"></div><div id="alb-main"></div></div></div>
   </div>
 </div>
@@ -602,6 +624,12 @@
 <!-- 내 방 -->
 <div class="modal" id="m-room" role="dialog" aria-modal="true" aria-labelledby="room-t">
   <div class="sheet"><div class="sheet-h"><div><h2 id="room-t">내 방</h2><p>옷장 앞에서 E 또는 「옷 갈아입기」 · 바꾼 모습은 두 모드에 함께 저장돼요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div></div>
+</div>
+
+<!-- 설정 -->
+<div class="modal" id="m-set" role="dialog" aria-modal="true" aria-labelledby="set-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="set-t">설정</h2><p id="set-p">이 브라우저에 저장된 벨레스타 연대기 설정이에요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b" id="set-body"></div></div>
 </div>
 
 <!-- 확인 -->
@@ -654,7 +682,8 @@ function drawSky(c) {
   if (/[?&]install=1/.test(location.search)) { location.replace('play.html?install=1'); return; }
 
   // ---------------------------------------------------------------- 저장 (게임 launch.js와 같은 열쇠)
-  const SLOT_N = 4, MODES = ['stat', 'normal'];
+  // 슬롯 개수 제한 없음 (게임 engine.js의 belestaSlotCount와 같은 셈)
+  const SLOT_N = (() => { let mx = -1; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k) || '', m = /^belesta_char_(\d+)$/.exec(key) || /^belesta_save_v1_s(\d+)(?:_n)?$/.exec(key); if (m) mx = Math.max(mx, +m[1]); else if (/^belesta_save_v1(?:_n)?$/.test(key)) mx = Math.max(mx, 0); } } catch (e) {} return Math.max(1, mx + 1); })(), MODES = ['stat', 'normal'];
   const MODE_NAME = { stat: '확통 모드', normal: '일반 모드' };
   const slotKey = i => i === 0 ? 'belesta_save_v1' : 'belesta_save_v1_s' + i;
   const modeKey = (i, m) => slotKey(i) + (m === 'normal' ? '_n' : '');
@@ -694,7 +723,7 @@ function drawSky(c) {
   }
   function owned() {
     const o = {};
-    for (let i = 0; i < SLOT_N; i++) MODES.forEach(m => { const s = save(i, m); if (s && s.ach) for (const k in s.ach) if (s.ach[k] && !o[k]) o[k] = `${s.name || '모험가'} · ${MODE_NAME[m]}`; });
+    { const i = SLOT; MODES.forEach(m => { const s = save(i, m); if (s && s.ach) for (const k in s.ach) if (s.ach[k] && !o[k]) o[k] = MODE_NAME[m]; }); } // 캐릭터별로 따로: 지금 캐릭터의 두 모드만
     return o;
   }
   const achCount = ch => { const d = defsOf(ch), o = owned(), ks = Object.keys(d); return { got: ks.filter(k => o[k]).length, all: ks.length }; };
@@ -722,12 +751,13 @@ function drawSky(c) {
     hero.src = frames[0]; faceCrop(frames[0]);
     faceTimer = setInterval(() => { f = (f + 1) % frames.length; hero.src = frames[f]; }, 360);
     $('#name').textContent = c ? c.name : (LS.get('hub_name') || '새 모험가');
+    { const nm = c ? c.name : '지금 캐릭터'; $('#rec-who').textContent = nm; $('#ach-p').textContent = `${nm}이(가) 확통 · 일반 모드에서 달성한 업적을 챕터별로 모았어요`; $('#alb-p').textContent = `${nm}이(가) 모험 중에 본 「한편, …」 장면과 과거의 기억을 챕터별로 모았어요`; }
     const ps = prog(SLOT, 'stat'), pn = prog(SLOT, 'normal');
     $('#who-sub').innerHTML = c ? `<span class="badge lv">Lv.${Math.max(ps ? ps.lv : 1, pn ? pn.lv : 1)}</span><span class="badge">슬롯 ${SLOT + 1}</span>` : `<span class="badge">슬롯 ${SLOT + 1} · 새 캐릭터</span>`;
     // 슬롯
     // 슬롯 바꾸기: 캐릭터 선택 화면으로
     { const n = Array.from({ length: SLOT_N }, (_, i) => charOf(i)).filter(Boolean).length;
-      $('#slots').innerHTML = `<a class="swap" href="play.html?select=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-2"/><path d="m17 20 4-4-4-4"/></svg><span>캐릭터 바꾸기</span><em>${n} / ${SLOT_N}</em></a>`; }
+      $('#slots').innerHTML = `<a class="swap" href="play.html?select=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-2"/><path d="m17 20 4-4-4-4"/></svg><span>캐릭터 바꾸기</span><em>${n}명</em></a>`; }
     $('#cap-s').textContent = (ps ? ps.pct : 0) + '%'; $('#cap-n').textContent = (pn ? pn.pct : 0) + '%';
     $('#mv-n').textContent = pn ? pn.pct + '%' : '새로';
     $('#start-sub').textContent = ps ? `확통 모드 · ${ps.pct}% · ${esc(ps.place || '벨레스타')}에서 이어서` : '확통 모드 · 챕터를 골라 바로 시작';
@@ -749,7 +779,9 @@ function drawSky(c) {
     const b = $('#name'), inp = $('#name-edit');
     const edit = () => { inp.value = charOf(SLOT) ? charOf(SLOT).name : (LS.get('hub_name') || ''); b.hidden = true; inp.hidden = false; inp.focus(); inp.select(); };
     const done = ok => { if (inp.hidden) return; if (ok) { const v = inp.value.trim(); if (charOf(SLOT)) setName(SLOT, v); else LS.set('hub_name', v); } inp.hidden = true; b.hidden = false; render(); };
-    b.addEventListener('click', edit); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); edit(); } });
+    void edit; // 이름 바꾸기는 설정 창에서
+    b.title = '설정에서 이름 바꾸기';
+    b.addEventListener('click', () => window.hubOpenSettings && hubOpenSettings(true)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.hubOpenSettings && hubOpenSettings(true); } });
     inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
     inp.addEventListener('blur', () => done(true));
   })();
@@ -781,7 +813,8 @@ function drawSky(c) {
     const c = charOf(SLOT);
     $('#ask-t').textContent = `${MODE_NAME[m]} 진행도 초기화`;
     $('#ask-msg').textContent = `${c ? c.name : '이 캐릭터'}의 ${MODE_NAME[m]} 진행도를 지우고 처음부터 시작할까요?\n${MODE_NAME[m === 'stat' ? 'normal' : 'stat']} 진행도와 외모 · 치장품은 그대로 남아요. 되돌릴 수 없어요.`;
-    askCb = ok => { if (!ok) return; LS.del(modeKey(SLOT, m)); const all = J('hub_prog'); if (all && all[SLOT]) { delete all[SLOT][m]; LS.set('hub_prog', JSON.stringify(all)); } render(); if ($('#m-chap').classList.contains('on')) renderChapters(); };
+    $('#m-ask .yes').textContent = '초기화';
+    askCb = ok => { if (!ok) return; LS.del(modeKey(SLOT, m)); const all = J('hub_prog'); if (all && all[SLOT]) { delete all[SLOT][m]; LS.set('hub_prog', JSON.stringify(all)); } render(); if ($('#m-chap').classList.contains('on')) renderChapters(); if ($('#m-set').classList.contains('on')) renderSettings(); };
     openModal('#m-ask');
   }
   document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const cb = askCb; askCb = null; $('#m-ask').classList.remove('on'); if (cb) cb(b.dataset.ask === '1'); if (lastFocus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} });
@@ -971,7 +1004,7 @@ function drawSky(c) {
   const albDefs = ch => { const d = J('hub_albumdefs') || {}; return Array.isArray(d[ch]) ? d[ch] : []; };
   function albSeen() {
     const o = {};
-    for (let i = 0; i < SLOT_N; i++) MODES.forEach(m => { const s = save(i, m); if (s && s.elseSeen) for (const k in s.elseSeen) if (s.elseSeen[k] && !o[k]) o[k] = s.name || '모험가'; });
+    { const i = SLOT; MODES.forEach(m => { const s = save(i, m); if (s && s.elseSeen) for (const k in s.elseSeen) if (s.elseSeen[k] && !o[k]) o[k] = MODE_NAME[m]; }); } // 캐릭터별로 따로
     return o;
   }
   function albCount(ch) { const d = albDefs(ch.id), o = albSeen(); return { got: d.filter(x => o[x.id]).length, all: d.length }; }
@@ -1004,6 +1037,54 @@ function drawSky(c) {
     if (window.hubBgm) hubBgm.hold(true);
   }
 
+  // ---------------------------------------------------------------- 설정 창 (이름 · 소리 · 조작 · 진행도 초기화 · 데이터)
+  function ask(title, msg, yes, cb) { $('#ask-t').textContent = title; $('#ask-msg').textContent = msg; $('#m-ask .yes').textContent = yes; askCb = ok => { if (ok) cb(); }; openModal('#m-ask'); }
+  const hubKeys = () => { const out = []; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k) || ''; if (/^(belesta_|hub_)/.test(key)) out.push(key); } } catch (e) {} return out; };
+  function delChar(i) { MODES.forEach(m => { LS.del(modeKey(i, m)); LS.del(modeKey(i, m) + '_cp'); }); LS.del('belesta_char_' + i); LS.del('hub_face_' + i); const all = J('hub_prog'); if (all && all[i]) { delete all[i]; LS.set('hub_prog', JSON.stringify(all)); } }
+  let setMsgT = 0; const setMsg = t => { const el = $('#set-ok'); if (!el) return; el.textContent = t; clearTimeout(setMsgT); setMsgT = setTimeout(() => { el.textContent = ''; }, 2600); };
+  function renderSettings() {
+    const c = charOf(SLOT), ps = save(SLOT, 'stat'), pn = save(SLOT, 'normal');
+    const music = LS.get('hub_music') !== '0', vol = Math.round((+(LS.get('hub_music_vol') || .35)) * 100), joy = LS.get('belesta_joy_fixed') === '1';
+    const sw = (id, on) => `<button type="button" class="st-sw" id="${id}" role="switch" aria-checked="${on}"></button>`;
+    $('#set-p').textContent = c ? `${c.name} · 슬롯 ${SLOT + 1}` : '아직 캐릭터가 없어요';
+    $('#set-body').innerHTML = `
+      <div class="st-g"><h3>캐릭터</h3>
+        <div class="st-row"><input class="st-in" id="st-name" maxlength="10" placeholder="비워 두면 「모험가」" autocomplete="off" value="${esc(c ? c.name : (LS.get('hub_name') || ''))}"><button type="button" class="st-btn pri" id="st-name-ok">이름 바꾸기</button></div>
+        <div class="st-ok" id="set-ok" aria-live="polite"></div>
+        <div class="st-row"><div class="st-l"><b>캐릭터 바꾸기</b><small>다른 캐릭터를 고르거나 새로 만들어요</small></div><a class="st-btn" href="play.html?select=1">캐릭터 선택</a></div></div>
+      <div class="st-g"><h3>소리</h3>
+        <div class="st-row"><div class="st-l"><b>로비 음악</b><small>로비에서 나오는 배경 음악</small></div>${sw('st-music', music)}</div>
+        <div class="st-row"><div class="st-l"><b>음악 크기</b><small id="st-vol-v">${vol}%</small></div><input type="range" class="st-rng" id="st-vol" min="0" max="100" step="5" value="${vol}" aria-label="음악 크기"></div></div>
+      <div class="st-g"><h3>조작</h3>
+        <div class="st-row"><div class="st-l"><b>조이스틱 고정</b><small>휴대폰에서 조이스틱이 정한 자리에 머물러요</small></div>${sw('st-joy', joy)}</div></div>
+      <div class="st-g"><h3>진행도</h3>
+        <div class="st-btns">
+          <button type="button" class="st-btn dng" id="st-rs" ${ps ? '' : 'disabled'}>확통 모드 초기화</button>
+          <button type="button" class="st-btn dng" id="st-rn" ${pn ? '' : 'disabled'}>일반 모드 초기화</button>
+          <button type="button" class="st-btn dng" id="st-del" ${c ? '' : 'disabled'}>캐릭터 삭제</button></div></div>
+      <div class="st-g"><h3>데이터</h3>
+        <div class="st-btns">
+          <button type="button" class="st-btn" id="st-exp">백업 파일 저장</button>
+          <button type="button" class="st-btn" id="st-imp">백업 불러오기</button><input type="file" id="st-file" accept="application/json,.json" hidden>
+          <button type="button" class="st-btn dng" id="st-wipe">모든 데이터 지우기</button></div></div>`;
+    const doName = () => { const v = $('#st-name').value.trim(); if (charOf(SLOT)) setName(SLOT, v); else LS.set('hub_name', v); render(); $('#set-p').textContent = `${v || '모험가'} · 슬롯 ${SLOT + 1}`; setMsg('이름을 바꿨어요. 두 모드에 함께 적용돼요'); };
+    $('#st-name-ok').onclick = doName;
+    $('#st-name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') doName(); });
+    $('#st-music').onclick = () => { const b = $('#snd'); if (b) b.click(); setTimeout(() => $('#st-music').setAttribute('aria-checked', String(LS.get('hub_music') !== '0')), 30); };
+    $('#st-vol').oninput = e => { const v = +e.target.value / 100; $('#st-vol-v').textContent = Math.round(v * 100) + '%'; LS.set('hub_music_vol', String(v)); if (window.hubBgm && hubBgm.vol) hubBgm.vol(v); };
+    $('#st-joy').onclick = () => { const on = LS.get('belesta_joy_fixed') !== '1'; LS.set('belesta_joy_fixed', on ? '1' : '0'); $('#st-joy').setAttribute('aria-checked', String(on)); };
+    $('#st-rs').onclick = () => askReset('stat');
+    $('#st-rn').onclick = () => askReset('normal');
+    $('#st-del').onclick = () => { const c2 = charOf(SLOT); ask(`${c2 ? c2.name : '캐릭터'} 삭제`, '이 캐릭터의 두 모드 진행도 · 외모 · 업적 · 회상 앨범을 모두 지울까요?\n되돌릴 수 없어요.', '삭제', () => { delChar(SLOT); try { sessionStorage.removeItem('hub_picked'); } catch (e) {} location.href = 'play.html?select=1'; }); };
+    $('#st-exp').onclick = () => { const o = {}; hubKeys().forEach(k => { o[k] = LS.get(k); }); const blob = new Blob([JSON.stringify({ app: 'belesta', at: Date.now(), data: o })], { type: 'application/json' }); const a = document.createElement('a'); const d = new Date(); a.href = URL.createObjectURL(blob); a.download = `belesta-backup-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); setMsg('백업 파일을 저장했어요'); };
+    $('#st-imp').onclick = () => $('#st-file').click();
+    $('#st-file').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { let o = null; try { o = JSON.parse(rd.result); } catch (er) {} if (!o || o.app !== 'belesta' || !o.data) { setMsg('벨레스타 연대기 백업 파일이 아니에요'); return; }
+      ask('백업 불러오기', '지금 이 브라우저의 기록을 지우고 백업 파일의 기록으로 바꿀까요?\n되돌릴 수 없어요.', '불러오기', () => { hubKeys().forEach(k => LS.del(k)); for (const k in o.data) if (/^(belesta_|hub_)/.test(k) && typeof o.data[k] === 'string') LS.set(k, o.data[k]); location.reload(); }); }; rd.readAsText(f); e.target.value = ''; };
+    $('#st-wipe').onclick = () => ask('모든 데이터 지우기', '모든 캐릭터 · 진행도 · 업적 · 회상 앨범 · 설정을 이 브라우저에서 지울까요?\n되돌릴 수 없어요. 먼저 백업 파일을 저장해 두면 다시 불러올 수 있어요.', '모두 지우기', () => { hubKeys().forEach(k => LS.del(k)); try { sessionStorage.clear(); } catch (e) {} location.href = 'play.html'; });
+  }
+  window.hubOpenSettings = focusName => { renderSettings(); openModal('#m-set'); if (focusName) setTimeout(() => { const n = $('#st-name'); if (n) try { n.focus({ preventScroll: true }); n.select(); } catch (e) {} }, 60); };
+  $('#set-open').addEventListener('click', e => { e.stopPropagation(); hubOpenSettings(false); });
+
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.open;
     if (k === 'stat' || k === 'normal') { MODE = k; renderChapters(); openModal('#m-chap'); }
@@ -1026,7 +1107,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
  *  · 브라우저가 소리 있는 자동 재생을 막으면: 소리 없이 먼저 틀어 두고(자리가 계속 흘러감) 첫 클릭 · 터치 · 키 입력 때 소리를 켠다 */
 (function () {
   const a = document.getElementById('bgm'), b = document.getElementById('snd'); if (!a || !b) return;
-  const KEY = 'hub_music', POS = 'hub_bgm_pos', VOL = 0.35; let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  const KEY = 'hub_music', POS = 'hub_bgm_pos'; let VOL = 0.35; try { const v = parseFloat(localStorage.getItem('hub_music_vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) {} let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
   let blocked = false, held = false;
   const paint = () => { b.classList.toggle('off', !on); b.classList.toggle('wait', on && blocked); b.setAttribute('aria-pressed', String(on)); b.title = !on ? '로비 음악 켜기' : blocked ? '아무 곳이나 누르면 음악이 나와요' : '로비 음악 끄기'; };
   // 이어 듣기: 저장된 자리 + 저장 뒤 흐른 시간
@@ -1045,12 +1126,12 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
       blocked = true; paint(); a.muted = true; a.play().catch(er => { window._bgmErr = String(er); });
     });
   }
-  const kick = e => { if (e && e.target && e.target.closest && e.target.closest('#snd')) return; if (!on || held) return; if (blocked || a.paused || a.muted) { a.muted = false; play(); } };
+  const kick = e => { if (e && e.target && e.target.closest && e.target.closest('#snd, #st-music')) return; if (!on || held) return; if (blocked || a.paused || a.muted) { a.muted = false; play(); } };
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(t => addEventListener(t, kick, true));
   b.addEventListener('click', e => { e.stopPropagation(); on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} if (on) play(); else { a.pause(); blocked = false; } paint(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); a.pause(); } else play(); });
   // 내 방(옷 갈아입기) 창이 떠 있는 동안은 음악을 멈춘다
-  window.hubBgm = { hold(v) { held = !!v; if (held) a.pause(); else play(); }, fadeOut(ms) { const v0 = a.volume, t0 = performance.now(); const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)); a.volume = Math.max(0, Math.min(1, v0 * (1 - k))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
+  window.hubBgm = { vol(v) { VOL = Math.max(0, Math.min(1, v)); a.volume = VOL; }, hold(v) { held = !!v; if (held) a.pause(); else play(); }, fadeOut(ms) { const v0 = a.volume, t0 = performance.now(); const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)); a.volume = Math.max(0, Math.min(1, v0 * (1 - k))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
   paint(); play();
   if (document.body.classList.contains('backin') || document.getElementById('iris')) { const v1 = a.volume || 1, t0 = performance.now(); a.volume = 0; const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1600)); a.volume = Math.max(0, Math.min(1, v1 * k)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 })();

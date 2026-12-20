@@ -64,10 +64,12 @@
 
   // ---- 캐릭터 카드 ----
   function slotsOf() { return Array.from({ length: SLOT_N }, (_, i) => ({ i, s: loadSlot(i) })); }
+  // 비어 있는 가장 앞 번호 (모두 차 있으면 새 번호): 슬롯 개수 제한 없음
+  function freeSlot() { for (let k = 0; k <= SLOT_N; k++) if (!loadSlot(k)) return k; return SLOT_N; }
   window.renderSlots = renderSlots = function () {
     const T = $t(); const box = T && T.querySelector('.tt-cards'); if (!box) return;
-    const all = slotsOf();
-    if (SEL_SLOT == null || SEL_SLOT >= SLOT_N) SEL_SLOT = all.find(x => x.i === CUR_SLOT && x.s) ? CUR_SLOT : (all.find(x => x.s) || all[0]).i;
+    const all = slotsOf().filter(x => x.s); // 만든 캐릭터만 카드로, 맨 오른쪽에 「빈 슬롯」 하나
+    if (SEL_SLOT == null || !all.some(x => x.i === SEL_SLOT)) SEL_SLOT = all.find(x => x.i === CUR_SLOT) ? CUR_SLOT : (all[0] ? all[0].i : null);
     const prog = s => slotSummary(s).pct * 1000 + (s.time || 0) / 1e4;
     const list = all.slice().sort((a, b) => {
       if (!a.s !== !b.s) return a.s ? -1 : 1;
@@ -76,24 +78,26 @@
       if (SLOT_SORT === 'prog') return prog(b.s) - prog(a.s);
       return a.i - b.i;
     });
-    T.querySelector('.tt-n').textContent = `(${all.filter(x => x.s).length}/${SLOT_N})`;
+    T.querySelector('.tt-n').textContent = `(${all.length})`;
     T.querySelector('.tt-sort').innerHTML = [['recent', '접속순'], ['prog', '진행순'], ['slot', '슬롯순']].map(([k, t]) => `<button type="button" data-sort="${k}" class="${SLOT_SORT === k ? 'on' : ''}">${t}</button>`).join('');
     box.innerHTML = list.map(({ i, s }) => {
       const sel = SEL_SLOT === i ? ' sel' : '';
       if (!s) return `<button type="button" class="tc empty${sel}" data-sel="${i}"><span class="tc-spr"><i>${ic('plus')}</i></span><b class="tc-name">빈 슬롯</b><span class="tc-sub">슬롯 ${i + 1}</span></button>`;
       const m = slotSummary(s), face = slotFaceURL(s), gc = typeof gameClock === 'function' ? gameClock(s.time || 0) : null;
+      if (s._charOnly) return `<button type="button" class="tc${sel}" data-sel="${i}"><span class="tc-spr">${face ? `<img alt="" src="${face}">` : ''}</span><b class="tc-name">${esc(s.name || '모험가')}</b><span class="tc-sub">새 캐릭터</span><span class="tc-sub">로비에서 모드 고르기</span><span class="tc-ago"></span></button>`;
       return `<button type="button" class="tc${sel}" data-sel="${i}"><span class="tc-spr">${face ? `<img alt="" src="${face}">` : ''}</span><b class="tc-name">${esc(s.name || '모험가')}</b><span class="tc-sub">${gc ? gc.ord + '일째' : ''}</span><span class="tc-sub">${esc(m.place)}</span><span class="tc-ago">${s.savedAt ? agoText(s.savedAt) + ' 접속' : ''}</span></button>`;
-    }).join('') + `<button type="button" class="tt-plus" data-a="new" aria-label="새 캐릭터 만들기" title="새 캐릭터 만들기">${ic('plus')}</button>`;
-    const has = !!loadSlot(SEL_SLOT);
-    T.querySelector('[data-a="go"]').textContent = has ? '이 캐릭터로 로비 가기' : '새로 시작';
+    }).join('') + `<button type="button" class="tc empty tc-add" data-a="new" aria-label="새 슬롯 추가"><span class="tc-spr"><i>${ic('plus')}</i></span><b class="tc-name">빈 슬롯</b><span class="tc-sub">눌러서 새 슬롯 추가</span></button>`;
+    const has = SEL_SLOT != null && !!loadSlot(SEL_SLOT);
+    T.querySelector('[data-a="go"]').textContent = has ? '이 캐릭터로 로비 가기' : '새 캐릭터 만들기';
     T.querySelector('[data-a="del"]').disabled = !has;
     const cur = box.querySelector('.tc.sel'); if (cur) try { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   };
 
   // ---- 동작 ----
-  function go() { AudioSys.resume(); const i = SEL_SLOT; if (!loadSlot(i)) return openNew(i); useSlot(i); startGame(loadSlot(i), false); }
+  function go() { AudioSys.resume(); const i = SEL_SLOT; if (i == null || !loadSlot(i)) return openNew(null); useSlot(i); startGame(loadSlot(i), false); }
   function openNew(i) {
-    if (i == null) { const empty = slotsOf().find(x => !x.s); i = empty ? empty.i : SEL_SLOT; }
+    if (i == null) i = freeSlot();
+    const nmv = document.getElementById('title-name'); if (nmv) nmv.value = '';
     NEW_SLOT = i; const n = $t().querySelector('.tt-new'); n.classList.add('on'); n.setAttribute('aria-hidden', 'false');
     const nm = document.getElementById('title-name'); if (nm) setTimeout(() => { try { nm.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
@@ -101,13 +105,14 @@
   async function startNew() {
     AudioSys.resume(); const i = NEW_SLOT == null ? SEL_SLOT : NEW_SLOT;
     if (loadSlot(i) && !(await uiConfirm({ icon: 'new', title: `슬롯 ${i + 1}에 새 모험`, msg: '지금 슬롯에 있는 진행도는 사라지고\n새 모험이 시작돼요.', ok: '새 모험 시작', danger: true }))) return;
+    try { localStorage.setItem('belesta_mode', 'stat'); } catch (e) {} // 새 캐릭터는 확통 모드 기본 저장으로 만들고, 모드는 로비에서 고른다
     closeNew(); useSlot(i); startGame(newState(document.getElementById('title-name').value), true);
   }
   async function del() {
     const i = SEL_SLOT; if (!loadSlot(i)) return;
     if (!(await uiConfirm({ icon: 'trash', title: `${loadSlot(i).name || '모험가'} 삭제`, msg: '이 캐릭터의 진행도를 모두 지울까요?\n되돌릴 수 없어요.', ok: '삭제', danger: true }))) return;
     try { localStorage.removeItem(slotKey(i)); if (window.belestaDeleteChar) belestaDeleteChar(i); } catch (e) {}
-    renderSlots(); toast(`슬롯 ${i + 1}을 비웠다`);
+    SEL_SLOT = null; renderSlots(); toast('캐릭터를 지웠어요');
   }
   function onClick(e) {
     const b = e.target.closest('[data-a],[data-sel],[data-sort]'); if (!b) return;
@@ -130,8 +135,8 @@
       if (e.target && e.target.closest && e.target.closest('.tt-hub')) return;
       e.preventDefault(); try { AudioSys.resume(); AudioSys.sfx('select'); } catch (er) {} setStage('select'); return;
     }
-    if (e.type !== 'keydown' || $t().querySelector('.tt-new.on') || document.querySelector('.ui-confirm, .uic')) return;
-    const ids = [...T.querySelectorAll('.tc')].map(x => +x.dataset.sel), k = ids.indexOf(SEL_SLOT);
+    if (e.type !== 'keydown' || $t().querySelector('.tt-new.on') || document.querySelector('.ui-confirm, .uic, #tcp.on')) return;
+    const ids = [...T.querySelectorAll('.tc[data-sel]')].map(x => +x.dataset.sel), k = ids.indexOf(SEL_SLOT); if (!ids.length && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { SEL_SLOT = ids[(k + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]; renderSlots(); e.preventDefault(); }
     else if (e.key === 'Enter') { go(); e.preventDefault(); }
     else if (e.key === 'Escape') setStage('press');

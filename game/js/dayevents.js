@@ -113,7 +113,7 @@
     EVENTS.push({ key: 'day_pigeon', dayEv: true, w: 8, place: ['street', 'plaza'], where: () => today() === 'pigeon', run: () => window.appearEvent ? window.appearEvent('pigeon', ['구구구!', '(푸드덕)'], pig) : (openTurn(pig()), true) });
   }
   // 양배추 · 비둘기의 날엔 돌발 이벤트가 더 자주
-  setInterval(() => { try { if (S && ['cabbage', 'pigeon'].includes(today()) && S.evNext > 55) S.evNext = 40 + (Math.random() * 15 | 0); } catch (e) {} }, 3000);
+  setInterval(() => { try { if (S && ['cabbage', 'pigeon'].includes(today()) && (S.evNeed === undefined || S.evNeed > 12)) S.evNeed = 9 + (Math.random() * 4 | 0); /* 특별한 날엔 조금만 걸어도 */ } catch (e) {} }, 3000);
   // 편향단 휴일
   if (typeof maybeBias === 'function') { const _mb = maybeBias; window.maybeBias = maybeBias = function () { if (today() === 'calm') return false; return _mb.apply(this, arguments); }; }
   // 행운의 날: 운 판정 −2

@@ -11,6 +11,7 @@
 
   // ---------------------------------------------------------------- 타이틀: 모드 고르기
   function modePicker() {
+    return; // 새 캐릭터 창에서는 모드를 고르지 않는다 (로비에서 두 모드 모두 시작할 수 있다)
     const name = document.getElementById('title-name'); if (!name || document.getElementById('mode-pick')) return;
     const box = document.createElement('div'); box.id = 'mode-pick';
     box.innerHTML = `<div class="mp-lab">게임 모드 <small>(새 모험을 시작할 때 정해요)</small></div>
@@ -24,7 +25,7 @@
     sync();
   }
   // 새 상태에 모드를 기록한다
-  if (typeof newState === 'function') { const _ns = newState; window.newState = newState = function () { const st = _ns.apply(this, arguments); st.mode = TITLE_MODE; return st; }; }
+  if (typeof newState === 'function') { const _ns = newState; window.newState = newState = function () { const st = _ns.apply(this, arguments); try { TITLE_MODE = localStorage.getItem('belesta_mode') || TITLE_MODE; } catch (e) {} st.mode = TITLE_MODE === 'normal' ? 'normal' : 'stat'; return st; }; }
   const iv = setInterval(() => { if (document.getElementById('title-name')) { modePicker(); } }, 500);
   setTimeout(() => clearInterval(iv), 600000);
 

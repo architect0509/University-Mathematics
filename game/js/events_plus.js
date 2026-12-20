@@ -366,9 +366,14 @@
     if (window.inPuzzleZone && window.inPuzzleZone()) return false; // 퍼즐 구간에서는 돌발 이벤트 없음
     if (!S || dlgOpen || panelOpen || cutOpen || EVT || transitioning || window._tutOpen || window._elseOn) return false;
     if (S.evOn === false) return false;
-    S.evSteps = (S.evSteps || 0) + 1;
-    if (S.evNext === undefined) S.evNext = 75 + (Math.random() * 50 | 0);
-    if (S.evSteps < S.evNext) return false;
+    // 걸음 수가 아니라 「얼마나 멀리 왔나」로: 마지막 돌발 이벤트 자리에서 일정 거리 이상 떨어진 뒤에만, 걸을 때마다 가끔 무작위로
+    //   (제자리에서 왔다 갔다 해서는 안 뜬다. 다른 지도로 옮겨 가면 그 지도에서 가장 멀리 갔던 거리를 쌓아 둔다)
+    if (!PLAYER || !MAP) return false;
+    if (!S.evAnchor || S.evAnchor.m !== MAP.id) { if (S.evAnchor) S.evBank = (S.evBank || 0) + (S.evAnchor.best || 0); S.evAnchor = { m: MAP.id, x: PLAYER.x, y: PLAYER.y, best: 0 }; }
+    { const a = S.evAnchor, dd = Math.hypot(PLAYER.x - a.x, PLAYER.y - a.y); if (dd > a.best) a.best = dd;
+      if (S.evNeed === undefined) S.evNeed = 16 + (Math.random() * 10 | 0);
+      if ((S.evBank || 0) + dd < S.evNeed) return false;
+      if (Math.random() > .16) return false; }
     if (window._lastBigEv && Date.now() - window._lastBigEv < 45000) return false; // 회상 · 편향단 직후엔 쉬어 가기
     // 한 번 고른 이벤트가 이 자리에서 시작을 못 하면(길이 막힘 등) 다른 걸로 몇 번 더 시도
     for (let tries = 0; tries < 4; tries++) {
@@ -378,11 +383,10 @@
       if (started) {
         const h = hist(); h.push(k); if (h.length > 30) h.splice(0, h.length - 30);
         if (ev.comp && ev.compKey) { S.compCD = S.compCD || {}; S.compCD[ev.compKey] = S.steps + (ev.compGap || 350); }
-        S.evSteps = 0; S.evNext = 95 + (Math.random() * 70 | 0); window._lastBigEv = Date.now();
+        S.evBank = 0; S.evAnchor = { m: MAP.id, x: PLAYER.x, y: PLAYER.y, best: 0 }; S.evNeed = 18 + (Math.random() * 14 | 0); window._lastBigEv = Date.now();
         return true;
       }
     }
-    S.evSteps = Math.max(0, S.evNext - 15);
     return false;
   };
 

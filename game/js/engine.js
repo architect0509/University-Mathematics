@@ -4,9 +4,11 @@
 'use strict';
 const $ = s => document.querySelector(s);
 // 저장 슬롯 4개. 1번 슬롯은 예전 저장 키를 그대로 써서 기존 진행도가 이어진다.
-const SLOT_N = 4;
+// 슬롯 개수 제한 없음: 저장된 캐릭터 중 가장 큰 번호 + 1 (새 슬롯을 만들면 늘어난다)
+function belestaSlotCount() { let mx = -1; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k) || '', m = /^belesta_char_(\d+)$/.exec(key) || /^belesta_save_v1_s(\d+)(?:_n)?$/.exec(key); if (m) mx = Math.max(mx, +m[1]); else if (/^belesta_save_v1(?:_n)?$/.test(key)) mx = Math.max(mx, 0); } } catch (e) {} return Math.max(1, mx + 1); }
+let SLOT_N = belestaSlotCount();
 function slotKey(i) { return i === 0 ? 'belesta_save_v1' : 'belesta_save_v1_s' + i; }
-let CUR_SLOT = (() => { try { const v = +localStorage.getItem('belesta_slot'); return v >= 0 && v < SLOT_N ? v : 0; } catch (e) { return 0; } })();
+let CUR_SLOT = (() => { try { const v = +localStorage.getItem('belesta_slot'); return v >= 0 ? v : 0; } catch (e) { return 0; } })();
 let SAVE_KEY = slotKey(CUR_SLOT);
 function useSlot(i) { CUR_SLOT = i; SAVE_KEY = slotKey(i); try { localStorage.setItem('belesta_slot', String(i)); } catch (e) {} }
 function loadSlot(i) { try { const s = JSON.parse(localStorage.getItem(slotKey(i))); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
