@@ -187,7 +187,7 @@
     const baseDuel = biasDuelTurn;
     biasDuelTurn = function (plot) {
       const t = baseDuel(plot);
-      t.desc = `<b>😈 편향단 습격 — 「${plot.k}」</b>\n「자, 우리의 완벽한 통계를 반박할 수 있으면 해 봐!」\n\n<span class="ex">⚔ 습격 전투: 스큐 → 바이아 → 보스 피냥. 한 명당 한 문제, 모두 3문제. 시간 제한은 없다! 맞히면 격파, 틀리면 🛡 방패가 깨진다. 방패 2개가 모두 깨지면(2문제 틀리면) 패배.</span>`;
+      t.desc = `<b>😈 편향단 습격 — 「${plot.k}」</b>\n${typeof BIAS_TAUNT !== 'undefined' ? BIAS_TAUNT[(Math.random() * BIAS_TAUNT.length) | 0] : '「자, 우리의 완벽한 통계를 반박할 수 있으면 해 봐!」'}\n\n<span class="ex">⚔ 습격 전투: 스큐 → 바이아 → 보스 피냥. 한 명당 한 문제, 모두 3문제. 시간 제한은 없다! 맞히면 격파, 틀리면 🛡 방패가 깨진다. 방패 2개가 모두 깨지면(2문제 틀리면) 패배.</span>`;
       t.choices[0] = { t: '⚔ 습격을 막아 낸다 (1인 1문제 · 3문제)', tag: '📝 승리 시 🪙+25~40 · 패스 XP+40', run: () => biasRaid(plot) };
       return t;
     };

@@ -471,7 +471,8 @@
         const g3 = document.createElement('div'); g3.className = 'sa-foot';
         g3.innerHTML = `<span>지금 캐릭터 · ${esc(S.name || '모험가')} · ${mname} · 슬롯 ${CUR_SLOT + 1} · 자동 저장됨</span>`;
         if (rs) { mk(rs, 'reset', `${mname} 진행도 초기화`, 'sa-danger'); g3.appendChild(rs); }
-        box.append(g1, g2, g3);
+        const jf = get('set-joyfix'); let gj = null; if (jf) { gj = document.createElement('div'); gj.className = 'sa-row'; gj.style.gridTemplateColumns = '1fr'; gj.appendChild(jf); }
+        box.append(...[g1, gj, g2, g3].filter(Boolean));
         row.replaceWith(box);
         const info = [...document.querySelectorAll('#panel-body .row small.muted')].find(x => /현재 저장 슬롯/.test(x.textContent)); if (info) info.closest('.row').remove();
         if (hub) hub.onclick = () => { save(); location.href = './index.html'; };

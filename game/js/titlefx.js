@@ -27,7 +27,7 @@
     T.insertAdjacentHTML('beforeend', `
       <div class="tt-press">
         <div class="tt-logo"><span class="tt-k">벨레스타 연대기</span><span class="tt-s">흔 들 리 는 &nbsp;분 포</span></div>
-        <div class="tt-any">아무 키나 누르세요…</div>
+        <div class="tt-any">${(matchMedia('(pointer: coarse)').matches ? '화면을 터치하세요…' : '화면을 클릭하거나 아무 키나 누르세요…')}</div>
         <a class="tt-hub" href="../index.html">처음 화면으로</a>
       </div>
       <div class="tt-sel" aria-label="캐릭터 선택">

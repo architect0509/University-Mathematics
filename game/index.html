@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 벨레스타 연대기 안에서 다른 화면으로 넘어갈 때 표시 (주소창 referrer가 비는 환경에서도 로비가 캐릭터 선택으로 튕기지 않게) */addEventListener('pagehide',function(){try{sessionStorage.setItem('hub_nav',String(Date.now()))}catch(e){}});</script>
-<script>/* 캐릭터 선택 창에서 캐릭터를 골라야 로비(메인 화면)로 들어옴 · 벨레스타 연대기 밖(첫 화면 등)에서 다시 들어오면 캐릭터 선택부터 */try{var nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;var rf=document.referrer||'';var inGame=rf&&rf.indexOf(location.origin)===0&&/\/game\//.test(rf.slice(location.origin.length));var hn=+sessionStorage.getItem('hub_nav')||0;sessionStorage.removeItem('hub_nav');if(hn&&Date.now()-hn<15000)inGame=true;if(nv==='navigate'&&!inGame)sessionStorage.removeItem('hub_picked');if(!sessionStorage.getItem('hub_picked'))location.replace('play.html?select=1')}catch(e){}</script>
+<script>/* 캐릭터 선택 창에서 캐릭터를 골라야 로비(메인 화면)로 들어옴 · 벨레스타 연대기 밖(첫 화면 등)에서 다시 들어오면 캐릭터 선택부터 */try{var nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;var rf=document.referrer||'';var inGame=rf&&rf.indexOf(location.origin)===0&&/\/game\//.test(rf.slice(location.origin.length));var hn=+sessionStorage.getItem('hub_nav')||0;sessionStorage.removeItem('hub_nav');if(hn&&Date.now()-hn<15000)inGame=true;if(nv==='navigate'&&!inGame)sessionStorage.removeItem('hub_picked');if(!sessionStorage.getItem('hub_picked'))location.replace('play.html')}catch(e){}</script>
 <script src="../js/thaniya-intro.js?v=2026.12.12-4" data-text="THANIYA PROJECT" data-once="session"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>벨레스타 연대기 · 로비</title>
@@ -18,7 +18,7 @@
 <meta name="description" content="확통허브 게임 로비 · 벨레스타 연대기 (확통 모드 · 일반 모드 · 내 방 · 업적)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="대학교 확통허브">
-<meta property="og:title" content="벨레스타 연대기 · 확통 RPG">
+<meta property="og:title" content="벨레스타 연대기 · 대학교 수학 RPG">
 <meta property="og:description" content="표지판을 모아 던전의 결계를 열고, 문제로 수호자를 쓰러뜨려라. 확률과 통계를 RPG로!">
 <meta property="og:url" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/">
 <meta property="og:image" content="https://architect0509.github.io/Probability-and-Statistics-Hub/game/assets/og-image.jpg">
@@ -98,7 +98,7 @@
   .who { display: flex; gap: 14px; align-items: center; }
   .face { position: relative; width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--r); overflow: hidden; display: grid; place-items: start center;
     background: linear-gradient(#2a2440 0 62%, #2b2420 62% 100%); box-shadow: inset 0 0 0 1px rgba(236,228,210,.12); }
-  .face img { width: 100%; image-rendering: pixelated; margin-top: 4px; }
+  .face img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
   .who-n { min-width: 0; flex: 1; }
   .who-n b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .who-n b[role=button] { cursor: text; }
@@ -423,11 +423,34 @@
     .who-n b { font-size: 14px; } .slots button span, .swap span { font-size: 11.5px; } .swap em { font-size: 10.5px; }
     .start b { font-size: 15px; } .start span { font-size: 10.5px; } .mi .mt b { font-size: 12.5px; } .mi .mt span { font-size: 10px; }
     .sec-h, .sec h3, .sec-t { font-size: 10.5px; } .dock a, .dock span, .dock b { font-size: 11px; } .bar { font-size: 11.5px; }
+    /* 업적 · 회상 앨범 창: 챕터 버튼과 달성률은 왼쪽 세로 줄로, 설명은 제목 옆으로 → 목록이 넓게 */
+    #m-ach .sheet, #m-album .sheet { height: 100%; }
+    #m-ach .sheet-h, #m-album .sheet-h { padding: 8px 14px; }
+    #m-ach .sheet-h > div, #m-album .sheet-h > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; }
+    #m-ach .sheet-h h2, #m-album .sheet-h h2 { font-size: 15px; flex: none; }
+    #m-ach .sheet-h p, #m-album .sheet-h p { margin: 0; font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #m-ach .sheet-h .x, #m-album .sheet-h .x { width: 30px; height: 30px; }
+    #m-ach .sheet-b, #m-album .sheet-b { padding-top: 0; }
+    #m-ach .ach-wrap, #m-album .ach-wrap { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding-top: 8px; }
+    #m-ach .ach-side, #m-album .ach-side { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; }
+    #m-ach .ach-side button, #m-album .ach-side button { width: 100%; padding: 6px 0 6px 10px; }
+    #m-ach .ach-side button b, #m-album .ach-side button b { font-size: 12.5px; } #m-ach .ach-side button span, #m-album .ach-side button span { font-size: 10.5px; }
+    #m-ach .ach-sum, #m-album .ach-sum { margin: 10px 0 0 10px; text-align: left; } #m-ach .ach-sum b, #m-album .ach-sum b { font-size: 20px; }
+    #m-album .alb-top { gap: 8px; } #m-album .alb-top .tabs button { font-size: 12px; } #m-album .alb-all { height: 30px; padding: 0 10px; font-size: 12px; }
+    #m-album .alb-grid { margin-top: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; } #m-album .alb { min-height: 84px; padding: 9px 11px; }
+    #m-ach .ach-list { grid-template-columns: 1fr 1fr; column-gap: 16px; }
     /* 기록 카드 (업적 · 회상 앨범): 잘리는 설명 대신 제목 아래에 개수 */
     .rec { grid-template-columns: 28px minmax(0, 1fr); gap: 1px 9px; padding: 8px 10px 10px; }
     .rec .ri { width: 28px; height: 28px; grid-row: 1 / span 2; } .rec .ri svg { width: 15px; height: 15px; }
     .rec .rt span { display: none; } .rec .rt b { font-size: 13px; }
     .rec .rv { grid-column: 2; grid-row: 2; font-size: 10.5px; } .rec .rv b { font-size: 12px; }
+    /* 왼쪽 패널을 스크롤 없이 한눈에: 기록 카드 두 개를 나란히 · 「공부」 칸(링크가 숨겨진 빈 칸)은 빼기 */
+    .col-l .sec:has(.links) { display: none; }
+    .col-l .recs { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .col-l .rec { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 9px 10px; }
+    .col-l .rec .ri { display: none; }
+    .col-l .rec .rt b { font-size: 12.5px; } .col-l .rec .rv { grid-column: 1; grid-row: auto; }
+    .col-l .h { margin-bottom: 6px; }
     /* 가운데 방 · 캐릭터를 작게: 방 전체가 보이게 */
     #room-bg { object-fit: contain; object-position: 50% 35%; }
     .hero { height: 84px; bottom: auto; top: calc(35% + 28px); } .hero-shadow { bottom: auto; top: calc(35% + 108px); width: 36px; height: 6px; }
@@ -458,7 +481,7 @@
 <div class="app">
   <!-- 위 막대 -->
   <header class="bar">
-    <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>확통 RPG · 로비</span></a>
+    <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>대학교 수학 RPG · 로비</span></a>
     <div class="notice" aria-live="polite"><em>공지</em><span id="notice"></span></div>
     <div class="tally">
       <div title="모든 캐릭터에서 달성한 업적">업적 <b class="num" id="t-ach">0</b><span id="t-acht">/ 0</span></div>
@@ -678,12 +701,25 @@ function drawSky(c) {
 
   // ---------------------------------------------------------------- 그리기
   let faceTimer = null;
+  // 프로필 사진: 스프라이트의 그림이 있는 부분만 찾아서 머리 ~ 가슴께까지 정사각형으로 (위쪽 빈칸 때문에 머리 꼭대기만 보이던 문제)
+  function faceCrop(src) {
+    const im = new Image(); im.onload = () => { try {
+      const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, w, h).data; let t = h, l = w, r = -1, b = -1;
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 20) { if (yy < t) t = yy; if (yy > b) b = yy; if (xx < l) l = xx; if (xx > r) r = xx; }
+      if (r < 0) { $('#face').src = src; return; }
+      const bh = b - t + 1, side = Math.max(r - l + 1, Math.round(bh * .62)), cx = (l + r + 1) / 2;
+      const o = document.createElement('canvas'); o.width = o.height = side + 4; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = false;
+      ox.drawImage(c, Math.round(cx - side / 2), t, side, side, 2, 3, side, side);
+      $('#face').src = o.toDataURL();
+    } catch (e) { $('#face').src = src; } }; im.onerror = () => { $('#face').src = src; }; im.src = src;
+  }
   function render() {
     SLOT = curSlot();
     const c = charOf(SLOT), faces = J('hub_face_' + SLOT);
     const frames = Array.isArray(faces) && faces.length ? faces : [0, 1, 2].map(n => `assets/sprites/hero_default_${n}.png`);
     clearInterval(faceTimer); let f = 0; const hero = $('#hero');
-    $('#face').src = hero.src = frames[0];
+    hero.src = frames[0]; faceCrop(frames[0]);
     faceTimer = setInterval(() => { f = (f + 1) % frames.length; hero.src = frames[f]; }, 360);
     $('#name').textContent = c ? c.name : (LS.get('hub_name') || '새 모험가');
     const ps = prog(SLOT, 'stat'), pn = prog(SLOT, 'normal');

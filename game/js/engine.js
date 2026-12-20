@@ -301,7 +301,7 @@ function typewrite(el) {
 }
 function pick(i) {
   const box = $('#dlg-choices'); const c = box._choices && box._choices[i]; if (!c) return;
-  const t = $('#dlg-desc .typing'); if (t && t._finish) { t._finish(); return; }
+  const t = $('#dlg-desc .typing'); if (t && t._finish) t._finish(); // 글이 아직 나오는 중이어도 고른 선택지는 바로 실행 (예전엔 첫 누름이 글만 마저 보여 줘서 「안 눌린다」고 느껴졌음)
   AudioSys.sfx('select');
   const next = c.run();
   afterRun(next);
@@ -1479,28 +1479,31 @@ function gateTurn(e) {
 }
 
 // ---------- 가상 조이스틱 (좀비고처럼: 누른 자리에 생기고, 손가락을 따라감) ----------
+function joyFixed() { try { return localStorage.getItem('belesta_joy_fixed') === '1'; } catch (e) { return false; } }
 function bindJoystick() {
   const zone = $('#joyzone'), base = $('#joy'), knob = $('#joy-knob');
   if (!zone) return;
   const R = 50;
   let pid = null, cx = 0, cy = 0;
   const place = (x, y) => { base.style.left = x + 'px'; base.style.top = y + 'px'; };
-  const home = () => { const r = zone.getBoundingClientRect(); if (!r.width || !r.height) return; place(Math.min(110, r.width * .5), r.height - 110); };
+  const home = () => { const w = zone.offsetWidth, h = zone.offsetHeight; if (!w || !h) return; place(Math.min(110, w * .5), h - 110); }; // left/top은 영역 안 CSS 좌표: 확대 · 축소가 걸린 화면 크기(getBoundingClientRect) 말고 원래 크기로
   const reset = () => { pid = null; held.joy = false; held.jx = held.jy = 0; knob.style.transform = 'translate(-50%,-50%)'; base.classList.remove('on'); home(); };
   window._joyReset = () => { if (pid !== null) { held.joy = false; held.jx = held.jy = 0; knob.style.transform = 'translate(-50%,-50%)'; pid = null; base.classList.remove('on'); home(); } };
   zone.addEventListener('pointerdown', e => {
     if (pid !== null) return;
     e.preventDefault(); AudioSys.resume();
     pid = e.pointerId; try { zone.setPointerCapture(pid); } catch (er) {}
-    const r = zone.getBoundingClientRect(); cx = e.clientX - r.left; cy = e.clientY - r.top;
-    place(cx, cy); base.classList.add('on'); held.joy = true; held.jx = held.jy = 0;
+    const r = zone.getBoundingClientRect();
+    if (joyFixed()) { const b = base.getBoundingClientRect(); cx = b.left + b.width / 2 - r.left; cy = b.top + b.height / 2 - r.top; } // 고정: 받침은 그 자리 그대로
+    else { cx = e.clientX - r.left; cy = e.clientY - r.top; place(cx, cy); }
+    base.classList.add('on'); held.joy = true; held.jx = held.jy = 0;
   });
   zone.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     e.preventDefault();
     const r = zone.getBoundingClientRect(); let ox = e.clientX - r.left - cx, oy = e.clientY - r.top - cy;
     const d = Math.hypot(ox, oy);
-    if (d > R) { cx += ox * (1 - R / d); cy += oy * (1 - R / d); place(cx, cy); ox *= R / d; oy *= R / d; } // 손가락 따라 받침도 끌려옴
+    if (d > R) { if (!joyFixed()) { cx += ox * (1 - R / d); cy += oy * (1 - R / d); place(cx, cy); } ox *= R / d; oy *= R / d; } // 손가락 따라 받침도 끌려옴 (고정이면 받침은 그대로)
     knob.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
     held.joy = true; held.jx = ox / R; held.jy = oy / R;
   });

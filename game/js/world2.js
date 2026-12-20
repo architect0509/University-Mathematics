@@ -1138,6 +1138,13 @@ const BIAS_MOTTO = [
   ['skew', '「그리고 오른쪽으로 치우친 남자, 스큐!」'],
   ['pinyang', '「…그리고 p값 0.049의 고양이, 피냥이다옹!」', 'shake', { hop: 'pinyang' }],
   ['bia', '「편향단! 귀무가설은 우리가 정한다!」'] ];
+// 다시 만났을 때 첫마디 (매번 다르게)
+const BIAS_AGAIN = ['「또 만났구나! 이번엔 다르다!」', '「지난번 패배는 표본 오차였다! 다시 붙자!」', '「우리를 잊었나? 우린 너를 잊지 않았다… 정확히는 네 지갑을!」',
+  '「이번엔 표본을 두 배로 늘려 왔다! 물론 같은 사람한테 두 번 물어봤지!」', '「크크크… 귀무가설이 돌아왔다!」', '「잠깐! 오늘은 이상치(outlier) 특별 공연이다!」',
+  '「냐옹~ 네 발자국 수를 세고 있었다옹. 평균보다 많이 걸었더라옹.」', '「우리 편향단, 이번 분기 승률 0%… 하지만 그래프를 자르면 상승세다!」'];
+// 대결 직전 도발 (매번 다르게)
+const BIAS_TAUNT = ['「자, 우리의 완벽한 통계를 반박할 수 있으면 해 봐!」', '「p값은 0.049! 반박 불가! …아마도!」', '「우리 데이터는 완벽해. 마음에 안 드는 건 다 지웠거든!」',
+  '「표준편차? 그게 뭐야, 먹는 거야?」', '「귀무가설은 우리가 기각한다! 마음에 안 들면 다시 돌린다!」', '「오늘의 표본은 우리 셋! 만장일치로 우리가 옳다!」'];
 const BIAS_PLOTS = [
   { k: '표본 조작', intro: [[null, '갑자기 사방에서 보라색 연기가 피어오른다. 「크크크…」 하는 웃음소리.', 'flash']], scheme: [
     ['skew', '「이 도시 사람들 평균 키를 쟀는데 말이야… 농구부만 골라서 쟀지! 평균 195cm!」'],
@@ -1158,14 +1165,30 @@ const BIAS_PLOTS = [
   { k: '평균의 함정', intro: [[null, '「모험가아아아!」 지붕 위에서 3인조가 뛰어내린다. 착지에 실패한다.', 'shake']], scheme: [
     ['skew', '「우리 편향단 평균 연봉은 1억 골드다! 대단하지?」'],
     ['bia', '「…보스 연봉이 3억이고 우린 둘 다 0이지만. 평균은 평균이잖아!」'],
-    ['pinyang', '「중앙값을 물어보면 울 거다옹.」'] ] }
+    ['pinyang', '「중앙값을 물어보면 울 거다옹.」'] ] },
+  { k: '상관은 인과', intro: [[null, '광장 분수대 위에 누군가 올라가 확성기를 든다. 「주목! 주모오오옥!」', 'shake']], scheme: [
+    ['skew', '「아이스크림이 많이 팔리는 날엔 물에 빠지는 사람도 많다! 아이스크림이 사람을 빠뜨린다!」'],
+    ['bia', '「그러니 아이스크림 가게를 전부 닫고 우리 「안전 부적」을 사라!」'],
+    ['pinyang', '「여름이라 둘 다 많은 거라는 건… 쉿이다옹.」'] ] },
+  { k: '작은 표본', intro: [[null, '「통계적으로 증명됐다!」 수상한 전단이 바람에 날아온다.', 'flash']], scheme: [
+    ['bia', '「우리 마법 빗자루를 세 명이 써 봤는데 세 명 다 하늘을 날았어! 성공률 100%!」'],
+    ['skew', '「…그중 둘은 지붕에서 떨어진 거였지만 잠깐은 날았잖아!」'],
+    ['pinyang', '「n = 3이면 신뢰구간이 우주만큼 넓다는 건 모르는 척한다옹.」'] ] },
+  { k: '그래프 조작', intro: [[null, '거대한 두루마리 그래프를 든 3인조가 골목을 막아선다.', 'shake']], scheme: [
+    ['skew', '「봐라! 우리 편향단 가입자 수가 하늘을 찌른다! 이 가파른 막대를 보라고!」'],
+    ['bia', '「세로축이 99명부터 시작하는 건 예술적 선택이야. 실제론 99명에서 101명이 됐을 뿐이지만!」'],
+    ['pinyang', '「축을 자르면 개미도 코끼리가 된다옹.」'] ] },
+  { k: '응답 편향', intro: [[null, '「설문조사 나왔습니다~」 음흉한 미소의 3인조가 클립보드를 내민다.', 'flash']], scheme: [
+    ['bia', '「질문 1: 「위대하고 완벽한 편향단을 지지하십니까, 아니면 바보입니까?」」'],
+    ['skew', '「지지율 100%! 바보라고 답한 사람은 아무도 없었어!」'],
+    ['pinyang', '「질문이 대답을 정한다옹. 이것이 유도 질문의 맛이다옹.」'] ] }
 ];
 function biasEncounter() {
   if (!S || !flag('met_bruno')) return false;
   S.biasN = S.biasN || 0;
   const plot = BIAS_PLOTS[S.biasN % BIAS_PLOTS.length];
   const first = S.biasN === 0;
-  const lines = plot.intro.concat(first ? [['bia', '「거기 너! 요즘 표지판 읽고 다닌다는 모험가!」', null, { walk: ['bia', 2, 0] }]] : [['skew', '「또 만났구나! 이번엔 다르다!」', null, { walk: ['skew', 2, 0] }]])
+  const lines = plot.intro.concat(first ? [['bia', '「거기 너! 요즘 표지판 읽고 다닌다는 모험가!」', null, { walk: ['bia', 2, 0] }]] : [[ ['skew', 'bia', 'pinyang'][S.biasN % 3], BIAS_AGAIN[(Math.random() * BIAS_AGAIN.length) | 0], null, { walk: [['skew', 'bia', 'pinyang'][S.biasN % 3], 2, 0] }]])
     .concat(BIAS_MOTTO).concat(plot.scheme)
     .concat([[null, `😈 편향단의 「${plot.k}」 작전! 문제로 그들의 논리를 무너뜨리자.`]]);
   window.BIAS_BGM = true;
@@ -1173,7 +1196,7 @@ function biasEncounter() {
   return true;
 }
 function biasDuelTurn(plot) {
-  return { who: 'bia', mood: 'sly', desc: `<b>😈 편향단 — 「${plot.k}」</b>\n「자, 우리의 완벽한 통계를 반박할 수 있으면 해 봐!」\n\n<span class="ex">문제 3개 중 2개를 맞히면 편향단을 날려 보낸다. 지면 골드를 뺏긴다.</span>`,
+  return { who: 'bia', mood: 'sly', desc: `<b>😈 편향단 — 「${plot.k}」</b>\n${BIAS_TAUNT[(Math.random() * BIAS_TAUNT.length) | 0]}\n\n<span class="ex">문제 3개 중 2개를 맞히면 편향단을 날려 보낸다. 지면 골드를 뺏긴다.</span>`,
     choices: [
       { t: '논리로 반박한다 (3문제 중 2개)', tag: '📝 승리 시 🪙+25', run: () => bossTrial('bia', 0, 3, 2, { gold: 25 }, '「이, 이럴 수가! 우리 통계가 기각당했어!」', {}, '「크하하! 편향의 승리다! 지갑은 접수!」', false, ok => biasResult(ok)) },
       { t: '「그거 표본이 편향됐잖아!」 하고 외친다', tag: '설득 14', run: () => { const r = check('설득', 14); biasResult(r.ok); return Object.assign(npcTurn('skew', r.ok ? '「…헉. 반박할 수가 없어.」 주변 시민들이 웅성거린다. 「맞아, 농구부만 쟀잖아!」' : '「무슨 소리야~ 우리 n은 엄청 커!」 (편향된 표본은 n이 커도 편향되어 있다.)'), { roll: r.line, fx: applyFx(r.ok ? { gold: 15 } : {}) }); } },
@@ -1194,7 +1217,8 @@ function biasResult(win) {
 function maybeBias() {
   if (!S || S.evOn === false || !flag('met_bruno') || dlgOpen || panelOpen || cutOpen || EVT || transitioning || window._tutOpen) return false;
   if (MAP.theme === 'interior' || MAP.theme === 'dungeon' || MAP.theme === 'cave') return false; // 편향단은 바깥(성내 · 숲)에서만
-  S.biasSteps = (S.biasSteps || 0) + 1;
+  { const p = typeof dayPhase === 'function' ? dayPhase() : .3, night = p >= .55 && p < .92; // 밤에는 편향단이 3배 드물게 (걸음 수가 1/3만 쌓인다)
+    S.biasSteps = (S.biasSteps || 0) + (night ? 1 / 3 : 1); }
   if (S.biasNext === undefined) S.biasNext = (S.biasN ? 200 : 90) + (Math.random() * 100 | 0);
   if (S.biasSteps < S.biasNext) return false;
   S.biasSteps = 0; S.biasNext = 200 + (Math.random() * 100 | 0); window._lastBigEv = Date.now();

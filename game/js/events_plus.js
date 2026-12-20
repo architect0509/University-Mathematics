@@ -1474,7 +1474,10 @@
     if (!turn || turn._reacted || !window.EV_DLG) return null;
     const who = turn.who; if (!who || !NPCS[who]) return null;
     const list = IGNORE_LINES[who] || [`${iga(who)} 아쉬운 듯 당신 뒷모습을 바라본다.`, `「…그냥 가는 거야?」 ${iga(who)} 작게 중얼거린다.`];
-    return { who, mood: /흥|킹받|쳇|미워/.test(list[0]) ? 'angry' : 'sad', desc: rnd(list), noIgnore: true, _reacted: true, choices: [{ t: '손을 흔들고 지나간다', run: () => null }] };
+    // 「지나간다」를 누르면 창은 바로 닫고, 아쉬워하는 한마디는 알림으로만 (예전엔 반응 창이 한 번 더 떠서 「안 닫힌다」고 느껴졌음)
+    if (turn.isQuiz) return null;
+    try { floatText('👋', '#fff6dc'); } catch (e) {}
+    return null;
   };
 
   // ======================================================================

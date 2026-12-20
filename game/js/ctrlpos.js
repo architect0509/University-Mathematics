@@ -139,6 +139,11 @@
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && ed.classList.contains('on')) { e.stopPropagation(); close(false); } }, true);
   window.openCtrlEditor = open;
+  // 조이스틱 고정: 누른 자리에 생기지 않고 왼쪽 아래 제자리에 늘 있다 (영역 안 어디를 눌러도 그 받침 기준으로 움직임)
+  function joyFix() { try { return localStorage.getItem('belesta_joy_fixed') === '1'; } catch (e) { return false; } }
+  function setJoyFix(v) { try { localStorage.setItem('belesta_joy_fixed', v ? '1' : '0'); } catch (e) {} document.body.classList.toggle('joy-fixed', v); joyHome(); }
+  const fst = document.createElement('style'); fst.textContent = 'body.joy-fixed .joy { opacity: .8; } #set-joyfix.on { color: #2b1a24; background: #ffd84d; }'; document.head.appendChild(fst);
+  if (document.body) document.body.classList.toggle('joy-fixed', joyFix()); else addEventListener('DOMContentLoaded', () => document.body.classList.toggle('joy-fixed', joyFix()));
 
   // 설정 창에 버튼 추가
   if (typeof openPanel === 'function') {
@@ -151,6 +156,11 @@
           if (row && !row.querySelector('#set-ctl')) {
             const b = document.createElement('button'); b.id = 'set-ctl'; b.textContent = '🎮 조작 버튼 위치';
             b.onclick = () => setTimeout(open, 60); row.insertBefore(b, row.firstChild);
+            if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) { // 조이스틱 고정 켬/끔 (휴대폰)
+              const f = document.createElement('button'); f.id = 'set-joyfix';
+              const lab = () => { f.textContent = '조이스틱 고정: ' + (joyFix() ? '켬' : '끔'); f.classList.toggle('on', joyFix()); };
+              f.onclick = () => { setJoyFix(!joyFix()); lab(); try { AudioSys.sfx('select'); } catch (er) {} }; lab(); b.after(f);
+            }
           }
         }
       } catch (e) {}
