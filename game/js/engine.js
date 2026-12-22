@@ -723,7 +723,7 @@ function bossWin() {
   const fx = applyFx({ questDone: 'main', item: 'crown', gold: 100, grow: true });
   S.pendingGrow = { from: 'outlier' };
   setFlag('ending_seen'); ach('ending');
-  AudioSys.play('ending');
+  // 엔딩 음악 · 크레딧은 메인 스토리의 진짜 끝(마지막 장 · 분수 앞 사진)에서만
   return {
     who: 'outlier', mood: 'sad', fx,
     desc: '분산 게이지가 바닥난다. 군주의 갑옷이 조각조각 벗겨진다. 안은 텅 비어 있다.\n바닥에 낡은 학자 모자 하나와 쪽지.\n\n「평균으로 돌아가고 싶었다.」\n\n멀리서, 아주 멀리서 분수 소리가 들리는 것 같다. 이번엔 물이 제대로 아래로 떨어지는 소리.',
@@ -732,9 +732,9 @@ function bossWin() {
 }
 function endingTurn(extra) {
   return {
-    title: '에필로그', sub: '벨레스타 연대기', svg: objectSVG('fountain'),
-    desc: (extra ? extra + '\n\n' : '') + '그날 이후 벨레스타의 동전은 다시 앞면 아니면 뒷면으로만 떨어진다. 빵집 오븐은 대체로 잘 굽는다. 대체로.\n\n오웬은 게시판에 「대분산 해결됨」이라고 붙였다가, 아래에 「(95% 신뢰수준)」을 덧붙였다.\n\n분포는 제자리로 돌아왔다. 하지만 도시는 여전히 시끄럽고, 골목은 여전히 많고, 아직 안 읽은 표지판과 안 낚은 물고기가 있다.\n\n<b>— 메인 스토리 끝. 모험은 계속된다. —</b>',
-    choices: [{ t: '계속 탐험한다', run: () => { showCredits(); return null; } }, { t: '광장으로 돌아간다', run: () => { warpTo('town', MAPS.town.cx, MAPS.town.cy + 4, 0); return null; } }, { t: '여기 조금 더 있는다', run: () => null }]
+    title: '제1막 끝', sub: '흔들리는 분포', svg: objectSVG('fountain'),
+    desc: (extra ? extra + '\n\n' : '') + '그날 이후 벨레스타의 동전은 다시 앞면 아니면 뒷면으로만 떨어진다. 빵집 오븐은 대체로 잘 굽는다. 대체로.\n\n오웬은 게시판에 「대분산 해결됨」이라고 붙였다가, 아래에 「(95% 신뢰수준)」을 덧붙였다.\n\n분포는 제자리로 돌아왔다. 하지만 도시는 여전히 시끄럽고, 골목은 여전히 많고, 아직 안 읽은 표지판과 안 낚은 물고기가 있다.\n\n<b>— 제1막 끝. 하지만 이야기는 아직 끝나지 않았다. —</b>',
+    choices: [{ t: '광장으로 돌아간다', run: () => { warpTo('town', MAPS.town.cx, MAPS.town.cy + 4, 0); return null; } }, { t: '여기 조금 더 있는다', run: () => null }]
   };
 }
 
@@ -959,7 +959,7 @@ function objectTurn(ch, x, y) {
       if (seals.length < 3) return simple('봉인문', 'gate', `세 개의 홈. 별, 저울, 격자. 지금 가진 인장: ${seals.length}/3.\n문 아래쪽에 안에서 긁은 자국이 있다.`, [{ t: '문에 귀를 댄다', tag: '정신 12', run: () => { const r = check('정신', 12); return Object.assign(simple('봉인문', 'gate', r.ok ? '아주 멀리서, 갑옷이 끌리는 소리. 그리고 누가 숫자를 세는 소리. 「…3σ… 4σ…」' : '귀가 차갑다. 아무 소리도 없다. 아니, 있었나?'), { roll: r.line, fx: applyFx(r.ok ? {} : { status: { 저주: 1 } }) }); } }, { t: '문을 밀어 본다', tag: '힘 20', run: () => { const r = check('힘', 20); return Object.assign(simple('봉인문', 'gate', r.ok ? '…꿈쩍도 안 한다. 대성공이어도 안 된다. 인장이 필요하다.' : '꿈쩍도 안 한다.'), { roll: r.line }); } }]);
       return simple('봉인문', 'gate', '세 인장을 홈에 끼운다. 별이 빛나고, 저울이 기울고, 격자가 맞물린다. 돌 갈리는 소리와 함께 문이 아래로 가라앉는다. 차가운 바람이 올라온다.', [{ t: '아래로 내려간다', run: () => { MAP.g[y][x] = 'v'; setFlag('gate_open'); setQ('main', 3); renderMapDirty = true; AudioSys.sfx('secret'); return null; } }, { t: '잠시 준비한다', run: () => { MAP.g[y][x] = 'v'; setFlag('gate_open'); setQ('main', 3); renderMapDirty = true; return null; } }]);
     }
-    case '¦': return simple('쇠창살', 'gate', '단단한 쇠창살이다. 안쪽에 상자가 보인다. 근처의 빛나는 발판과 연결되어 있는 것 같다.');
+    case '¦': if (MAP && MAP.dg) return simple('쇠창살', 'gate', '단단한 쇠창살이 다음 방을 막고 있다. 이 방의 퍼즐을 풀면 열릴 것 같다.'); return simple('쇠창살', 'gate', '단단한 쇠창살이다. 안쪽에 상자가 보인다. 근처의 빛나는 발판과 연결되어 있는 것 같다.');
     case 'K': return npcTurn('saira');
     case 'd': return simple('허수아비', 'dummy', '빨간 점이 그려진 허수아비. 곳곳이 레온의 헛스윙 자국이다.', [{ t: '빨간 점을 찌른다', tag: '민첩 11', run: () => { const r = check('민첩', 11); return Object.assign(simple('허수아비', 'dummy', r.ok ? '정중앙. 허수아비가 빙글 돈다.' : '빗나갔다. 허수아비가 돌아와서 뒤통수를 친다.'), { roll: r.line, fx: applyFx(r.ok ? { status: { 고양: 2 } } : { hp: -1 }) }); } }, { t: '허수아비와 대화한다', run: () => simple('허수아비', 'dummy', '「…」 허수아비는 말이 없다. 그래도 들어 주는 것 같다.') }]);
     case 'E': {
@@ -1042,7 +1042,7 @@ function gateFeeTurn(pre) {
 }
 function tutorialToast() {
   if (!flag('tut_seen')) { setTimeout(() => showTutorial(0), 400); return; }
-  setTimeout(() => toast('이동: 방향키/WASD · 대화·조사: E/스페이스 · 퀘스트: Q · 지도: M · 확대/축소: +/− 또는 휠'), 300);
+  setTimeout(() => toast('이동: 방향키/WASD · 대화·조사: E/스페이스 · 퀘스트: Q · 지도: M · 화면 크기: 설정'), 300);
 }
 
 // =========================================================================
@@ -1324,7 +1324,7 @@ function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
 const MOVE_MS = 150;
 function update(dt) {
   S.playMs += dt; musicTick(dt);
-  if (!dlgOpen && !panelOpen && !(S.dayEv && S.dayEv.id === 'halluc')) S.time += dt / 1000; // 환각의 날에는 시간이 멈춘다 (침대에서 자야만 끝난다)
+  if (S.dayEv && S.dayEv.id === 'halluc') { if (typeof hzClock === 'function') hzClock(dt); } /* 환각의 날: 시계가 제멋대로 (하루는 끝나지 않는다. 침대에서 자야만 끝난다) */ else if (!dlgOpen && !panelOpen) S.time += dt / 1000;
   // 플레이어 이동 (8방향 · 칸 사이 끊김 없이 이어 걷기)
   if (PLAYER.moving > 0) {
     PLAYER.moving -= dt;
@@ -1705,7 +1705,7 @@ function syncHUD() {
   if (te && te.dataset.ph !== ph) { te.dataset.ph = ph; te.className = ph; te.innerHTML = HUD_ICON[ph]; }
   { let ck = $('#hud-clock'); if (!ck && te) { ck = document.createElement('span'); ck.id = 'hud-clock'; te.after(ck); } if (ck) { const c = gameClock(), h = `<b>${c.ord}일째</b> ${c.hm}`; if (ck._h !== h) { ck._h = h; ck.innerHTML = h; } ck.title = `벨레스타력 ${c.dateLabel} · ${c.part}`; } }
   const st = Object.keys(S.status), sh = st.map(k => `<b class="${['고양', '축복'].includes(k) ? 'buff' : 'debuff'}">${k}</b>`).join(''), se = $('#hud-status'); if (se._h !== sh) { se._h = sh; se.innerHTML = sh; }
-  const qn = Object.keys(S.quests).filter(k => !S.quests[k].done).length; $('#hud-qn').textContent = qn || '';
+  const qn = Object.keys(S.quests).filter(k => !S.quests[k].done && (!MAIN_QS.includes(k) || k === primaryMain())).length; $('#hud-qn').textContent = qn || '';
 }
 let toastT = null;
 // 상단 시간 아이콘 (해 · 노을 · 달 · 새벽)
@@ -1730,12 +1730,23 @@ function toast(msg) {
   const kind = (TOAST_KIND.find(([re]) => re.test(icon)) || [0, 'info'])[1];
   const dur = Math.min(6000, 2400 + text.length * 45);
   const el = document.createElement('div'); el.className = 'tst k-' + kind;
-  el.innerHTML = `<span class="tst-ic">${esc(icon)}</span><span class="tst-tx">${esc(text)}</span><i class="tst-bar" style="animation-duration:${dur}ms"></i>`;
+  el.innerHTML = `<span class="tst-ic">${esc(icon)}</span><span class="tst-tx">${toastBody(text)}</span><i class="tst-bar" style="animation-duration:${dur}ms"></i>`;
+  if (text.length > 34) el.classList.add('long');
   box.classList.add('on'); box.prepend(el);
   while (box.children.length > 3) box.lastChild.remove();
   requestAnimationFrame(() => el.classList.add('in'));
   const kill = () => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.remove(); if (!box.children.length) box.classList.remove('on'); }, 280); };
   el.onclick = kill; setTimeout(kill, dur);
+}
+// 알림 글을 읽기 쉽게: 「다음 할 일: …」 같은 머리말은 작은 제목으로, 긴 글은 문장마다 줄바꿈, 끝의 (인장 0/3) 같은 진행도는 꼬리표로
+function qBar(lb, n, max) { const k = Math.max(0, Math.min(1, max ? n / max : 0)); return `<div class="sub qbar"><span>${lb}</span><b><i style="width:${(k * 100).toFixed(1)}%"></i></b><em>${n}/${max}</em></div>`; }
+function toastBody(text) {
+  let lb = '', body = String(text), tail = '';
+  const m = body.match(/^([^:：\n「」]{2,12})[:：]\s+(.+)$/s); if (m) { lb = m[1]; body = m[2]; }
+  const t = body.match(/\s*\(([^()]{1,16}\d+\s*\/\s*\d+[^()]{0,6})\)\s*$/); if (t) { tail = t[1]; body = body.slice(0, t.index); }
+  let lines = [body];
+  if (body.length > 34) lines = body.split(/(?<=[.!?。…]|다\.|요\.)\s+(?=\S)/).map(s => s.trim()).filter(Boolean);
+  return (lb ? `<small class="tst-lb">${esc(lb)}</small>` : '') + lines.map((l, i) => `<span class="tst-ln${i ? ' sub' : ''}">${esc(l)}</span>`).join('') + (tail ? `<em class="tst-tail">${esc(tail)}</em>` : '');
 }
 function banner(name) { const b = $('#banner'); b.textContent = name; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 
@@ -1751,18 +1762,26 @@ function openPanel(kind) {
     const row = id => { const Q = QUESTS[id], s = S.quests[id]; const step = s ? Math.min(s.step, Q.steps.length - 1) : 0;
       let extra = '';
       if (id === 'main' && s && !s.done && s.step === 1) extra = `<div class="sub">${['seal_est', 'seal_test', 'seal_cat'].map(k => `${has(k) ? '✅' : '⬜'} ${ITEMS[k].n}`).join('<br>')}</div>`;
-      if (id === 's_signs') extra = `<div class="sub">도감 ${Object.keys(S.read).length}/${Object.keys(LESSONS).length}</div>`;
-      if (id === 's_fish') extra = `<div class="sub">낚은 수 ${S.fishCaught}/5</div>`;
-      if (id === 'daily') extra = `<div class="sub">해결 ${S.daily || 0}/3</div>`;
+      if (id === primaryMain()) { const mp = mainProg(S); extra += `<div class="sub qbar"><span>챕터 1 진행</span><b><i style="width:${mp.pct}%"></i></b><em>${mp.pct}%</em></div>`; MAIN_QS.filter(k => k !== id && S.quests[k] && !S.quests[k].done && QUESTS[k]).forEach(k => { const st2 = Math.min(S.quests[k].step, QUESTS[k].steps.length - 1); extra += `<div class="sub">⏭ 이어서: ${esc(QUESTS[k].t)} — ${esc(QUESTS[k].steps[st2])}</div>`; }); }
+      if (id === 's_signs') extra = qBar('도감', Object.keys(S.read).length, Object.keys(LESSONS).length);
+      if (id === 's_fish') extra = qBar('낚은 수', S.fishCaught || 0, 5);
+      if (id === 'daily') extra = qBar('해결', S.daily || 0, 3);
       if (id === 's_dungeon' && typeof DUNGEON_INFO !== 'undefined') extra = `<div class="sub">${Object.keys(DUNGEON_INFO).map(d => `${flag('clear_' + d) ? '✅' : '⬜'} ${DUNGEON_INFO[d].n} (${DUNGEON_INFO[d].dir}, 표지판 ${DUNGEON_INFO[d].need})`).join('<br>')}</div>`;
       const qg = s && !s.done && typeof questGoal === 'function' ? questGoal(id) : null;
-      if (qg && qg.hint) extra += `<div class="sub">💡 ${esc(qg.hint)}</div>`;
-      if (qg) extra += `<button class="gbtn ${S.guide === id ? 'on' : ''}" data-guide="${id}">📍 ${S.guide === id ? '안내 중' : '길 안내'}</button>`;
-      return `<div class="q ${s && s.done ? 'done' : ''}"><div class="qh"><span class="qt ${Q.type === '메인' ? 'main' : ''}">${Q.type}</span> <b>${Q.t}</b> <small>${Q.giver}</small></div>${s ? `<div class="qo">${s.done ? '완료' : '▶ ' + Q.steps[step]}</div>${extra}` : ''}</div>`; };
-    const active = ids.filter(id => S.quests[id] && !S.quests[id].done), done = ids.filter(id => S.quests[id] && S.quests[id].done), none = ids.filter(id => !S.quests[id]);
+      if (qg && qg.hint && qg.hint !== Q.steps[step]) extra += `<div class="sub qhint">💡 ${esc(qg.hint)}</div>`;
+      const gb = qg ? `<button class="qguide ${S.guide === id ? 'on' : ''}" data-guide="${id}" title="${S.guide === id ? '지금 안내 중' : '길 안내 켜기'}"><svg class="no-pxe" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h4v1h1v1h1v3h-1v1h-1v1h-1v2h-1v1h-1v-1h-1v-2h-1v-1h-1v-1h-1v-3h1v-1h1z" fill="#d8434f"/><path d="M5 3h2v2h-2z" fill="#fff"/></svg><span>${S.guide === id ? '안내 중' : '길 안내'}</span></button>` : '';
+      const tk = { 메인: 'main', 서브: 'sub', 수집: 'col', 일일: 'day' }[Q.type] || 'etc';
+      return `<div class="q qk-${tk} ${s && s.done ? 'done' : ''} ${gb ? 'has-g' : ''}"><div class="q-main"><div class="qh"><span class="qt ${Q.type === '메인' ? 'main' : ''}">${Q.type}</span> <b>${Q.t}</b> <small>${Q.giver}</small></div>${s ? `<div class="qo">${s.done ? '✔ 완료' : `<i>목표</i>${esc(Q.steps[step])}`}</div>${extra}` : ''}</div>${gb}</div>`; };
+    const PM = primaryMain(), isM = id => MAIN_QS.includes(id);
+    const active = ids.filter(id => S.quests[id] && !S.quests[id].done && (!isM(id) || id === PM)).sort((a, b) => (b === PM) - (a === PM)), done = ids.filter(id => S.quests[id] && S.quests[id].done && !isM(id)), none = ids.filter(id => !S.quests[id] && !isM(id));
+    const mDone = MAIN_QS.filter(id => QUESTS[id] && S.quests[id] && S.quests[id].done);
+    const mDoneRow = mDone.length ? `<div class="q qk-main done"><div class="q-main"><div class="qh"><span class="qt main">메인</span> <b>지나온 이야기</b> <small>챕터 1</small></div><div class="qo">${mDone.map(id => `✅ ${esc(QUESTS[id].t)}`).join('<br>')}</div></div></div>` : '';
+    const mWait = PM ? MAIN_QS.filter(id => id !== PM && S.quests[id] && !S.quests[id].done && QUESTS[id]) : [];
     const sc = storyCount(), nx = nextStory();
-    const storyBox = `<div class="story"><div class="story-h"><b>📖 메인 스토리</b><span>${sc}/${STORY.length}</span></div><div class="story-bar"><i style="width:${sc / STORY.length * 100}%"></i></div><div class="story-ch">${STORY.map(st => `<span class="${doneStory(st.id) ? 'on' : st === nx ? 'next' : ''}" title="${st.ch} ${st.t}">${doneStory(st.id) ? '★' : st === nx ? '▶' : '·'}</span>`).join('')}</div>${nx ? `<div class="story-n">다음 이야기 · <b>${nx.ch} ${nx.t}</b><br>📍 ${nx.where}${nx.cond && !nx.cond() ? `<br><small>🔒 ${typeof STORY_NEED !== 'undefined' && STORY_NEED[nx.id] ? STORY_NEED[nx.id] : '아직 조건이 안 됐다'}</small>` : ''}</div>` : '<div class="story-n">🎉 모든 이야기를 봤다!</div>'}</div>`;
-    body.innerHTML = `<div class="grow"><button class="gbtn ${(S.guide || 'auto') === 'auto' ? 'on' : ''}" data-guide="auto">📍 자동 안내</button><button class="gbtn ${S.guide === 'story' ? 'on' : ''}" data-guide="story">📖 스토리 안내</button><button class="gbtn ${S.guide === 'off' ? 'on' : ''}" data-guide="off">안내 끄기</button></div>` + storyBox + `<h4>진행 중 ${active.length}</h4>${active.map(row).join('') || '<p class="muted">아직 없다. 광장의 사람들과 이야기해 보자.</p>'}<h4>완료 ${done.length}</h4>${done.map(row).join('') || '<p class="muted">-</p>'}<h4>아직 모르는 의뢰 ${none.length}</h4><p class="muted">도시 어딘가에 ${none.length}개의 이야기가 더 있다.</p>`;
+    // 메인 스토리 = 메인 퀘스트 전체 단계 (제1막 ~ 마지막 장). 아래 줄은 막마다 몇 단계를 지났는지
+    const MP = mainProg(S), actChip = id => { const Q = QUESTS[id]; if (!Q) return ''; const q = S.quests[id], n = Q.steps.length, k = q ? (q.done ? n : Math.min(q.step || 0, n)) : 0; return `<span class="${q && q.done ? 'on' : id === primaryMain() ? 'next' : ''}" title="${esc(Q.t)} ${k}/${n}" style="width:auto;padding:0 6px;font-size:11px">${q && q.done ? '★ ' : id === primaryMain() ? '▶ ' : ''}${esc(Q.t.split(' · ')[0])} ${k}/${n}</span>`; };
+    const storyBox = `<div class="story"><div class="story-h"><b>📖 메인 스토리 · 챕터 1</b><span>${MP.got}/${MP.tot}</span></div><div class="story-bar"><i style="width:${MP.pct}%"></i></div><div class="story-ch acts">${MAIN_QS.map(actChip).join('')}</div>${MP.cur ? `<div class="story-n">지금 · <b>${esc(MP.label)}</b><br>${esc(MP.step)}</div>` : ''}${nx ? `<div class="story-n">다음 장면 · <b>${nx.ch} ${nx.t}</b><br>📍 ${nx.where}${nx.cond && !nx.cond() ? `<br><small>🔒 ${typeof STORY_NEED !== 'undefined' && STORY_NEED[nx.id] ? STORY_NEED[nx.id] : '아직 조건이 안 됐다'}</small>` : ''}</div>` : (MP.cur ? '' : '<div class="story-n">🎉 챕터 1의 이야기를 모두 마쳤다!</div>')}</div>`;
+    body.innerHTML = `<div class="grow"><button class="gbtn ${(S.guide || 'auto') === 'auto' ? 'on' : ''}" data-guide="auto">📍 자동 안내</button><button class="gbtn ${S.guide === 'story' ? 'on' : ''}" data-guide="story">📖 스토리 안내</button><button class="gbtn ${S.guide === 'off' ? 'on' : ''}" data-guide="off">안내 끄기</button></div>` + storyBox + `<h4>진행 중 ${active.length}</h4>${active.map(row).join('') || '<p class="muted">아직 없다. 광장의 사람들과 이야기해 보자.</p>'}<h4>완료 ${done.length + mDone.length}</h4>${mDoneRow}${done.map(row).join('') || (mDoneRow ? '' : '<p class="muted">-</p>')}<h4>아직 모르는 의뢰 ${none.length}</h4><p class="muted">도시 어딘가에 ${none.length}개의 이야기가 더 있다.</p>`;
     body.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => { S.guide = b.dataset.guide; if (typeof GUIDE !== 'undefined') GUIDE.t = 0; save(); closePanel(); toast(S.guide === 'off' ? '길 안내를 껐다' : '✨ 바닥의 반짝이를 따라가자'); });
   }
   if (kind === 'cards' && typeof renderCardsPanel === 'function') renderCardsPanel(title, body);
@@ -1822,7 +1841,7 @@ function openPanel(kind) {
       <label class="row"><span>화면 확대</span><input type="range" id="set-zm" min="0.55" max="2.4" step="0.05" value="${S.zoomMul}"></label>
       <div class="row btns"><button id="set-tut">📘 튜토리얼</button><button id="set-save">저장</button><button id="set-hub">확통허브로</button><button id="set-slot">🗂 슬롯 변경</button><button id="set-reset" class="danger">이 슬롯 초기화</button></div>
       <div class="row"><small class="muted">현재 저장 슬롯: ${CUR_SLOT + 1}번 · 자동 저장됨</small></div>
-      <p class="muted">자동 저장됨 (이 브라우저). 키보드: 방향키·WASD 이동, Shift 달리기, E·Space 상호작용, Q 퀘스트, I 내 정보, B 가방, M 지도, +/− 확대, Esc 닫기. 직접 입력은 키워드로 해석된다.</p>`;
+      <p class="muted">자동 저장됨 (이 브라우저). 키보드: 방향키·WASD 이동, Shift 달리기, E·Space 상호작용, Q 퀘스트, I 내 정보, B 가방, M 지도, Esc 닫기. 화면 크기는 위 「화면 확대」에서 바꿔요. 직접 입력은 키워드로 해석된다.</p>`;
     $('#set-on').onchange = e => AudioSys.setOn(e.target.checked);
     $('#set-mu').oninput = e => AudioSys.setMusic(+e.target.value);
     $('#set-sf').oninput = e => AudioSys.setSfx(+e.target.value);
@@ -1884,8 +1903,7 @@ function onKey(e) {
   if (e.key === 'i' || e.key === 'I') openPanel('info');
   if (e.key === 'b' || e.key === 'B') openPanel('bag');
   if (e.key === 'm' || e.key === 'M') openPanel('map');
-  if (e.key === '+' || e.key === '=') setZoomMul(S.zoomMul * 1.12);
-  if (e.key === '-' || e.key === '_') setZoomMul(S.zoomMul / 1.12);
+  // 화면 확대 · 축소는 설정 창에서만 (+/− 키 · 휠 · 두 손가락 · 화면 버튼은 쓰지 않는다)
 }
 function onKeyUp(e) { if (KEYDIR[e.key] !== undefined) { const kd = KEYDIR[e.key]; held.keys = held.keys.filter(k => k !== kd); } if (e.key === 'Shift') held.run = false; }
 function bindPad() {
@@ -1901,11 +1919,11 @@ function bindPad() {
   $('#cut').onclick = () => cutNext();
   $('#zoom-in').onclick = () => setZoomMul(S.zoomMul * 1.15);
   $('#zoom-out').onclick = () => setZoomMul(S.zoomMul / 1.15);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); setZoomMul(S.zoomMul * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); }, { passive: false });
   // 핀치 줌
   const pts = new Map(); let pinch0 = 0, zoom0 = 1;
   canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = S.zoomMul; } });
-  canvas.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; setZoomMul(zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0); } });
+  canvas.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (false && pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; setZoomMul(zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0); } });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   // 탭한 방향으로 한 칸 (터치 보조): 캔버스 탭 → 플레이어 기준 방향으로 이동 시작
@@ -1994,13 +2012,36 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 // ---- 타이틀: 저장 슬롯 4개 ----
+// 진행도 = 메인 퀘스트 기준 (제1막 → 제2막 → 제3막 → 마지막 장, 단계 수로 나눈다)
+const MAIN_QS = ['main', 'main2', 'main3', 'main4'];
+// 메인 퀘스트는 하나로 보여 준다: 지금 이어지는 막 하나만 (제1막 앞부분 → 제2막 순례 → 제1막 봉인문 · 미궁 → 제3막 → 마지막 장)
+function primaryMain(st) {
+  const qs = ((st || S) && (st || S).quests) || {}, on = id => qs[id] && !qs[id].done;
+  if (on('main') && (qs.main.step || 0) < 2) return 'main';
+  if (on('main2')) return 'main2';
+  if (on('main')) return 'main';
+  if (on('main3')) return 'main3';
+  if (on('main4')) return 'main4';
+  return null;
+}
+window.primaryMain = primaryMain;
+function mainProg(s) {
+  const qs = (s && s.quests) || {}; let tot = 0, got = 0, cur = null;
+  MAIN_QS.forEach(id => { const Q = typeof QUESTS !== 'undefined' && QUESTS[id]; if (!Q) return; const n = Q.steps.length; tot += n; const q = qs[id];
+    if (q && q.done) got += n; else if (q) { got += Math.min(q.step || 0, n); if (id === primaryMain(s)) cur = { id, t: Q.t, i: Math.min(q.step || 0, n - 1), n, st: Q.steps[Math.min(q.step || 0, n - 1)] }; } });
+  const allDone = MAIN_QS.every(id => qs[id] && qs[id].done);
+  if (!cur && !allDone) { const first = MAIN_QS.find(id => !(qs[id] && qs[id].done) && typeof QUESTS !== 'undefined' && QUESTS[id]); if (first) { const Q = QUESTS[first]; cur = { id: first, t: Q.t, i: 0, n: Q.steps.length, st: Q.steps[0] }; } }
+  const label = allDone ? '챕터 1 완료' : cur ? `${cur.t} · ${cur.i + 1}/${cur.n}` : '모험의 시작';
+  return { pct: tot ? Math.round(got / tot * 100) : 0, label, step: cur ? cur.st : '', got, tot, cur };
+}
 function slotSummary(s) {
   const signs = Object.keys(s.read || {}).length, total = Object.keys(LESSONS).length;
   const cards = typeof CARDS !== 'undefined' ? CARDS.filter(c => s.cards && s.cards[c.id]).length : 0;
   const when = s.savedAt ? new Date(s.savedAt) : null;
   const ws = when ? `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}` : '';
   const org = s.origin && ORIGINS[s.origin] ? ORIGINS[s.origin].t : '출신 미정';
-  return { signs, total, cards, ws, org, place: (MAPS[s.map] || {}).name || '벨레스타', pct: Math.round(signs / total * 100) };
+  const mp = mainProg(s);
+  return { signs, total, cards, ws, org, place: (MAPS[s.map] || {}).name || '벨레스타', pct: mp.pct, mq: mp.label, mqStep: mp.step, lessonPct: Math.round(signs / total * 100) };
 }
 // 저장된 판의 주인공 도트 (현재 S를 잠깐 바꿔서 그 판의 옷·외형으로)
 function slotFaceURL(st) {
@@ -2046,6 +2087,7 @@ function renderSlots() {
       <b class="sl3-name">${esc(s.name || '모험가')}</b>
       <span class="sl3-sub">${esc(m.org)}</span>
       <span class="sl3-meta">${slIc('pin')}${esc(m.place)}</span>
+      <span class="sl3-meta">📜 ${esc(m.mq)} · ${m.pct}%</span>
       <span class="sl3-bar"><i style="width:${m.pct}%"></i></span>
       <span class="sl3-stats"><em>${gc ? gc.ord + '일째' : ''}</em><em>${slIc('coin')}${s.gold || 0}</em></span>
       <span class="sl3-ago">${agoText(s.savedAt)} 접속</span></button>`;

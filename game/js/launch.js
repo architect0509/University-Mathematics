@@ -83,7 +83,7 @@
   function progOf(st) {
     const m = typeof slotSummary === 'function' ? slotSummary(st) : { pct: 0, place: '' };
     const gc = typeof gameClock === 'function' ? gameClock(st.time || 0) : null;
-    return { pct: m.pct || 0, place: m.place || '', signs: Object.keys(st.read || {}).length, solved: Object.keys(st.solvedQ || {}).length,
+    return { pct: m.pct || 0, mq: m.mq || '', mqStep: m.mqStep || '', place: m.place || '', signs: Object.keys(st.read || {}).length, solved: Object.keys(st.solvedQ || {}).length,
       gold: st.gold || 0, day: gc ? gc.ord : 1, ach: Object.keys(st.ach || {}).length, at: st.savedAt || Date.now() };
   }
   let faceKey = '';
@@ -105,7 +105,7 @@
     try { // 회상 앨범 목록 (로비 「회상 앨범」 창이 읽는다) — 챕터 1
       if (window.ELSEWHERE_SCENES) { const M = window.ELSEWHERE_META || {}; LS.set('hub_albumdefs', JSON.stringify({ 1: window.ELSEWHERE_SCENES.map(sc => { const m = M[sc.id] || []; return { id: sc.id, cap: sc.cap, past: !!sc.past, when: m[0] || '', where: m[1] || '', sum: m[2] || '', cast: (sc.cast || []).map(c => (typeof NPCS !== 'undefined' && NPCS[c[0]] && NPCS[c[0]].n) || '') }; }) })); }
     } catch (e) {}
-    try { if (typeof LESSONS !== 'undefined') LS.set('hub_meta', JSON.stringify({ lessons: Object.keys(LESSONS).length })); } catch (e) {}
+    try { if (typeof LESSONS !== 'undefined') LS.set('hub_meta', JSON.stringify({ lessons: Object.keys(LESSONS).length, mainq: (typeof MAIN_QS !== 'undefined' ? MAIN_QS : []).filter(id => QUESTS[id]).map(id => ({ id, t: QUESTS[id].t, steps: QUESTS[id].steps })) })); } catch (e) {}
   }
   if (typeof save === 'function') {
     const _sv = save;
@@ -145,6 +145,26 @@
     }
   }
   window.belestaCheckpoint = checkpoint;
+  // ---- 엔딩 시간 되돌리기: 예전 엔딩은 312년 3월 1일(약 1년 뒤)로 시간을 건너뛰었다.
+  //   이미 건너뛴 저장은 마지막 장 체크포인트의 날짜 + 1일 아침으로 한 번만 되돌린다.
+  const endFixIv = setInterval(function endTimeFix() {
+    try {
+      if (ROOM) { clearInterval(endFixIv); return; }
+      if (typeof S === 'undefined' || !S || !S.flags || !S.v || (typeof titleMode !== 'undefined' && titleMode) || typeof MAP === 'undefined' || !MAP) return;
+      if (!S.flags.true_end || S.flags.end_tfix) return;
+      S.flags.end_tfix = 1;
+      const M = typeof GAME_MONTH_DAYS !== 'undefined' ? GAME_MONTH_DAYS : 30, n = gameClock(S.time).n;
+      if (n < 12 * M - 1) { save(); return; }
+      const list = LS.json(modeKey(CUR_SLOT, S.mode || 'stat') + '_cp') || [];
+      const days = list.filter(c => /^main4:/.test(c.k) && c.day && c.day < 12 * M - 1).map(c => c.day);
+      if (!days.length) { save(); return; }
+      const back = Math.max.apply(null, days);       // ord = n+1 → 엔딩 다음 날 아침의 n
+      S.time = back * DAY + Math.round(DAY * .38);
+      S.flags.end_day = back; save();
+      try { if (typeof syncHUD === 'function') syncHUD(); } catch (e) {}
+      try { toast(`🕰 엔딩 뒤 시간이 건너뛰던 문제를 고쳐, DAY ${back + 1}로 되돌렸어요`); } catch (e) {}
+    } catch (e) { console.warn('[endTimeFix]', e); }
+  }, 3000);
   addEventListener('pagehide', writeProfile);
   document.addEventListener('visibilitychange', () => { if (document.hidden) writeProfile(); });
 

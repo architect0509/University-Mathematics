@@ -52,7 +52,7 @@
     return m;
   }
   // 모두 켜진 판에서 몇 칸을 「밟은」 상태 → 같은 칸을 다시 밟으면 풀린다 (항상 풀 수 있음)
-  function sproutStart() { const s = Array(9).fill(1); [[0, 1], [1, 1], [2, 2], [0, 2]].forEach(([i, j]) => toggle(s, i, j)); return s; }
+  function sproutStart() { const s = Array(9).fill(1); [[0, 0], [2, 2]].forEach(([i, j]) => toggle(s, i, j)); return s; } // 난이도 낮춤: 두 칸(왼쪽 위 · 오른쪽 아래)만 다시 밟으면 풀린다
   function toggle(s, i, j) { [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < 3 && y < 3) s[y * 3 + x] ^= 1; }); }
 
   // =====================================================================
@@ -215,7 +215,7 @@
     const DW = MAPS.dunW; if (DW) { DW.edgeWarps = (DW.edgeWarps || []).map(e => e.to === 'town' ? Object.assign({}, e, { to: 'bambooW' }) : e); DW.arrive = Object.assign(DW.arrive || {}, { bambooW: (DW.arrive && DW.arrive.town || [32, 11, 1]).slice() }); }
     const DS = MAPS.dunS; if (DS) { DS.edgeWarps = (DS.edgeWarps || []).map(e => e.to === 'town' ? Object.assign({}, e, { to: 'mistS' }) : e); DS.arrive = Object.assign(DS.arrive || {}, { mistS: (DS.arrive && DS.arrive.town || [15, 1, 0]).slice() }); }
     // 밀기 퍼즐도 하나씩
-    if (typeof PUZ_PLAN !== 'undefined') [['gateN', 'appear'], ['bambooW', 'cage'], ['mistS', 'cage']].forEach(p => { if (!PUZ_PLAN.some(q => q[0] === p[0])) PUZ_PLAN.push(p); });
+    if (typeof PUZ_PLAN !== 'undefined') [['gateN', 'appear'], ['_bambooW_off', 'cage'], ['mistS', 'cage']].forEach(p => { if (!PUZ_PLAN.some(q => q[0] === p[0])) PUZ_PLAN.push(p); }); // 대나무숲은 죽순 발판 퍼즐만 남긴다 (자리 번호는 그대로 둬서 안개숲 퍼즐 저장이 안 밀리게)
   }
   // 대리석 바닥인 방: 상자를 밀고 난 자리도 대리석
   const _bf = baseFloor;
@@ -238,7 +238,7 @@
   // 상태
   // =====================================================================
   const RS = () => { S.rg = S.rg || {}; return S.rg; };
-  function sproutState(m) { const st = RS(); if (!st.sprout) st.sprout = m.sprout.start.slice(); return st.sprout; }
+  function sproutState(m) { const st = RS(); if (!st.sprout || st.sproutV !== 2) { st.sprout = m.sprout.start.slice(); st.sproutV = 2; } return st.sprout; }
 
   // ---- 밟을 때 (죽순 발판) ----
   function regionOnArrive() {
@@ -379,7 +379,7 @@
     const m = MAP; if (!m || !m.region) return;
     const st = (S && S.rg) || {};
     if (m.sprout) {
-      const s = st.sprout || m.sprout.start, done = st.sproutDone;
+      const s = sproutState(m), done = st.sproutDone;
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
         const x = (m.sprout.x0 + i) * TS, y = (m.sprout.y0 + j) * TS, on = done || s[j * 3 + i];
         ctx.fillStyle = '#2a3a28'; ctx.fillRect(x + 1, y + 2, 14, 13);
@@ -541,7 +541,19 @@
   const goalNpc = () => { try { const g = currentGoal(); return g && g.npc; } catch (e) { return null; } };
   // 밤에는 바깥(성내 · 숲)에 사는 모든 사람이 집에 들어간다 (성문 경비 · 몬스터 · 편향단 · 이벤트 인물 제외)
   const outdoor = k => { const m = MAPS[k]; return !!(m && /^(town|forest)$/.test(m.theme)); };
+  // 지금 퀘스트 · 길안내가 찾아가라는 인물은 밤에도 집에 가지 않고 그 자리에 있는다
+  let keyAt = 0, keySet = new Set();
+  window.isKeyNpc = id => {
+    if (Date.now() - keyAt > 1500) {
+      keyAt = Date.now(); keySet = new Set();
+      try { if (typeof GUIDE !== 'undefined' && GUIDE.target && GUIDE.target.npc) keySet.add(GUIDE.target.npc); } catch (e) {}
+      try { if (S && S.quests && typeof questGoal === 'function') for (const q of Object.keys(S.quests)) { const g = questGoal(q); if (g && g.npc) keySet.add(g.npc); } } catch (e) {}
+      try { if (typeof storyGoal === 'function') { const g = storyGoal(); if (g && g.npc) keySet.add(g.npc); } } catch (e) {}
+    }
+    return keySet.has(id);
+  };
   function goesHome(id) {
+    if (window.isKeyNpc(id)) return false;
     const n = NPCS[id]; if (!n || !outdoor(n.map) || n.guard || n.monster || (n.look && n.look.kind)) return false;
     return !/^(bia|skew|pinyang|g_|dg_|mon_)$|^(g_|dg_|mon_)/.test(id);
   }

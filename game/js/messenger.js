@@ -295,6 +295,20 @@
     q: ['좋은 질문! 다음에 만나면 자세히 알려 줄게', '음… 그건 직접 와서 보는 게 빨라', '비밀이야 🤫', '오 그거 나도 궁금했어', '내일 광장에서 얘기해 줄게', '하나씩 천천히 하자'],
     cool: ['…반응 차갑다 ㅋㅋ', '흥, 그래도 좋아요는 눌러 줘', '알았어 알았어 ㅎㅎ', '다음엔 감동시켜 주지', '솔직해서 좋네']
   };
+  // 💬 댓글 카테고리: 「맞춤」(이 글에 어울리는 말) + 종류별로 모아 보기
+  const CM_CATS = ['맞춤', '칭찬', '질문', '장난', '공감', '짧게'], CM_IC = { 맞춤: '✨', 칭찬: '👏', 질문: '❓', 장난: '😜', 공감: '💗', 짧게: '⚡' };
+  const CM_EXTRA = {
+    칭찬: [['최고예요!', 'pos'], ['센스 대박', 'pos'], ['매일 보고 싶어요', 'pos'], ['오늘 글 제일 좋아요', 'pos']],
+    질문: [['언제 찍은 거예요?', 'q'], ['다음엔 뭐 올려요?', 'q'], ['그거 어디서 구해요?', 'q'], ['같이 해도 돼요?', 'q']],
+    장난: [['좋아요 누르면 확률 1/2로 행운 옴 🍀', 'fun'], ['이 글 확률적으로 명작', 'fun'], ['p < 0.05, 유의미하게 웃김', 'fun']],
+    공감: [['저도 그런 적 있어요', 'pos'], ['힘내요, 응원할게요 💗', 'pos'], ['마음 알 것 같아요', 'pos'], ['토닥토닥 🫂', 'pos'], ['오늘은 푹 쉬어요', 'pos']],
+    짧게: [['👍', 'pos'], ['❤️', 'pos'], ['ㅋㅋ', 'fun'], ['오!', 'pos'], ['와…', 'pos'], ['굿', 'cool']]
+  };
+  const CM_TONE = { 칭찬: 'pos', 질문: 'q', 장난: 'fun' };
+  const CM_POOL = cat => { const seen = new Set(), out = []; const push = x => { if (!seen.has(x[0])) { seen.add(x[0]); out.push(x); } };
+    (CM_EXTRA[cat] || []).forEach(push);
+    if (CM_TONE[cat]) Object.values(MY).forEach(arr => arr.forEach(x => { if (x[1] === CM_TONE[cat] && out.length < 12) push(x); }));
+    return out.slice(0, 12); };
   const TO_FRIEND = [['ㅋㅋ 그러니까요', 'fun'], ['완전 동의!', 'pos'], ['오 같이 해요', 'q'], ['😆', 'fun'], ['반가워요!', 'pos'], ['그쵸? 저도 그 생각', 'pos'], ['…님 댓글이 더 웃김', 'fun'], ['어디서 봤어요?', 'q']];
   const FRIEND_BACK = ['ㅎㅎ 그쵸?', '맞아요!', '😆', '다음에 같이 봐요!', '오 반가워요!', 'ㅋㅋㅋ 통했다', '우리 친구 하자', '댓글 친구 1호!'];
   const pick = (a, s) => a[hash(s) % a.length];
@@ -413,8 +427,24 @@
   function openFriends() {
     migrate(); const list = subOpen('📸 벨스타그램 · 친구'); if (!list) return;
     const m = M(), cs = contacts().sort((a, b) => nm(a).localeCompare(nm(b)));
-    list.innerHTML = shell('friends', `<div class="ig-sec">친구 ${cs.length}명</div><div class="ig-flist">${cs.map(id => { const n = (m.th[id] || []).filter(isPost).length; return `<button type="button" class="ig-frow" data-prof="${id}">${ring(id, 40, false)}<span><b>${esc(nm(id))}</b><small>${esc(NPCS[id].title || '')}</small></span><i>게시물 ${n}</i></button>`; }).join('') || '<div class="ig-empty">아직 친구가 없어요.</div>'}</div>`);
+    // 돌발 이벤트에서 마주치는 인물은 따로 (⭐ 즐겨찾기하면 돌발 이벤트에 더 자주 나온다)
+    const EVP = typeof window.EV_PEOPLE === 'function' ? window.EV_PEOPLE() : new Set(), fav = S.evFav || {};
+    // 돌발 이벤트 인물은 아직 못 만난 사람(수인 친구들 포함)도 목록에 보인다. 즐겨찾기하면 더 빨리 마주친다
+    const evAll = [...EVP].filter(id => NPCS[id] && !/^g_/.test(id));
+    const evs = evAll.sort((a, b) => (fav[b] ? 1 : 0) - (fav[a] ? 1 : 0) || (met(b) ? 1 : 0) - (met(a) ? 1 : 0) || nm(a).localeCompare(nm(b))), rest = cs.filter(id => !EVP.has(id));
+    const beast = id => { const l = NPCS[id] && NPCS[id].look; return !!(l && l.beast) && /수인/.test(NPCS[id].title || ''); };
+    const row = (id, star) => { const n = (m.th[id] || []).filter(isPost).length, ok = met(id); return `<div class="ig-frow-w${ok ? '' : ' unmet'}"><${ok ? 'button type="button"' : 'div'} class="ig-frow"${ok ? ` data-prof="${id}"` : ''}>${ring(id, 40, false)}<span><b>${esc(nm(id))}${beast(id) ? ' <em class="ig-beast">🐾 수인</em>' : ''}</b><small>${esc(NPCS[id].title || '')}</small></span><i>${ok ? `게시물 ${n}` : '아직 못 만남'}</i></${ok ? 'button' : 'div'}>${star ? `<button type="button" class="ig-fav${fav[id] ? ' on' : ''}" data-fav="${id}" aria-pressed="${fav[id] ? 'true' : 'false'}" title="${fav[id] ? '즐겨찾기 해제' : '즐겨찾기: 돌발 이벤트에 더 자주 나와요'}">${fav[id] ? '★' : '☆'}</button>` : ''}</div>`; };
+    const nf = evs.filter(id => fav[id]).length;
+    list.innerHTML = shell('friends', (evs.length ? `<div class="ig-sec">🎲 돌발 이벤트 인물 ${evs.filter(met).length}/${evs.length}명${nf ? ` · ⭐ ${nf}` : ''}</div><div class="ig-tip">☆를 눌러 즐겨찾기하면 돌발 이벤트에서 더 자주 마주쳐요.</div><div class="ig-flist">${evs.map(id => row(id, true)).join('')}</div>` : '')
+      + `<div class="ig-sec">친구 ${rest.length}명</div><div class="ig-flist">${rest.map(id => row(id, false)).join('') || '<div class="ig-empty">아직 친구가 없어요.</div>'}</div>`);
     wire(list);
+    list.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation(); const id = b.dataset.fav; S.evFav = S.evFav || {};
+      if (S.evFav[id]) delete S.evFav[id]; else S.evFav[id] = true;
+      try { AudioSys.sfx(S.evFav[id] ? 'coin' : 'tap'); save(); } catch (er) {}
+      try { toast(S.evFav[id] ? `⭐ ${nm(id)} 즐겨찾기! 돌발 이벤트에서 더 자주 마주쳐요` : `${nm(id)} 즐겨찾기를 풀었어요`); } catch (er) {}
+      openFriends();
+    }));
   }
   function openActivity() {
     migrate(); const list = subOpen('📸 벨스타그램 · 활동'); if (!list) return;
@@ -456,7 +486,7 @@
       const out = a.slice(pg * per, pg * per + per); for (let k = 0; out.length < per; k++) out.push(a[k]); return out; };
     const chipsHTML = list => `<div class="ig-chips">${list.map((t, k) => `<button type="button" class="ig-chip" data-k="${k}">${esc(t[0])}</button>`).join('')}<button type="button" class="ig-chip ig-more-chip" title="다른 댓글">🔄</button></div>`;
     if (target !== null && p.cm[target]) { CHIPS = sample(TO_FRIEND, p.at + 'f', p.shuf); input = `<div class="ig-to">@${esc(nm(p.cm[target].who))}님에게 답글 <button type="button" class="ig-cancel">✕</button></div>${chipsHTML(CHIPS)}`; }
-    else if (!mine) { CHIPS = sample(MY[kind] || MY.chat, String(p.at), p.shuf); input = chipsHTML(CHIPS); }
+    else if (!mine) { const cat = p.cat || '맞춤'; CHIPS = cat === '맞춤' ? sample(MY[kind] || MY.chat, String(p.at), p.shuf) : CM_POOL(cat); input = `<div class="ig-tabs">${CM_CATS.map(c => `<button type="button" class="ig-tab${c === cat ? ' on' : ''}" data-cat="${c}">${CM_IC[c]} ${c}</button>`).join('')}</div>` + (cat === '맞춤' ? chipsHTML(CHIPS) : chipsHTML(CHIPS).replace('class="ig-chips"', 'class="ig-chips wrap"').replace(/<button[^>]*ig-more-chip[^>]*>🔄<\/button>/, '')); }
     else input = `<div class="ig-hint">${p.cm.some(c => c.who === 'me' && !(c.rep || []).length) ? (typingNow(id, i) ? '✍ ' + esc(nm(id)) + '님이 답글을 쓰는 중…' : '💬 댓글을 남겼어요 · ' + esc(nm(id)) + '님이 보면 답글을 달아 줄 거예요') : '댓글을 남겼어요 · 친구 댓글엔 「답글 달기」로 대화할 수 있어요'}</div>`;
     list.innerHTML = shell('home', `${postCard(id, i, p, true)}${reactBar(id, i, p)}<div class="ig-cms">${cmHTML || '<div class="ig-empty sm">아직 댓글이 없어요.</div>'}</div>`,
       `<button type="button" class="ig-back">‹</button><b class="ig-hname">게시물</b>`) ;
@@ -467,6 +497,7 @@
     list.querySelectorAll('.ig-rx button').forEach(b => b.onclick = () => { const e = b.dataset.rx; p.rx = p.rx === e ? null : e; try { AudioSys.sfx(p.rx ? 'coin' : 'tap'); } catch (er) {} try { save(); } catch (er) {} const bar = list.querySelector('.ig-rx'); if (bar) bar.outerHTML = reactBar(id, i, p); openPost(id, i, true); });
     list.querySelector('.ig-back').onclick = () => { try { AudioSys.sfx('back'); } catch (e) {} openList(); };
     list.querySelectorAll('.ig-re').forEach(b => b.onclick = () => { target = +b.dataset.ci; try { AudioSys.sfx('tap'); } catch (e) {} openPost(id, i, true); });
+    list.querySelectorAll('.ig-tab').forEach(t => t.onclick = e => { e.stopPropagation(); p.cat = t.dataset.cat; try { AudioSys.sfx('tap'); } catch (er) {} openPost(id, i, true); });
     const cc = list.querySelector('.ig-cancel'); if (cc) cc.onclick = () => { target = null; openPost(id, i); };
     const mc = list.querySelector('.ig-more-chip'); if (mc) mc.onclick = e => { e.stopPropagation(); p.shuf = (p.shuf || 0) + 1; try { AudioSys.sfx('tap'); } catch (er) {} openPost(id, i, true); };
     list.querySelectorAll('.ig-chip:not(.ig-more-chip)').forEach(b => b.onclick = () => {
@@ -539,6 +570,8 @@
   }
   // 예전 이름 호환: openChat(친구) → 그 친구의 가장 최근 게시물
   function openChat(id) { migrate(); const th = M().th[id] || []; for (let i = th.length - 1; i >= 0; i--) if (isPost(th[i])) return openPost(id, i); openProfile(id); }
+  // 돌발 이벤트로 처음 마주친 인물(수인 친구 · 이벤트 인물)도 벨스타그램 친구가 된다
+  if (typeof openTurn === 'function') { const _ot = openTurn; window.openTurn = openTurn = function (t) { try { if (t && t.who && NPCS[t.who] && S && S.flags && !S.flags['met_' + t.who] && typeof window.EV_PEOPLE === 'function' && window.EV_PEOPLE().has(t.who)) { S.flags['met_' + t.who] = true; } } catch (e) {} return _ot.apply(this, arguments); }; }
   window.PHONE_EXT = Object.assign(window.PHONE_EXT || {}, { msg: () => openList() });
   // 폰의 다른 화면으로 가면 전용 꾸밈을 뗀다
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#phone .ph-sub header button')) cleanupHost(); }, true);
@@ -613,7 +646,7 @@
   #phone .ig-cap, #phone .ig-cprev { margin: 2px 0; padding: 0 12px; font-size: 11.5px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
   #phone .ig-cap b, #phone .ig-cprev b { font-weight: 900; margin-right: 3px; }
   #phone .ig-cprev { color: #3a3a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #phone .ig-rx { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 12px 8px; border-bottom: 1px solid #efefef; } #phone .ig-rx button { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border: 1px solid #e4e4e8; border-radius: 12px; background: #fafafa; font-size: 12px; cursor: pointer; } #phone .ig-rx button small { font: 700 10px sans-serif; color: #777; } #phone .ig-rx button.on { border-color: #ff3b5c; background: #fff0f3; } #phone .ig-rx button.on small { color: #ff3b5c; }
+  #phone .ig-rx { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px 12px 8px; border-bottom: 1px solid #efefef; max-width: 440px; margin: 0 auto; box-sizing: border-box; } #phone .ig-rx button { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border: 1px solid #e4e4e8; border-radius: 12px; background: #fafafa; font-size: 12px; cursor: pointer; } #phone .ig-rx button small { font: 700 10px sans-serif; color: #777; } #phone .ig-rx button.on { border-color: #ff3b5c; background: #fff0f3; } #phone .ig-rx button.on small { color: #ff3b5c; }
   #phone .ig-more { border: 0; background: none; padding: 2px 12px; font: 700 10.5px 'Galmuri11', sans-serif; color: #8a8a96; cursor: pointer; }
   #phone .ig-cms { max-width: 440px; margin: 0 auto; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
   #phone .ig-c { display: flex; gap: 8px; align-items: flex-start; }
@@ -626,6 +659,10 @@
   #phone .ig-input { flex: none; display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-top: 1px solid #ececf0; background: #fafafc; }
   #phone .ig-inbox { flex: 1; min-width: 0; }
   #phone .ig-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  #phone .ig-chips.wrap { flex-wrap: wrap; max-height: 86px; overflow-y: auto; }
+  #phone .ig-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+  #phone .ig-tab { flex: none; border: none; background: #f0f0f4; border-radius: 12px; padding: 3px 9px; font: 800 10.5px 'Galmuri11', sans-serif; color: #555; cursor: pointer; }
+  #phone .ig-tab.on { background: #1a1a1f; color: #fff; }
   #phone .ig-chip { flex: none; border: 1px solid #dcdce2; background: #fff; border-radius: 16px; padding: 5px 11px; font: 800 11px 'Galmuri11', sans-serif; color: #1a1a1f; cursor: pointer; white-space: nowrap; }
   #phone .ig-chip:hover { border-color: #d62976; color: #d62976; }
   #phone .ig-to { font: 800 10px 'Galmuri11', sans-serif; color: #5a5a66; margin-bottom: 4px; } #phone .ig-cancel { border: 0; background: none; cursor: pointer; color: #8a8a96; }
@@ -633,7 +670,7 @@
   #phone .ig-sec { padding: 8px 12px 4px; font: 900 11.5px 'Galmuri11', sans-serif; }
   #phone .ig-flist { display: flex; flex-direction: column; }
   #phone .ig-frow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 12px; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
-  #phone .ig-frow:hover { background: #f6f6f8; }
+  #phone .ig-frow:hover { background: #f6f6f8; } #phone .ig-frow-w { display: flex; align-items: center; } #phone .ig-frow-w .ig-frow { flex: 1; min-width: 0; } #phone .ig-fav { flex: none; width: 34px; height: 34px; margin-right: 8px; border: 0; border-radius: 50%; background: none; font-size: 19px; line-height: 1; color: #b8b8c4; cursor: pointer; } #phone .ig-fav:hover { background: #f6f6f8; color: #f0b400; } #phone .ig-fav.on { color: #f0b400; } #phone .ig-frow-w.unmet .ig-frow { opacity: .55; cursor: default; } #phone .ig-frow-w.unmet .ig-frow:hover { background: none; } #phone .ig-beast { font-style: normal; font-size: 9.5px; font-weight: 800; color: #c87a2a; background: #fff1de; border-radius: 6px; padding: 0 5px; margin-left: 3px; } #phone .ig-tip { padding: 0 12px 6px; font-size: 10.5px; color: #8a8a96; }
   #phone .ig-frow > span:not(.ig-ring) { flex: 1; min-width: 0; display: flex; flex-direction: column; } #phone .ig-frow b { font-size: 12px; font-weight: 900; }
   #phone .ig-frow small { font-size: 10px; color: #8a8a96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #phone .ig-frow i { font-style: normal; font-size: 9.5px; color: #8a8a96; white-space: nowrap; }
   #phone .ig-prof { display: flex; align-items: center; gap: 16px; padding: 12px 16px 6px; }

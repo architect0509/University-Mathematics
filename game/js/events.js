@@ -423,8 +423,9 @@
     const r = baseStart.apply(this, arguments);
     let tries = 0;
     const iv = setInterval(() => {
+      if (window._noPhone) return clearInterval(iv); // 내 방 · 진검승부 · 회상 앨범 (로비에서 들어온 화면)에서는 열지 않는다
+      if (!S || !S.flags || !S.flags.met_bruno || dlgOpen || panelOpen || cutOpen || window._tutOpen || (MAP && (MAP.myroom || MAP.pub || ['myroom', 'pub', 'innmy'].includes(MAP.id)))) return; /* 내 방 · 선술집에 있는 동안은 기다렸다가 나오면 연다 */
       if (++tries > 120) return clearInterval(iv);
-      if (!S || !S.flags || !S.flags.met_bruno || dlgOpen || panelOpen || cutOpen || window._tutOpen) return;
       clearInterval(iv);
       if (!attStatus().claimed) { tab = 'att'; openEvents(); }
     }, 1500);

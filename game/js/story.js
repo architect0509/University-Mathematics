@@ -60,13 +60,13 @@ const STORY = [
     ['outlier', '「나는 모든 자료에서 표준편차 7만큼 떨어진 자. 너희는 나를 지우려 하지. 「이상치」라며.」'],
     ['outlier', '「하지만 기억해라. 이상치를 지우는 순간, 너희가 아는 세상도 조금 거짓이 된다.」', 'shake'],
     [null, '싸울 수도, 이야기할 수도 있다. 선택은 당신의 몫이다.'] ] },
-  { id: 'st10', ch: '종장', t: '그래도 분수는 흐른다', where: '중앙 광장 (결말 이후)', map: 'town', area: [-4, -4, 4, 4], rel: true, cond: () => doneStory('st9') && (qDone('main') || flag('ending_seen')), lines: [
+  { id: 'st10', ch: '제1막 종장', t: '그래도 분수는 흐른다', where: '중앙 광장 (미궁을 마친 뒤)', map: 'town', area: [-4, -4, 4, 4], rel: true, cond: () => doneStory('st9') && (qDone('main') || flag('ending_seen')), lines: [
     [null, '광장. 분수가 다시 위에서 아래로 흐른다. 대체로.', 'flash'],
     ['owen', '「빵이 이제 「약간 탄」 정도야. 평균으로 돌아왔어.」'],
     ['moa', '「동전도 이제 옆으로 안 서. 가끔만.」'],
     ['pielle', '「…3.14159265358979323846… 아 끝났어? 축하해. 근데 π는 안 끝나.」'],
-    ['owen', '「이야기는 여기까지지만 도시는 계속 이상할 거야. 놀다 가.」'],
-    [null, '🎉 메인 스토리 완료! 이제 남은 퀘스트, 업적, 컷씬을 마음껏 찾아보자.'] ], after: () => { if (typeof ach === 'function') ach('story'); } }
+    ['owen', '「근데 이상하지? 다 끝났는데 아직 뭔가 남은 기분이야.」'],
+    [null, '📜 제1막 완료! 메인 스토리는 계속된다 — 순례와 붉은 꿈, 그리고 마지막 장까지.'] ], after: () => { if (typeof ach === 'function') ach('story'); } }
 ];
 // 조건이 아직 안 됐을 때 「먼저 무엇을 해야 하는지」
 const STORY_NEED = {

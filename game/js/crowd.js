@@ -26,7 +26,7 @@
   function guideNpc() { try { return (typeof GUIDE !== 'undefined' && GUIDE.target && GUIDE.target.npc) || null; } catch (e) { return null; } }
   function crowdList(e) {
     const g = guideNpc(), day = clk().n;
-    const pool = Object.keys(NPCS).filter(id => { const n = NPCS[id]; return n && n.map === 'town' && !n.monster && !n.guard && !KEEP.has(id) && id !== g && n.look && (!n.when || n.when()); });
+    const pool = Object.keys(NPCS).filter(id => { const n = NPCS[id]; return n && n.map === 'town' && !n.monster && !n.guard && !KEEP.has(id) && id !== g && !(window.isKeyNpc && window.isKeyNpc(id)) && n.look && (!n.when || n.when()); });
     return pool.sort((a, b) => hs(day + a + S.dayEv.id) - hs(day + b + S.dayEv.id)).slice(0, e.n);
   }
   function freeTiles(m) {
@@ -38,7 +38,7 @@
   function sleepers() {
     if (!MAP || MAP.pub || MAP.theme !== 'interior' || !isNight() || (S.dayEv && S.dayEv.id === 'halluc')) return;
     const day = clk().n;
-    for (const a of ACTORS) { if (!NPCS[a.id] || NPCS[a.id].monster) continue; if (hs(day + ':' + a.id) % 100 < 45) { a.sleep = true; a.wander = 0; a.moving = 0; } }
+    for (const a of ACTORS) { if (!NPCS[a.id] || NPCS[a.id].monster || (window.isKeyNpc && window.isKeyNpc(a.id))) continue; if (hs(day + ':' + a.id) % 100 < 45) { a.sleep = true; a.wander = 0; a.moving = 0; } }
   }
   function after() {
     if (!S || !MAP) return;

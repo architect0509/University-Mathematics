@@ -22,6 +22,10 @@
   const hash = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16; return n >>> 0; };
   function today() {
     const d = new Date(), base = realSeason(d), h = hash(dayKey(d));
+    // 👁 환각의 날은 언제나 가을 (낙엽만 흩날린다)
+    try { if (typeof S !== 'undefined' && S && S.dayEv && S.dayEv.id === 'halluc') return { season: 'autumn', base, anomaly: false, halluc: true }; } catch (e) {}
+    // 🔮 예지 자판기로 산 「이상기후」 (그 게임 날 하루만)
+    try { const f = typeof S !== 'undefined' && S && S.seasonFx; if (f && INFO[f.s] && typeof gameClock === 'function' && gameClock().n === f.n) return { season: f.s, base, anomaly: f.s !== base, bought: true }; } catch (e) {}
     let forced = null;
     try { forced = new URLSearchParams(location.search).get('season') || localStorage.getItem('belesta_season'); } catch (e) {}
     if (forced && INFO[forced]) return { season: forced, base, anomaly: forced !== base, forced: true };
@@ -116,6 +120,7 @@
           const R = d[o], G = d[o + 1], B = d[o + 2]; if (!(G > R + 18 && G > B + 10)) continue;
           const L = (R + G + B) / 765;
           if (ON === 'winter') { const v = 196 + L * 70; d[o] = Math.min(255, v - 10); d[o + 1] = Math.min(255, v - 3); d[o + 2] = Math.min(255, v + 6); }
+          else if (NOW.halluc) { const k = .35 + L * .55; d[o] = Math.min(255, 96 * k); d[o + 1] = Math.min(255, 88 * k); d[o + 2] = Math.min(255, 82 * k); } // 환각의 날: 타 버린 잿빛 풀
           else { const k = .55 + L * .9; d[o] = Math.min(255, 179 * k); d[o + 1] = Math.min(255, 163 * k); d[o + 2] = Math.min(255, 76 * k); }
         } }
       }
@@ -130,12 +135,12 @@
           const eave = !roof(at(i, j + 1)); x.fillStyle = 'rgba(236,243,251,.86)'; x.fillRect(px, py, TS, eave ? TS - 4 : TS); if (eave) { P(x, px, py + TS - 5, TS, 1, '#c9d6e6'); for (let k = 0; k < 4; k++) P(x, px + 1 + (q() * 13 | 0), py + TS - 4, 1, 1 + (q() * 2 | 0), '#eef3f9'); } for (let k = 0; k < 5; k++) P(x, px + (q() * 15 | 0), py + 2 + (q() * 13 | 0), 2, 1, q() < .5 ? '#ffffff' : '#c9d6e6');
           if (!roof(at(i, j - 1))) { P(x, px, py, TS, 4, '#f6f9fc'); P(x, px, py + 4, TS, 1, '#dbe5f0'); for (let k = 0; k < 3; k++) { const dx = q() * 14 | 0; P(x, px + dx, py + 4, 2, 1 + (q() * 3 | 0), '#eef3f9'); } }
         } else if (c === '#' && !OUTC(i, j - 1) && at(i, j - 1) !== '#') { P(x, px, py, TS, 3, '#f4f8fc'); P(x, px, py + 3, TS, 1, '#c9d6e6'); }
-        else if (c === 'f') { P(x, px, py + 5, TS, 1, '#f4f8fc'); P(x, px + 6, py + 2, 4, 1, '#f4f8fc'); }
+        else if (c === 'f') { const k = typeof fenceLinks === 'function' ? fenceLinks((dx, dy) => at(i + dx, j + dy)) : { l: true, r: true }; if (k.l) P(x, px, py + 5, 7, 1, '#f4f8fc'); if (k.r) P(x, px + 9, py + 5, 7, 1, '#f4f8fc'); if (k.u) P(x, px + 7, py, 2, 7, 'rgba(244,248,252,.9)'); if (k.d) P(x, px + 7, py + 9, 2, 7, 'rgba(244,248,252,.9)'); P(x, px + 6, py + 2, 4, 1, '#f4f8fc'); }
         else if (c === '=' || c === 'p' || c === 's') { x.fillStyle = 'rgba(236,242,250,.38)'; x.fillRect(px, py, TS, TS); for (let k = 0; k < 6; k++) P(x, px + (q() * 15 | 0), py + (q() * 15 | 0), 2, 1, '#f6f9fc'); }
         else if (c === '~') { x.fillStyle = 'rgba(215,232,250,.22)'; x.fillRect(px, py, TS, TS); }
         else if (c === 'L' || c === 'S' || c === 'N') { P(x, px + 3, py - 4, 10, 1, '#f4f8fc'); }
       } else if (ON === 'spring' && (c === '=' || c === 'p' || c === 's')) { if (q() < .4) P(x, px + (q() * 14 | 0), py + (q() * 15 | 0), 2, 1, q() < .5 ? '#ffc4d8' : '#f7a3c0'); }
-      else if (ON === 'autumn' && (c === '=' || c === 'p' || c === 's')) { if (q() < .45) { const lx = px + (q() * 13 | 0), ly = py + (q() * 13 | 0), lc = LEAF[q() * LEAF.length | 0]; P(x, lx, ly, 2, 2, lc); P(x, lx + 2, ly + 1, 1, 1, shade(lc, -.25)); } }
+      else if (ON === 'autumn' && !NOW.halluc && (c === '=' || c === 'p' || c === 's')) { if (q() < .45) { const lx = px + (q() * 13 | 0), ly = py + (q() * 13 | 0), lc = LEAF[q() * LEAF.length | 0]; P(x, lx, ly, 2, 2, lc); P(x, lx + 2, ly + 1, 1, 1, shade(lc, -.25)); } }
     }
   }
   const _layer = renderMapLayer;
@@ -174,7 +179,7 @@
   }
   function build(k) { kind = k; const n = Math.round(Math.max(28, Math.min(k === 'winter' ? 140 : 70, innerWidth * innerHeight / (k === 'winter' ? 9000 : 16000)))); parts = []; for (let i = 0; i < n; i++) parts.push(spawn({}, false)); }
   function active() {
-    try { return typeof MAP !== 'undefined' && MAP && OUTDOOR(MAP) && NOW.season !== 'summer' && !document.hidden; } catch (e) { return false; }
+    try { return typeof MAP !== 'undefined' && MAP && OUTDOOR(MAP) && NOW.season !== 'summer' && !NOW.halluc && !document.hidden; /* 환각의 날은 낙엽 대신 재(ash.js) */ } catch (e) { return false; }
   }
   let last = 0;
   function frame(t) {
@@ -216,10 +221,11 @@
   // ---------------------------------------------------------------- 하루 한 번 알림 (이상기후면 더 눈에 띄게)
   function note() {
     if (!active() && !(typeof MAP !== 'undefined' && MAP && OUTDOOR(MAP))) return false;
-    const k = 'season_note_' + dayKey(new Date()); try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch (e) {}
+    if (NOW.halluc) return true;
+    const k = 'season_note_' + dayKey(new Date()) + '_' + NOW.season; try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch (e) {}
     const i = INFO[NOW.season], b = INFO[NOW.base];
     const el = document.createElement('div'); el.id = 'season-note';
-    el.innerHTML = NOW.anomaly ? `⚠️ <b>이상기후</b> · ${b.k}인데 오늘 하루는 ${i.k} 날씨예요 ${i.e}` : `${i.e} ${i.msg}`;
+    el.innerHTML = NOW.bought ? `🔮 <b>예지 자판기의 이상기후</b> · 오늘 하루는 ${i.k} 날씨예요 ${i.e}` : NOW.anomaly ? `⚠️ <b>이상기후</b> · ${b.k}인데 오늘 하루는 ${i.k} 날씨예요 ${i.e}` : `${i.e} ${i.msg}`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
     setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 600); }, 4200);
     return true;
@@ -229,4 +235,13 @@
     tries++; if (tries > 600) return clearInterval(iv);
     try { if (typeof titleMode !== 'undefined' && titleMode) return; if (!document.getElementById('title') || !document.getElementById('title').classList.contains('open')) { if (!t0) t0 = Date.now(); if (Date.now() - t0 > 5500 && note()) clearInterval(iv); } } catch (e) {}
   }, 500);
+  // 게임 속 날이 바뀌어 계절이 달라지면 (자판기 이상기후 · 환각의 날) 지도를 다시 그리고 알림
+  let lastS = null;
+  setInterval(() => {
+    try {
+      if (typeof S === 'undefined' || !S || (typeof titleMode !== 'undefined' && titleMode)) return;
+      const n = today(); if (lastS === null) { lastS = n.season; return; }
+      if (n.season !== lastS) { lastS = n.season; NOW = n; renderMapDirty = true; if (!n.halluc) { const k = 'season_note_' + dayKey(new Date()) + '_' + n.season; try { sessionStorage.removeItem(k); } catch (e) {} setTimeout(note, 1500); } }
+    } catch (e) {}
+  }, 1500);
 })();

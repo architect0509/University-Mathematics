@@ -35,7 +35,7 @@
   function startEnter() {
     if (!MAP || MAP.id !== 'town' || typeof BUILDINGS === 'undefined') return;
     const g = guideNpc(), vw = 14, vh = 9;
-    const cand = ACTORS.filter(a => NPCS[a.id] && NPCS[a.id].map === 'town' && a.wander && !a.path && !a.crowd && !a.temp && a.id !== g && !NPCS[a.id].monster && !['troll', 'pebble', 'mimic'].includes(a.id) && Math.abs(a.x - PLAYER.x) < vw && Math.abs(a.y - PLAYER.y) < vh);
+    const cand = ACTORS.filter(a => NPCS[a.id] && NPCS[a.id].map === 'town' && a.wander && !a.path && !a.crowd && !a.temp && a.id !== g && !(window.isKeyNpc && window.isKeyNpc(a.id)) && !NPCS[a.id].monster && !['troll', 'pebble', 'mimic'].includes(a.id) && Math.abs(a.x - PLAYER.x) < vw && Math.abs(a.y - PLAYER.y) < vh);
     if (!cand.length) return;
     const a = cand[Math.floor(Math.random() * cand.length)];
     const doors = BUILDINGS.filter(b => b.door && MAPS[b.map] && MAPS[b.map].theme === 'interior');
@@ -51,7 +51,7 @@
   }
   function exits() {
     const L = IN(); for (const id of Object.keys(L)) {
-      const x = L[id]; if (S.time < x.until && !(hh() >= 21 || hh() < 7)) continue;
+      const x = L[id]; if (S.time < x.until && !(hh() >= 21 || hh() < 7) && !(window.isKeyNpc && window.isKeyNpc(id))) continue; // 퀘스트 인물은 바로 나온다
       delete L[id];
       if (MAP && MAP.id === x.map) { const k = ACTORS.findIndex(a => a.id === id); if (k >= 0) ACTORS.splice(k, 1); continue; }
       if (!MAP || MAP.id !== 'town' || (hh() >= 21 || hh() < 7)) continue;

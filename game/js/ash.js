@@ -19,19 +19,19 @@
       ctx.fillStyle = 'rgba(120,114,108,.8)'; ctx.fillRect(x * 16 + 3 + (x * 3 % 5), y * 16 + 5, 3, 1); ctx.fillRect(x * 16 + 8, y * 16 + 9 + (y % 3), 4, 1);
       if ((x * 7 + y * 13) % 11 === 0) { const g = .5 + .5 * Math.sin(t / 400 + x); ctx.fillStyle = `rgba(255,${90 + 60 * g | 0},40,${.5 + .4 * g})`; ctx.fillRect(x * 16 + 7, y * 16 + 8, 2, 1); }
     }
-    const want = out ? 95 : 22;
+    const want = out ? 170 : 34; // 낙엽 대신 재가 흩날린다 (더 많이)
     while (ash.length < want) ash.push(spawn(X0, Y0, X1, Y1, true));
     for (const p of ash) {
       p.life += dt; p.y += p.vy * dt; p.x += (Math.sin(t / p.sw + p.ph) * .012 + p.vx) * dt;
       if (p.life > p.max || p.y > Y1 + 8 || p.x < X0 - 16 || p.x > X1 + 16) { Object.assign(p, spawn(X0, Y0, X1, Y1, false)); continue; }
       const a = Math.min(1, p.life / 500, (p.max - p.life) / 700);
       if (p.ember) { const g = .5 + .5 * Math.sin(t / 120 + p.ph); ctx.fillStyle = `rgba(255,${110 + 80 * g | 0},50,${a * (.5 + .5 * g)})`; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
-      else { ctx.fillStyle = `rgba(${p.c},${p.c - 4},${p.c - 8},${a * .8})`; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s === 2 ? 1 : 1); if (p.s === 2) ctx.fillRect(Math.round(p.x) + 1, Math.round(p.y) + 1, 1, 1); }
+      else { ctx.fillStyle = `rgba(${p.c},${p.c - 4},${p.c - 8},${a * .8})`; const X = Math.round(p.x), Y = Math.round(p.y); if (p.s === 3) { ctx.fillRect(X, Y, 2, 1); ctx.fillRect(X + 1, Y + 1, 2, 1); ctx.fillRect(X, Y + 2, 1, 1); } else { ctx.fillRect(X, Y, p.s, 1); if (p.s === 2) ctx.fillRect(X + 1, Y + 1, 1, 1); } }
     }
   }
   function spawn(X0, Y0, X1, Y1, any) {
     return { x: X0 + Math.random() * (X1 - X0), y: any ? Y0 + Math.random() * (Y1 - Y0) : Y0 - 6 - Math.random() * 30, vy: .006 + Math.random() * .01, vx: -.004 + Math.random() * .006,
-      sw: 500 + Math.random() * 900, ph: Math.random() * 9, life: 0, max: 6000 + Math.random() * 7000, s: Math.random() < .55 ? 2 : 1, c: 130 + (Math.random() * 100 | 0), ember: Math.random() < .07 };
+      sw: 500 + Math.random() * 900, ph: Math.random() * 9, life: 0, max: 6000 + Math.random() * 7000, s: Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1, c: 110 + (Math.random() * 100 | 0), ember: Math.random() < .1 };
   }
   // ---- 속삭임
   const WH = ['지키지 못해서 미안해…', '미안해… 정말 미안해', '약속했잖아. 꼭 돌아온다고', '여기 있었어. 우리 다, 여기에', '그날도 하늘이 이렇게 붉었어', '네 이름을 불렀는데… 들렸어?', '도망쳐. 이번엔 늦지 마',
@@ -44,14 +44,14 @@
     // 후회
     '그때 도망쳤어야 했는데', '한 번만 더 안아 줄걸', '왜 아무도 오지 않았지', '미안하다는 말도 못 했어', '조금만 더 빨랐다면…', '괜찮다고 거짓말했어', '내일이 올 줄 알았어', '그 손을 왜 놓았을까'];
   // 작은 조각들 (화면 곳곳에 희미하게)
-  const FRAG = ['살려', '제발', '미안해', '여기…', '엄마', '아파', '왜', '도와줘', '지켜 줘', '…누구', '숨', '불', '기다려', '같이 가'];
+  const FRAG = ['살려', '제발', '미안해', '여기…', '엄마', '아파', '왜', '도와줘', '지켜 줘', '…누구', '숨', '불', '기다려', '같이 가', '보고 있어', '뒤에', '312', '돌아가', '뜨거워', '어두워', '이름을 불러 줘', '왜 왔어', '아직 여기', '잊지 마', '같이 있어 줘', '쉿', '나가', '늦었어'];
   const wst = document.createElement('style');
   wst.textContent = `.hz-wh { position: fixed; left: 50%; top: 34%; z-index: 60; transform: translate(-50%, -50%); max-width: 86vw; pointer-events: none; text-align: center; white-space: nowrap;
-    font: 700 clamp(15px, 2.4vw, 22px) 'Galmuri11', serif; letter-spacing: .12em; color: #ffe6e0; text-shadow: 0 0 8px rgba(255,40,40,.75), 0 0 22px rgba(120,0,0,.8), 0 2px 0 #000; opacity: 0; filter: blur(3px); transition: opacity 1.6s ease, filter 1.6s ease, letter-spacing 5s ease; }
+    font: 700 clamp(20px, 3.4vw, 36px) 'Galmuri11', serif; letter-spacing: .12em; color: #ffe6e0; text-shadow: 0 0 8px rgba(255,40,40,.75), 0 0 22px rgba(120,0,0,.8), 0 2px 0 #000; opacity: 0; filter: blur(3px); transition: opacity 1.6s ease, filter 1.6s ease, letter-spacing 5s ease; }
   .hz-wh.on { opacity: .82; filter: blur(.6px); letter-spacing: .2em; } .hz-wh.out { opacity: 0; filter: blur(5px); }
   .hz-wh::after { content: attr(data-t); position: absolute; left: 0; right: 0; top: 0; transform: translate(3px, 2px); opacity: .35; filter: blur(2.5px); color: #ff9a8a; } /* 먹먹한 잔향 */
-  .hz-fr { position: fixed; z-index: 59; pointer-events: none; font: 400 clamp(10px, 1.3vw, 13px) 'Galmuri11', serif; color: rgba(255,200,190,.0); text-shadow: 0 0 6px rgba(160,0,0,.8); filter: blur(1.4px); transition: color 2.2s ease, filter 2.2s ease; white-space: nowrap; }
-  .hz-fr.on { color: rgba(255,210,200,.42); filter: blur(.8px); } .hz-fr.out { color: rgba(255,200,190,0); filter: blur(3px); }
+  .hz-fr { position: fixed; z-index: 59; pointer-events: none; font: 400 calc(clamp(12px, 1.8vw, 20px) * var(--k, 1)) 'Galmuri11', serif; color: rgba(255,200,190,.0); text-shadow: 0 0 6px rgba(160,0,0,.8); filter: blur(1.4px); transition: color 2.2s ease, filter 2.2s ease; white-space: nowrap; }
+  .hz-fr.on { color: rgba(255,210,200,.55); filter: blur(.8px); } .hz-fr.out { color: rgba(255,200,190,0); filter: blur(3px); }
   @media (max-width: 520px) { .hz-wh { white-space: normal; } }`;
   document.head.appendChild(wst);
   let nextW = 0, order = [];
@@ -60,24 +60,24 @@
     if (!order.length) order = WH.map((_, i) => i).sort(() => Math.random() - .5);
     const el = document.createElement('div'); el.className = 'hz-wh hz-keep'; el.setAttribute('data-noglitch', '1'); const tx = WH[order.pop()]; el.textContent = tx; el.setAttribute('data-t', tx);
     document.body.appendChild(el);
-    const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) setTimeout(frag, 600 + i * 900 + Math.random() * 700);
+    const n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) setTimeout(frag, 400 + i * 600 + Math.random() * 500);
     requestAnimationFrame(() => el.classList.add('on'));
     setTimeout(() => el.classList.add('out'), 4800); setTimeout(() => el.remove(), 6800);
   }
   function frag() {
     const f = document.createElement('div'); f.className = 'hz-fr hz-keep'; f.textContent = FRAG[Math.floor(Math.random() * FRAG.length)] + (Math.random() < .5 ? '…' : '');
-    f.style.left = (8 + Math.random() * 80) + 'vw'; f.style.top = (14 + Math.random() * 66) + 'vh'; document.body.appendChild(f);
+    f.style.setProperty('--k', (0.8 + Math.random() * 1.6).toFixed(2)); f.style.transform = `rotate(${(Math.random() * 16 - 8).toFixed(1)}deg)`; f.style.left = (6 + Math.random() * 84) + 'vw'; f.style.top = (14 + Math.random() * 66) + 'vh'; document.body.appendChild(f);
     requestAnimationFrame(() => f.classList.add('on')); setTimeout(() => f.classList.add('out'), 2600 + Math.random() * 1500); setTimeout(() => f.remove(), 5600);
   }
   let nextF = 0;
-  setInterval(() => { try { if (!isH() || (typeof cutOpen !== 'undefined' && cutOpen)) return; const now = Date.now(); if (now > nextF) { frag(); nextF = now + 5000 + Math.random() * 9000; } } catch (e) {} }, 1000);
+  setInterval(() => { try { if (!isH() || (typeof cutOpen !== 'undefined' && cutOpen)) return; const now = Date.now(); if (now > nextF) { frag(); if (Math.random() < .5) setTimeout(frag, 700); nextF = now + 1500 + Math.random() * 2500; } } catch (e) {} }, 1000);
   setInterval(() => {
     try {
       if (!isH() || typeof MAP === 'undefined' || !MAP) { nextW = 0; return; }
       const now = Date.now(); if (!nextW) { nextW = now + 6000 + Math.random() * 5000; return; }
       if (now < nextW) return;
       if ((typeof cutOpen !== 'undefined' && cutOpen) || document.querySelector('.hz-wh, .dcard')) { nextW = now + 4000; return; }
-      whisper(); nextW = now + 16000 + Math.random() * 16000;
+      whisper(); nextW = now + 7000 + Math.random() * 7000;
     } catch (e) {}
   }, 1000);
   if (typeof drawAmbient === 'function') {

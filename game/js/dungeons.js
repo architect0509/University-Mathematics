@@ -19,41 +19,78 @@
 
   // ---------------------------------------------------------------- 지도 만들기
   function rng(seed) { let s = seed * 9301 + 49297; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+  // 던전 모양: 방을 격자 칸에 놓고 순서대로 문으로 잇는다 (일자 · ㄱ자 · ㄷ자 · 지그재그 · 세로로 내려가기)
+  //   puz: 그 방은 몬스터 대신 퍼즐 방 — 풀어야 다음 방으로 가는 쇠창살이 열린다
+  const LAYOUT = {
+    dg_sewer: { cells: [[0, 0], [1, 0], [1, 1]] },
+    dg_crypt: { cells: [[0, 0], [0, 1], [0, 2], [1, 2]], puz: { room: 2, kind: 'lights' } },
+    dg_hollow: { cells: [[0, 1], [0, 0], [1, 0], [1, 1]] },
+    dg_wind: { cells: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1]], puz: { room: 3, kind: 'runes' } }
+  };
   function build(d) {
-    const RW = 10, W = d.rooms * (RW + 1) + 1, H = 15, r = rng(d.seed);
-    const g = []; for (let y = 0; y < H; y++) { g.push([]); for (let x = 0; x < W; x++) g[y].push(x === 0 || y === 0 || x === W - 1 || y === H - 1 ? '#' : '_'); }
-    const mons = [], checks = [], doors = [];
-    for (let k = 1; k < d.rooms; k++) { const wx = k * (RW + 1); for (let y = 1; y < H - 1; y++) g[y][wx] = '#'; const dy = 2 + Math.floor(r() * (H - 5)); g[dy][wx] = '_'; g[dy + 1][wx] = '_'; doors.push([wx, dy]); checks.push([wx + 1, dy]); }
-    for (let k = 0; k < d.rooms; k++) {
-      const x0 = k * (RW + 1) + 1, x1 = x0 + RW - 1;
-      const lanes = k === 0 ? 1 : d.lanes;
-      const used = new Set();
+    const L = LAYOUT[d.id] || { cells: Array.from({ length: d.rooms }, (_, k) => [k, 0]) };
+    const RW = 10, RH = 9, cols = Math.max(...L.cells.map(c => c[0])) + 1, rows = Math.max(...L.cells.map(c => c[1])) + 1;
+    const W = cols * (RW + 1) + 1, H = rows * (RH + 1) + 1, r = rng(d.seed);
+    const g = []; for (let y = 0; y < H; y++) { g.push([]); for (let x = 0; x < W; x++) g[y].push('#'); }
+    const box = ([cx, cy]) => { const x0 = cx * (RW + 1) + 1, y0 = cy * (RH + 1) + 1; return { x0, y0, x1: x0 + RW - 1, y1: y0 + RH - 1 }; };
+    const B = L.cells.map(box);
+    B.forEach(b => { for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) g[y][x] = '_'; });
+    const mons = [], checks = [], doors = [], gateTiles = [], entry = [null];
+    // 문: 이웃한 두 방 사이 벽에 두 칸짜리 구멍 · 들어간 바로 안쪽에 체크포인트
+    for (let k = 1; k < L.cells.length; k++) {
+      const [ax, ay] = L.cells[k - 1], [bx, by] = L.cells[k], a = B[k - 1], b = B[k];
+      let tiles, ck, dir;
+      if (ay === by) { const wx = bx > ax ? a.x1 + 1 : a.x0 - 1, dy = a.y0 + 1 + Math.floor(r() * (RH - 3)); tiles = [[wx, dy], [wx, dy + 1]]; dir = bx > ax ? 'E' : 'W'; ck = [wx + (bx > ax ? 1 : -1), dy]; }
+      else { const wy = by > ay ? a.y1 + 1 : a.y0 - 1, dx = a.x0 + 1 + Math.floor(r() * (RW - 3)); tiles = [[dx, wy], [dx + 1, wy]]; dir = by > ay ? 'S' : 'N'; ck = [dx, wy + (by > ay ? 1 : -1)]; }
+      tiles.forEach(([x, y]) => g[y][x] = '_'); doors.push(tiles[0]); checks.push(ck); entry.push({ dir, tiles });
+      if (L.puz && L.puz.room === k - 1) tiles.forEach(t => gateTiles.push(t)); // 퍼즐 방에서 나가는 문
+    }
+    const near = (px, py, n) => doors.some(([dx, dy]) => Math.abs(dx - px) <= n && Math.abs(dy - py) <= n) || checks.some(([cx, cy]) => Math.abs(cx - px) <= 1 && Math.abs(cy - py) <= 1);
+    let puz = null;
+    for (let k = 0; k < B.length; k++) {
+      const b = B[k];
+      if (L.puz && L.puz.room === k) { // 퍼즐 방: 몬스터 · 엄폐물 없음
+        const cx = (b.x0 + b.x1) >> 1, cy = (b.y0 + b.y1) >> 1;
+        puz = L.puz.kind === 'lights' ? { kind: 'lights', x0: cx - 1, y0: cy - 1, reset: [b.x0 + 1, b.y1 - 1], room: b, start: lightsStart(d.seed) }
+          : { kind: 'runes', y: cy, xs: [cx - 3, cx - 1, cx + 1, cx + 3], vals: runeVals(d.seed), room: b };
+        continue;
+      }
+      const lanes = k === 0 ? 1 : d.lanes, used = new Set();
       for (let l = 0; l < lanes; l++) {
         const vert = (l + k) % 2 === 0;
-        if (vert) { let lx; let tries = 0; do { lx = x0 + 2 + Math.floor(r() * (RW - 4)); } while ((used.has('x' + lx) || used.has('x' + (lx - 1)) || used.has('x' + (lx + 1))) && tries++ < 20); used.add('x' + lx);
-          mons.push({ ax: 'y', fixed: lx, a: 1, b: H - 2, pos: 1 + Math.floor(r() * (H - 3)), dirn: r() < .5 ? 1 : -1 }); }
-        else { let ly; let tries = 0; do { ly = 2 + Math.floor(r() * (H - 4)); } while ((used.has('y' + ly) || used.has('y' + (ly - 1)) || used.has('y' + (ly + 1))) && tries++ < 20); used.add('y' + ly);
-          mons.push({ ax: 'x', fixed: ly, a: x0, b: x1, pos: x0 + Math.floor(r() * RW), dirn: r() < .5 ? 1 : -1 }); }
+        if (vert) { let lx, tries = 0; do { lx = b.x0 + 2 + Math.floor(r() * (RW - 4)); } while ((used.has('x' + lx) || used.has('x' + (lx - 1)) || used.has('x' + (lx + 1))) && tries++ < 20); used.add('x' + lx);
+          mons.push({ ax: 'y', fixed: lx, a: b.y0, b: b.y1, pos: b.y0 + Math.floor(r() * RH), dirn: r() < .5 ? 1 : -1 }); }
+        else { let ly, tries = 0; do { ly = b.y0 + 1 + Math.floor(r() * (RH - 2)); } while ((used.has('y' + ly) || used.has('y' + (ly - 1)) || used.has('y' + (ly + 1))) && tries++ < 20); used.add('y' + ly);
+          mons.push({ ax: 'x', fixed: ly, a: b.x0, b: b.x1, pos: b.x0 + Math.floor(r() * RW), dirn: r() < .5 ? 1 : -1 }); }
       }
-      // 엄폐물(기둥 · 바위): 순찰길과 문 앞은 비운다
-      for (let i = 0; i < 5; i++) { const px = x0 + 1 + Math.floor(r() * (RW - 2)), py = 2 + Math.floor(r() * (H - 4));
-        if (mons.some(m => (m.ax === 'y' && m.fixed === px) || (m.ax === 'x' && m.fixed === py))) continue;
-        if (doors.some(([dx, dy]) => Math.abs(dx - px) <= 1 && Math.abs(dy - py) <= 2)) continue;
-        if (k === 0 && px <= x0 + 2) continue; g[py][px] = d.theme === 'dungeon' ? 'j' : 'x'; }
+      // 엄폐물(기둥 · 바위): 순찰길 · 문 앞은 비운다
+      for (let i = 0; i < 5; i++) { const px = b.x0 + 1 + Math.floor(r() * (RW - 2)), py = b.y0 + 1 + Math.floor(r() * (RH - 2));
+        if (mons.some(m => (m.ax === 'y' && m.fixed === px && py >= m.a && py <= m.b) || (m.ax === 'x' && m.fixed === py && px >= m.a && px <= m.b))) continue;
+        if (near(px, py, 2)) continue;
+        if (k === 0 && Math.abs(px - b.x0) <= 2 && Math.abs(py - ((b.y0 + b.y1) >> 1)) <= 2) continue; g[py][px] = d.theme === 'dungeon' ? 'j' : 'x'; }
     }
-    const start = [1, Math.floor(H / 2)], goal = [W - 3, Math.floor(H / 2)];
-    g[start[1]][start[0]] = 'K'; // 나가는 포털
-    g[goal[1]][goal[0]] = '_';
+    // 시작 포털: 첫 방에서 다음 방 반대쪽 가장자리 / 보물: 마지막 방에서 들어온 문 반대쪽
+    const opp = { E: 'W', W: 'E', N: 'S', S: 'N' }, edge = (b, side) => side === 'W' ? [b.x0, (b.y0 + b.y1) >> 1] : side === 'E' ? [b.x1, (b.y0 + b.y1) >> 1] : side === 'N' ? [(b.x0 + b.x1) >> 1, b.y0] : [(b.x0 + b.x1) >> 1, b.y1];
+    const step1 = { W: [1, 0], E: [-1, 0], N: [0, 1], S: [0, -1] };
+    const pSide = entry[1] ? opp[entry[1].dir] : 'W', start = edge(B[0], pSide), st1 = step1[pSide], startIn = [start[0] + st1[0], start[1] + st1[1]];
+    const gSide = entry[B.length - 1] ? entry[B.length - 1].dir : 'E', goal = edge(B[B.length - 1], gSide);
+    g[start[1]][start[0]] = 'K'; g[startIn[1]][startIn[0]] = '_'; g[goal[1]][goal[0]] = '_';
     // 길이 이어졌는지 확인 (막혔으면 엄폐물을 지운다)
-    const ok = () => { const seen = new Set([start + '']), q = [[start[0] + 1, start[1]]]; seen.add(q[0] + ''); while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (seen.has(k) || !g[ny] || '#jxK'.includes(g[ny][nx])) continue; seen.add(k); q.push([nx, ny]); } } return seen.has(goal + ''); };
+    const ok = () => { const seen = new Set([startIn + '']), q = [startIn]; while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b, kk = nx + ',' + ny; if (seen.has(kk) || !g[ny] || '#jxK'.includes(g[ny][nx])) continue; seen.add(kk); q.push([nx, ny]); } } return seen.has(goal + ''); };
     if (!ok()) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ('jx'.includes(g[y][x])) g[y][x] = '_';
     g[goal[1]][goal[0]] = 'C';
+    gateTiles.forEach(([x, y]) => g[y][x] = '¦'); // 퍼즐을 풀기 전엔 쇠창살
     const m = { id: d.id, name: d.name, theme: d.theme, dark: true, music: d.music, w: W, h: H, g, signs: {}, chests: {}, slots: {}, npcSlots: [], labels: [], seed: d.seed * 17,
-      arrive: { [d.from]: [start[0] + 1, start[1], 2] }, edgeWarps: [], _reach: true, fit: 13, dg: { def: d, mons, checks, start: [start[0] + 1, start[1]], portal: start, goal } };
+      arrive: { [d.from]: startIn.concat([2]) }, edgeWarps: [], _reach: true, fit: 13, dg: { def: d, mons, checks, start: startIn, portal: start, goal, puz, gate: gateTiles } };
     m.chests[goal[0] + ',' + goal[1]] = d.id + '_chest';
     CHESTS[d.id + '_chest'] = Object.assign({ note: `${d.name} 끝의 보물 상자. 몬스터를 피해 여기까지 온 자에게.` }, d.reward);
     return m;
   }
+  // 퍼즐 판: 모두 켜진 판에서 몇 칸을 밟아 둔 상태 → 같은 칸을 다시 밟으면 풀린다 (항상 풀 수 있음)
+  function lightsToggle(s, i, j) { [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < 3 && y < 3) s[y * 3 + x] ^= 1; }); }
+  function lightsStart(seed) { const s = Array(9).fill(1); [[1, 0], [0, 2], [2, 2]].forEach(([i, j]) => lightsToggle(s, i, j)); return s; }
+  // 룬 돌: 확률이 작은 것부터 차례로 밟는다
+  function runeVals(seed) { const v = [['1/6', 1 / 6], ['1/4', .25], ['1/2', .5], ['5/6', 5 / 6]]; const r = rng(seed + 5); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
   // 입구 자리: 그 지도에서 길로 이어진 빈 칸 하나 (주어진 기준점에서 가까운 곳)
   function placeGate(d) {
     const m = MAPS[d.from]; if (!m) return;
@@ -71,7 +108,19 @@
     m.g[gy][gx] = 'K'; m.dgGates = m.dgGates || []; m.dgGates.push({ x: gx, y: gy, to: d.id, kind: d.theme === 'dungeon' ? 'crypt' : 'cave' });
     MAPS[d.id].arrive[d.from] = MAPS[d.id].dg.start.concat([2]);
     m.arrive = m.arrive || {}; m.arrive[d.id] = [gx, gy + 1, 0];
-    (m.labels = m.labels || []).push({ x: gx, y: gy - 2, text: '⚠ ' + d.name });
+    const lb = { x: gx, y: gy - 2, text: '⚠ ' + d.name, open: '⚠ ' + d.name }; (m.labels = m.labels || []).push(lb); m.dgGates[m.dgGates.length - 1].lb = lb;
+  }
+  // 👁 환각의 날엔 던전 입구가 무너져 막힌다
+  const hz = () => !!(typeof S !== 'undefined' && S && S.dayEv && S.dayEv.id === 'halluc');
+  function drawShut(ctx, px, py, t) {
+    // 입구를 메운 돌더미 + 붉은 빗장
+    ctx.fillStyle = '#0c0608'; ctx.fillRect(px + 1, py - 5, 14, 21);
+    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px + a, py + b, w, h); };
+    R(1, 6, 7, 6, '#5a5258'); R(7, 3, 8, 7, '#6a6268'); R(3, 10, 11, 6, '#4a4248'); R(2, 1, 6, 5, '#625a60');
+    R(2, 6, 5, 1, '#8a8288'); R(8, 3, 6, 1, '#8a8288'); R(3, 1, 4, 1, '#8a8288'); R(4, 10, 9, 1, '#6e666c');
+    R(1, 12, 3, 1, '#2a2226'); R(9, 9, 1, 3, '#2a2226'); R(6, 14, 4, 1, '#2a2226');
+    ctx.fillStyle = `rgba(200,30,40,${.55 + .25 * Math.sin(t / 400)})`;
+    for (let i = 0; i < 14; i++) { ctx.fillRect(px + 1 + i, py - 4 + i, 1, 1); ctx.fillRect(px + 14 - i, py - 4 + i, 1, 1); }
   }
   if (typeof buildExtraMaps === 'function') { const _b = buildExtraMaps; window.buildExtraMaps = buildExtraMaps = function () { _b.apply(this, arguments); DG.forEach(d => { MAPS[d.id] = build(d); }); DG.forEach(placeGate); }; }
 
@@ -80,6 +129,7 @@
   function spawn() {
     const m = MAP; RT.map = m ? m.id : null; RT.mons = [];
     if (!m || !m.dg) return;
+    if (S.dgV !== 2) { S.dgV = 2; S.dgCk = {}; S.dgBeat = {}; } // 던전 모양이 바뀌어 예전 체크포인트 · 쓰러뜨린 몬스터 기록은 비운다
     const d = m.dg.def, beat = (S.dgBeat && S.dgBeat[m.id]) || {};
     if (!SPR[d.mon]) { try { SPR[d.mon] = buildSprite(d.look); } catch (e) {} }
     m.dg.mons.forEach((p, i) => {
@@ -88,6 +138,7 @@
       RT.mons.push({ i, p, x, y, px: x * TS, py: y * TS, fx: x, fy: y, dir: p.dirn, t: 0, stun: 0, speed: d.speed * (0.85 + ((i * 37) % 30) / 100) });
     });
     if (!S.dgCk) S.dgCk = {}; S.dgCk[m.id] = S.dgCk[m.id] || m.dg.start.slice();
+    try { puzSync(m); } catch (e) {}
   }
   const pass = (m, x, y) => m.g[y] && !'#jxK'.includes(m.g[y][x]) && m.g[y][x] !== 'C';
   function step(now) {
@@ -136,6 +187,63 @@
   const isNormalModeSafe = () => typeof window.isNormalMode === 'function' && window.isNormalMode();
   (function loop(t) { try { step(t); } catch (e) {} requestAnimationFrame(loop); })(0);
 
+  // ---------------------------------------------------------------- 퍼즐 방
+  const PZ = id => { S.dgPuz = S.dgPuz || {}; return (S.dgPuz[id] = S.dgPuz[id] || {}); };
+  function puzSync(m) { // 이미 푼 퍼즐이면 쇠창살을 걷어 둔다
+    if (!m || !m.dg || !m.dg.puz) return; const st = PZ(m.id);
+    if (st.done) m.dg.gate.forEach(([x, y]) => { if (m.g[y][x] === '¦') { if (typeof setTile === 'function') setTile(x, y, '_'); else m.g[y][x] = '_'; } });
+    if (m.dg.puz.kind === 'lights' && !st.s) st.s = m.dg.puz.start.slice();
+  }
+  function puzSolve(m, msg) {
+    const st = PZ(m.id); st.done = 1;
+    m.dg.gate.forEach(([x, y]) => setTile(x, y, '_'));
+    try { AudioSys.sfx('secret'); } catch (e) {} if (typeof shake === 'function') shake(4);
+    toast(msg); try { save(); } catch (e) {}
+  }
+  let puzTip = {};
+  function puzArrive() {
+    const m = MAP; if (!m || !m.dg || !m.dg.puz) return; const P = m.dg.puz, st = PZ(m.id); if (st.done) return;
+    const inRoom = PLAYER.x >= P.room.x0 && PLAYER.x <= P.room.x1 && PLAYER.y >= P.room.y0 && PLAYER.y <= P.room.y1;
+    if (inRoom && !puzTip[m.id]) { puzTip[m.id] = 1; toast(P.kind === 'lights' ? '🔒 쇠창살로 막힌 방! 빛 발판을 밟으면 그 칸과 위아래 · 양옆이 뒤집혀요. 아홉 칸을 모두 빛나게 하면 열려요.' : '🔒 쇠창살로 막힌 방! 룬 돌에 적힌 확률이 작은 것부터 차례로 밟으세요.'); }
+    if (P.kind === 'lights') {
+      if (PLAYER.x === P.reset[0] && PLAYER.y === P.reset[1]) { st.s = P.start.slice(); try { AudioSys.sfx('secret'); } catch (e) {} toast('🔄 빛 발판이 처음 모양으로 돌아갔어요.'); return; }
+      const i = PLAYER.x - P.x0, j = PLAYER.y - P.y0; if (i < 0 || j < 0 || i > 2 || j > 2) return;
+      if (!st.s) st.s = P.start.slice(); lightsToggle(st.s, i, j); try { AudioSys.sfx('blip'); } catch (e) {}
+      if (st.s.every(v => v)) puzSolve(m, '✨ 아홉 칸이 모두 빛난다! 철컥— 쇠창살이 내려갔다.');
+    } else {
+      const k = P.xs.indexOf(PLAYER.x); if (PLAYER.y !== P.y || k < 0) return;
+      const order = P.vals.map((v, i) => [v[1], i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      st.n = st.n || 0;
+      if (order[st.n] === k) { st.n++; try { AudioSys.sfx('blip'); } catch (e) {} if (st.n >= order.length) puzSolve(m, '✨ 룬 돌 넷이 차례로 빛난다! 철컥— 쇠창살이 내려갔다.'); }
+      else if (!(st.n > 0 && order[st.n - 1] === k)) { st.n = 0; try { AudioSys.sfx('hit'); } catch (e) {} toast('💨 룬 빛이 꺼졌다… 가장 작은 확률부터 다시!'); }
+    }
+  }
+  if (typeof puzzleOnArrive === 'function') { const _pa = puzzleOnArrive; window.puzzleOnArrive = puzzleOnArrive = function () { _pa.apply(this, arguments); try { puzArrive(); } catch (e) { console.warn('[dgpuz]', e); } }; }
+  function drawPuz(ctx, t) {
+    const m = MAP; if (!m || !m.dg || !m.dg.puz) return; const P = m.dg.puz, st = (S.dgPuz && S.dgPuz[m.id]) || {}, done = !!st.done;
+    if (P.kind === 'lights') {
+      const s = st.s || P.start;
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const x = (P.x0 + i) * TS, y = (P.y0 + j) * TS, on = done || s[j * 3 + i];
+        ctx.fillStyle = '#1a1424'; ctx.fillRect(x + 1, y + 1, 14, 14);
+        ctx.fillStyle = on ? '#6ad0ff' : '#2e3a52'; ctx.fillRect(x + 2, y + 2, 12, 12);
+        ctx.fillStyle = on ? '#d8f4ff' : '#45567a'; ctx.fillRect(x + 6, y + 4, 4, 8); ctx.fillRect(x + 4, y + 6, 8, 4);
+        if (on) { const g = ctx.createRadialGradient(x + 8, y + 8, 0, x + 8, y + 8, 13); g.addColorStop(0, `rgba(120,210,255,${.35 + .1 * Math.sin(t / 300 + i + j)})`); g.addColorStop(1, 'rgba(120,210,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 5, y - 5, 26, 26); }
+      }
+      if (!done) { const [rx, ry] = P.reset, x = rx * TS, y = ry * TS; ctx.fillStyle = '#2a3a5a'; ctx.fillRect(x + 2, y + 3, 12, 11); ctx.fillStyle = '#3a6aa8'; ctx.fillRect(x + 3, y + 4, 10, 9); ctx.fillStyle = '#c8ecff'; ctx.fillRect(x + 5, y + 6, 6, 1); ctx.fillRect(x + 5, y + 6, 1, 4); ctx.fillRect(x + 5, y + 10, 6, 1); ctx.fillRect(x + 10, y + 8, 1, 3); ctx.fillRect(x + 4, y + 5, 3, 1); }
+    } else {
+      const order = P.vals.map((v, i) => [v[1], i]).sort((a, b) => a[0] - b[0]).map(x => x[1]), lit = done ? 4 : (st.n || 0);
+      P.xs.forEach((gx, i) => {
+        const x = gx * TS, y = P.y * TS, on = order.indexOf(i) < lit;
+        ctx.fillStyle = '#1a1424'; ctx.fillRect(x, y + 1, 16, 15);
+        ctx.fillStyle = on ? '#7ae0a0' : '#4a4a5e'; ctx.fillRect(x + 1, y + 2, 14, 13);
+        ctx.fillStyle = on ? '#e6fff0' : '#6a6a80'; ctx.fillRect(x + 1, y + 2, 14, 1);
+        ctx.font = '7px Galmuri11, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? '#123a22' : '#f0ecff'; ctx.fillText(P.vals[i][0], x + 8, y + 9);
+        if (on) { const g = ctx.createRadialGradient(x + 8, y + 8, 0, x + 8, y + 8, 14); g.addColorStop(0, 'rgba(122,224,160,.4)'); g.addColorStop(1, 'rgba(122,224,160,0)'); ctx.fillStyle = g; ctx.fillRect(x - 6, y - 6, 28, 28); }
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- 그리기
   // 던전 입구: 돌로 쌓은 동굴 입구(납골당은 돌 제단 · 묘실 문) + 앞마당 판석 + 양옆 선돌. 정적인 그림은 한 번만 그려 둔다
   const GATE_ART = {};
@@ -173,6 +281,7 @@
   function drawGate(ctx, x, y, t, kind) {
     const px = x * TS, py = y * TS, k = .5 + .5 * Math.sin(t / 260);
     ctx.drawImage(gateArt(kind || 'cave'), px - 24, py - 24);
+    if (hz()) return drawShut(ctx, px, py, t);
     // 안쪽에서 새어 나오는 빛 · 선돌의 룬
     ctx.fillStyle = `rgba(160,90,255,${.18 + .14 * Math.sin(t / 300)})`; ctx.fillRect(px + 2, py - 4, 12, 13);
     ctx.fillStyle = `rgba(180,140,255,${.45 + .4 * k})`; ctx.fillRect(px - 21, py + 9, 2, 3); ctx.fillRect(px + 35, py + 9, 2, 3);
@@ -198,8 +307,8 @@
     window.drawPuzzles = drawPuzzles = function (ctx, t) {
       _dp.apply(this, arguments);
       const m = MAP; if (!m) return;
-      (m.dgGates || []).forEach(g => drawGate(ctx, g.x, g.y, t, g.kind));
-      if (m.dg) { drawPortal(ctx, m.dg.portal[0], m.dg.portal[1], t); const ck = S.dgCk && S.dgCk[m.id]; m.dg.checks.forEach(([x, y]) => drawFlame(ctx, x, y, t, ck && ck[0] === x && ck[1] === y)); }
+      (m.dgGates || []).forEach(g => { if (g.lb) g.lb.text = hz() ? '⛔ 무너진 입구' : g.lb.open; drawGate(ctx, g.x, g.y, t, g.kind); });
+      if (m.dg) { try { drawPuz(ctx, t); } catch (e) {} drawPortal(ctx, m.dg.portal[0], m.dg.portal[1], t); const ck = S.dgCk && S.dgCk[m.id]; m.dg.checks.forEach(([x, y]) => drawFlame(ctx, x, y, t, ck && ck[0] === x && ck[1] === y)); }
     };
   }
   // 몬스터는 다른 물체 위에 (앞 레이어)
@@ -222,6 +331,7 @@
     const m = MAP; if (!m) return false;
     const [fx, fy] = frontTile();
     const g = (m.dgGates || []).find(q => q.x === fx && q.y === fy);
+    if (g && hz()) { openTurn({ title: '무너진 입구', obj: 'gate', hzKeep: true, noIgnore: true, desc: '입구가 무너진 돌더미로 꽉 막혀 있다. 틈 사이로 차가운 바람만 새어 나온다.\n돌 위에 붉은 손자국이 겹겹이 찍혀 있다.\n\n<span class="ex">오늘은 들어갈 수 없다. 이 하루가 지나면 다시 열릴 것 같다.</span>', choices: [{ t: '물러선다', run: () => null }] }); return true; }
     if (g) { const d = DG.find(x => x.id === g.to), done = S.flags && S.flags['dg_clear_' + d.id];
       openTurn({ title: d.name, obj: 'gate', desc: `낡은 입구 아래로 사다리가 이어진다. 안쪽에서 ${d.mname}의 기척이 느껴진다.${done ? '\n<span class="ex">✔ 이미 끝까지 가 본 곳이다.</span>' : ''}\n<span class="ex">💡 순찰하는 몬스터를 피해 끝의 보물 상자까지 가자. 닿으면 ${isNormalModeSafe() ? '전투' : '문제'}! 푸른 불꽃은 체크포인트.</span>`,
         choices: [{ t: '내려간다', tag: '⚠ 던전', run: () => { S.dgCk = S.dgCk || {}; delete S.dgCk[d.id]; if (S.dgBeat) delete S.dgBeat[d.id]; warpTo(d.id); return null; } }, { t: '그만둔다', kind: 'ignore', run: () => null }] });

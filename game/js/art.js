@@ -175,10 +175,25 @@ function drawRock(ctx, px, py) {
   P(ctx, px + 3, py + 5, 10, 9, OUT); P(ctx, px + 4, py + 4, 8, 1, OUT);
   P(ctx, px + 4, py + 5, 8, 8, '#8e8a86'); P(ctx, px + 4, py + 5, 5, 3, '#b5b0aa'); P(ctx, px + 9, py + 10, 3, 3, '#6c6864');
 }
+// 울타리: 이웃 울타리와 이어진다 (가로 · 세로 · 모서리 · T자). 끝은 기둥에서 멈추고, 벽에 닿으면 벽까지 붙는다
+function fenceLinks(N) {
+  const F = c => c === 'f', WALL = c => c && '#!WwRUVJ'.includes(c);
+  const u = F(N(0, -1)), d = F(N(0, 1)); let l = F(N(-1, 0)), r = F(N(1, 0));
+  if (!u && !d) { if (!l && !r) { l = r = true; } else { if (!l && WALL(N(-1, 0))) l = true; if (!r && WALL(N(1, 0))) r = true; } }
+  return { l, r, u, d };
+}
 function drawFence(ctx, px, py, N) {
-  const w = '#a0703f', d = '#6e4826';
-  P(ctx, px, py + 6, 16, 2, w); P(ctx, px, py + 10, 16, 2, w); P(ctx, px, py + 8, 16, 1, d); P(ctx, px, py + 12, 16, 1, d);
-  P(ctx, px + 6, py + 3, 4, 11, w); P(ctx, px + 6, py + 3, 4, 1, shade(w, .2)); P(ctx, px + 9, py + 4, 1, 10, d);
+  const w = '#a0703f', d = '#6e4826', hi = shade(w, .2), sh = 'rgba(0,0,0,.16)';
+  const k = typeof N === 'function' ? fenceLinks(N) : { l: true, r: true, u: false, d: false };
+  // 세로 가로대 (위에서 내려다본 판자 하나)
+  if (k.u) { P(ctx, px + 7, py, 3, 8, w); P(ctx, px + 7, py, 1, 8, hi); P(ctx, px + 9, py, 1, 8, d); P(ctx, px + 10, py, 1, 8, sh); }
+  if (k.d) { P(ctx, px + 7, py + 8, 3, 8, w); P(ctx, px + 7, py + 8, 1, 8, hi); P(ctx, px + 9, py + 8, 1, 8, d); P(ctx, px + 10, py + 8, 1, 8, sh); }
+  // 가로 가로대 두 줄
+  const rail = (x0, wd) => { P(ctx, px + x0, py + 6, wd, 2, w); P(ctx, px + x0, py + 10, wd, 2, w); P(ctx, px + x0, py + 8, wd, 1, d); P(ctx, px + x0, py + 12, wd, 1, d); P(ctx, px + x0, py + 13, wd, 1, sh); };
+  if (k.l) rail(0, 7); if (k.r) rail(9, 7);
+  // 기둥 (그림자 · 윗면 · 그늘)
+  P(ctx, px + 6, py + 14, 5, 1, sh);
+  P(ctx, px + 6, py + 3, 4, 11, w); P(ctx, px + 6, py + 3, 4, 1, hi); P(ctx, px + 9, py + 4, 1, 10, d); P(ctx, px + 6, py + 13, 4, 1, d);
 }
 function drawLamp(ctx, px, py) {
   P(ctx, px + 7, py + 3, 2, 12, '#2d2d38'); P(ctx, px + 5, py + 14, 6, 2, '#2d2d38');

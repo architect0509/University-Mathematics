@@ -537,7 +537,7 @@ function currentGoal() {
   const sg = storyGoal(), mg = questGoal('main');
   if (sg && (!mg || sg.area)) return sg;
   if (mg) return mg;
-  for (const q of ['main4', 'main3', 's_dungeon'].concat(Object.keys(QUESTS))) { const g = questGoal(q); if (g) return g; } // 제3막이 진행 중이면 그 안내가 먼저
+  for (const q of ['main4', 'main3', (typeof primaryMain === 'function' && primaryMain()) || 'main', 's_dungeon'].concat(Object.keys(QUESTS))) { const g = questGoal(q); if (g) return g; } // 제3막이 진행 중이면 그 안내가 먼저
   return null;
 }
 // 맵 사이 연결
@@ -1221,6 +1221,9 @@ function maybeBias() {
     S.biasSteps = (S.biasSteps || 0) + (night ? 1 / 3 : 1); }
   if (S.biasNext === undefined) S.biasNext = (S.biasN ? 200 : 90) + (Math.random() * 100 | 0);
   if (S.biasSteps < S.biasNext) return false;
+  // 하루에 한두 번만 (게임 속 날마다 1~2번 중 하나로 정한다)
+  { const day = typeof gameClock === 'function' ? gameClock().n : 0; if (S.biasDay !== day) { S.biasDay = day; S.biasToday = 0; S.biasQuota = Math.random() < .5 ? 1 : 2; } if ((S.biasToday || 0) >= (S.biasQuota || 1)) { S.biasSteps = 0; return false; } }
+  S.biasToday = (S.biasToday || 0) + 1;
   S.biasSteps = 0; S.biasNext = 200 + (Math.random() * 100 | 0); window._lastBigEv = Date.now();
   return biasEncounter();
 }

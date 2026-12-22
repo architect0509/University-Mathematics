@@ -230,8 +230,26 @@
       desc: `보라색 자판기가 웅웅 울린다. 유리창 속 수정 구슬이 빙글빙글 돈다.\n「띠링♪ 내일의 운명을 판매합니다. 1회 ${PRICE}G. 환불 불가. 부작용: 내일이 옴.」\n${nx ? `\n<span class="ex">📌 이미 예약된 내일: ${nx.ic} ${esc(nx.n)}</span>` : ''}${cur() !== 'none' && cur() !== 'halluc' ? `\n<span class="ex">🔄 「오늘 되감기」(${RESET}G): 오늘을 평범한 하루로 바꾼다.</span>` : ''}\n<span class="ex">💰 가진 돈: ${S.gold}G</span>`,
       // 선택지는 한 화면에 4개씩 (다음 목록으로 넘겨 본다)
       choices: ids.slice(page * 4, page * 4 + 4).map(k => ({ t: `${d[k].ic} 내일은 「${d[k].n}」`, tag: `${PRICE}G`, run: () => buy(k) }))
+        .concat([{ t: '🌀 내일은 「이상기후」 (다른 계절)', tag: `${PRICE}G`, run: () => anomTurn() }])
         .concat([{ t: `▶ 다른 날 보기 (${page + 1}/${Math.ceil(ids.length / 4)})`, kind: 'normal', run: () => vmTurn((page + 1) % Math.ceil(ids.length / 4)) }])
         .concat(cur() !== 'none' && cur() !== 'halluc' ? [{ t: '🔄 오늘 되감기 (오늘을 평범하게)', tag: `${RESET}G`, run: rewind }] : [{ t: '그만둔다', kind: 'ignore', run: () => null }]) };
+  }
+  // 🌀 이상기후: 내일 하루만 다른 계절 (seasons.js 가 S.seasonFx 를 본다)
+  const SEAS = { spring: ['🌸', '봄', '벚꽃이 흩날리는'], summer: ['☀️', '여름', '햇살 쨍쨍한'], autumn: ['🍁', '가을', '단풍잎이 날리는'], winter: ['❄️', '겨울', '눈이 소복이 쌓인'] };
+  function anomTurn() {
+    const base = (window.SEASON && SEASON.info().base) || 'summer', fx = S.seasonFx;
+    const booked = fx && typeof gameClock === 'function' && fx.n === gameClock().n + 1 && SEAS[fx.s];
+    return { _vm: true, obj: 'crystal', title: '🌀 이상기후 캡슐', sub: `${PRICE}G · 내일 하루만`, noIgnore: true,
+      desc: `자판기 옆면의 작은 레버를 당기자 유리창 속 구슬이 뿌옇게 흐려진다.\n「띠링♪ 계절을 하루 빌려 드립니다. 반납은 자동. 감기 조심.」${booked ? `\n\n<span class="ex">📌 이미 예약된 내일 날씨: ${booked[0]} ${booked[1]}</span>` : ''}\n\n<span class="ex">💡 지금 계절(${SEAS[base][1]})이 아닌 계절을 골라요. 환각의 날에는 통하지 않는다.</span>`,
+      choices: Object.keys(SEAS).filter(k => k !== base).map(k => ({ t: `${SEAS[k][0]} 내일은 ${SEAS[k][1]} 날씨`, tag: `${PRICE}G`, run: () => buyAnom(k) }))
+        .concat([{ t: '◀ 날 고르기로', kind: 'normal', run: () => vmTurn(0) }]) };
+  }
+  function buyAnom(k) {
+    if (S.gold < PRICE) return { _vm: true, obj: 'crystal', title: '🔮 예지 자판기', noIgnore: true, desc: '「띠링… 잔액이 부족합니다. 날씨는 외상이 안 됩니다.」', choices: [{ t: '돌아선다', run: () => null }] };
+    S.gold -= PRICE; try { syncHUD(); } catch (e) {}
+    S.seasonFx = { n: gameClock().n + 1, s: k }; try { save(); AudioSys.sfx('coin'); } catch (e) {}
+    const a = SEAS[k];
+    return { _vm: true, obj: 'crystal', title: '🌀 이상기후 예약', noIgnore: true, desc: `덜컹! 차가운지 따뜻한지 모를 캡슐이 굴러 나온다.\n\n<b>「내일은 ${a[0]} ${a[2]} ${a[1]}」</b>\n\n<span class="ex">💡 다음 날 아침 6시부터 하루 동안 그 계절이 돼요.</span>`, choices: [{ t: '캡슐을 챙긴다', run: () => null }] };
   }
   function buy(k) {
     const d = D()[k];

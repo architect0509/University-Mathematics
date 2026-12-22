@@ -338,6 +338,14 @@
   // 🎲 돌발 이벤트 고르기 (장소 · 최근 기록 · 보완 우선)
   // ======================================================================
   function hist() { S.evHist = S.evHist || []; return S.evHist; }
+  // 돌발 이벤트에 나오는 인물 (이벤트 대본에서 come('id') · appearEvent('id') · who: 'id' 를 읽는다)
+  function evPeople(e) {
+    if (e._ppl) return e._ppl; let src = ''; try { src = String(e.run || '') + String(e.turnFn || ''); } catch (er) {}
+    const out = new Set(), re = /(?:come|appearEvent|walkIn|npcTurn)\(\s*['"`]([a-zA-Z0-9_]+)['"`]|who:\s*['"`]([a-zA-Z0-9_]+)['"`]/g; let m;
+    while ((m = re.exec(src))) { const id = m[1] || m[2]; if (id && NPCS[id] && !NPCS[id].monster && !/^mon_/.test(id)) out.add(id); }
+    return (e._ppl = [...out]);
+  }
+  window.EV_PEOPLE = () => { const s = new Set(); try { for (const e of EVENTS) { if (e.monster || e.dayEv) continue; evPeople(e).forEach(id => s.add(id)); } } catch (er) {} return s; };
   function pickEvent() {
     const h = hist(), m = MAP;
     const pool = [];
@@ -355,6 +363,8 @@
       // 인물이 나오는 돌발 이벤트는 아주 드물게 (몬스터 · 사물 이벤트는 그대로)
       if (e._person === undefined) { let src = ''; try { src = String(e.run); } catch (er) {} e._person = !e.monster && !e.dayEv && (!!e.parody || /come\(|who:\s*['"`]|npcTurn\(|appearEvent|walkIn\(|duo:|many:/.test(src)); }
       if (e._person) w *= .06;
+      // ⭐ 벨스타그램에서 즐겨찾기한 인물이 나오는 이벤트는 조금 더 자주
+      if (e._person && S.evFav) { const ppl = evPeople(e); if (ppl.some(id => S.evFav[id])) w *= 3; }
       pool.push([e, w]);
     }
     if (!pool.length) return null;
@@ -373,7 +383,7 @@
     { const a = S.evAnchor, dd = Math.hypot(PLAYER.x - a.x, PLAYER.y - a.y); if (dd > a.best) a.best = dd;
       if (S.evNeed === undefined) S.evNeed = 16 + (Math.random() * 10 | 0);
       if ((S.evBank || 0) + dd < S.evNeed) return false;
-      if (Math.random() > .16) return false; }
+      { let hh = 12; try { hh = gameClock().hh; } catch (er) {} const lateNight = hh >= 21 || hh < 6; /* 🌙 밤엔 밖에 사람이 적으니 돌발 이벤트도 절반쯤 */ if (Math.random() > (lateNight ? .08 : .16)) return false; } }
     if (window._lastBigEv && Date.now() - window._lastBigEv < 45000) return false; // 회상 · 편향단 직후엔 쉬어 가기
     // 한 번 고른 이벤트가 이 자리에서 시작을 못 하면(길이 막힘 등) 다른 걸로 몇 번 더 시도
     for (let tries = 0; tries < 4; tries++) {
@@ -446,6 +456,44 @@
       { t: '무거운 걸 아래로 다시 쌓자고 한다', tag: '지능 11', run: roll('지능', 11, () => fin('bf_tora', '무게중심이 내려가자 더미가 거짓말처럼 안정된다.\n「우와… 무거운 게 아래면 안 넘어지는구나. 평균 높이가 내려가서 그런 거죠?」\n토라가 고맙다며 상자 하나에서 말린 고기를 꺼내 준다.', { item: 'bread', aff: 2, focus: 1 }), () => fin('bf_tora', '설명하는 사이 맨 위 모루가 미끄러졌다. 둘이 동시에 받았다. 손이 얼얼하다.\n「…그래도 형님 덕에 하나도 안 깨졌어요!」', { hp: -1, aff: 1 })) },
       { t: '반을 대신 들어 준다', tag: '힘 12', run: roll('힘', 12, () => fin('bf_tora', '여섯 개를 번쩍 들었다. 토라의 꼬리가 감탄으로 부풀어 오른다.\n「형님 힘 좋으시다! 저희 짐꾼 조합 들어오실래요? 월급은 생선으로 줘요!」', { gold: 7, aff: 2 }), () => fin('bf_tora', '두 개 들었는데 허리에서 소리가 났다. 토라가 조심스럽게 다시 가져간다.\n「…형님은 머리 쓰는 일 하세요.」', { status: { 피로: 2 }, aff: 1 })) },
       { t: '구경한다', run: () => fin('bf_tora', '토라는 결국 상자 열두 개를 하나도 안 떨어뜨리고 골목을 돌아 사라졌다.\n몇 초 뒤, 쾅. 「괜찮아요오—!」', { status: { 고양: 1 } }) }]), '토라가 상자 더미를 들고 휘청이며 다가온다.') });
+
+  // ======================================================================
+  // 🎲 새 돌발 이벤트 인물 (원래 있던 인물들이 길에서 마주친다)
+  // ======================================================================
+  // 발드리 선생님 (고양이 수인 · 학당 산수 선생님): 바람에 날린 숙제
+  ADD({ key: 'ev_baldri_hw', w: 1.6, day: true, place: ['street', 'plaza'], run: () => come('baldri', ['(펄럭펄럭)', '「아앗, 숙제가!」'], () => T('baldri',
+    '종이 뭉치가 바람에 흩날린다. 고양이 귀를 쫑긋 세운 발드리 선생님이 꼬리를 부풀리며 쫓아온다.\n「학당 아이들 숙제 20장이에요! 반은 ‘주사위 두 개 합이 7일 확률’을 1/6이라고 썼고, 반은 1/11이라고 썼어요. 채점하다가 바람이…」', [
+      { t: '같이 주워 주며 「1/6이 맞죠」라고 말한다', tag: '지능 10', run: roll('지능', 10, () => fin('baldri', '「맞아요! 36가지 중에 6가지. 합 2부터 12까지 11가지라고 같은 확률은 아니죠.」\n선생님이 꼬리를 살랑이며 학당 사탕을 하나 건넨다.', { heal: 4, focus: 1 }), () => fin('baldri', '「…1/11이요? 그건 우리 반 절반이 한 실수인데.」 선생님이 빨간 펜을 꺼내 들다가, 웃으며 다시 넣는다.', { status: { 고양: 1 } }, 'surprise')) },
+      { t: '바람 방향을 보고 남은 숙제 위치를 짐작한다', tag: '운 11', run: roll('운', 11, () => fin('baldri', '분수 뒤, 벤치 밑, 비둘기 둥지. 딱 세 군데에서 나머지가 다 나왔다.\n「…20장 다 찾았어요! 오늘 채점은 평소보다 너그럽게 할게요.」', { gold: 8, status: { 고양: 2 } }), () => fin('baldri', '한 장은 끝내 못 찾았다. 「그 학생은… 결측치로 처리할게요.」', {}, 'sad')) }]), '발드리 선생님이 숙제 뭉치를 쫓아 달려온다.') });
+  // 볼칸 (대장장이): 길에서 하는 검 시험
+  ADD({ key: 'ev_volkan_test', w: 1.4, day: true, place: ['street', 'plaza'], run: () => come('volkan', ['땅! 땅!', '「비켜. 시험 중이다.」'], () => T('volkan',
+    '길 한복판에 모루를 내려놓은 볼칸이 새로 벼린 검 다섯 자루를 늘어놓는다.\n「같은 틀로 뽑았다. 길이 재 봐. 다 같으면 내가 졌다.」\n줄자를 건네받았다. 98, 101, 100, 99, 102cm.', [
+      { t: '「평균 100, 꽤 고르네요」', tag: '지능 11', run: roll('지능', 11, () => fin('volkan', '「…평균만 보면 그렇지. 퍼진 정도는?」\n「표준편차 약 1.4cm요.」\n볼칸이 처음으로 웃는다(것 같다). 「쓸 만한 눈이군. 숫돌 하나 가져가.」', { gold: 10, focus: 1 }, 'smile'), () => fin('volkan', '「평균만 보고 칭찬하는 놈은 칼을 못 산다.」 볼칸이 모루를 들고 가 버렸다.', {}, 'angry')) },
+      { t: '제일 긴 102cm 검을 들어 본다', tag: '힘 12', run: roll('힘', 12, () => fin('volkan', '휙. 바람 가르는 소리가 묵직하다. 「…그건 이상치다. 근데 제일 잘 나왔지.」', { status: { 고양: 2 } }, 'smile'), () => fin('volkan', '검이 생각보다 무겁다. 휘청. 「대장간에 와서 팔부터 키워.」', { hp: -1 }, 'angry')) }]), '볼칸이 모루를 짊어지고 길 한복판으로 온다.') });
+  // 키아라 (연금술사): 길에서 터진 물약
+  ADD({ key: 'ev_kiara_potion', w: 1.4, place: ['street', 'plaza', 'forest'], run: () => come('kiara', ['펑!', '「켁켁… 괜찮아요!」'], () => T('kiara',
+    '보라색 연기 속에서 고글을 쓴 키아라가 기침하며 나온다. 손에 든 플라스크 세 개가 각각 빨강, 초록, 파랑으로 빛난다.\n「물약 100병을 만들었는데 빨강 30, 초록 45, 파랑 25병이 나왔어요. 원래 1:2:1이어야 하는데… 이 정도면 우연일까요?」', [
+      { t: '「기대도수 25 · 50 · 25랑 비교해 봐요」', tag: '지능 12', run: roll('지능', 12, () => fin('kiara', '(30−25)²/25 + (45−50)²/50 + (25−25)²/25 = 1.5.\n「자유도 2에서 1.5면… 우연 맞네요! 레시피는 멀쩡해!」 키아라가 기뻐서 초록 물약 한 병을 쥐여 준다.', { heal: 8, focus: 1 }, 'happy'), () => fin('kiara', '「…그러니까 망한 거예요, 안 망한 거예요?」 둘 다 모르는 채로 연기가 걷혔다.', { status: { 고양: 1 } }, 'surprise')) },
+      { t: '파랑 물약을 마셔 본다', tag: '운 12', run: roll('운', 12, () => fin('kiara', '시원하다. 머리가 맑아진다. 「오! 그 병은 성공작이었네요. 확률 25%짜리!」', { focus: 2 }, 'happy'), () => fin('kiara', '혀가 파래졌다. 한 시간쯤 갈 거라고 한다. 「…부작용 표본 +1. 감사합니다!」', { hp: -2 }, 'surprise')) }]), '키아라가 연기를 뚫고 뛰쳐나온다.') });
+
+  // ======================================================================
+  // 🌙 밤에만 생기는 돌발 이벤트 (사람 대신 밤 풍경 · 소리 · 불빛)
+  // ======================================================================
+  ADD({ key: 'nt_meteor', w: 2.2, night: true, place: ['plaza', 'street', 'forest'], run: () => pop(['(슈우욱)', '✦'], () => O('별똥별', 'crystal', '하늘을 가로질러 별똥별이 떨어진다. 하나, 둘… 셋.\n지나가던 야경꾼이 중얼거린다. 「오늘 밤은 한 시간에 평균 여섯 개쯤 떨어진다더군.」', [
+    { t: '「그럼 10분에 하나도 안 볼 확률은?」 계산해 본다', tag: '지능 12', run: roll('지능', 12, () => fin('별똥별', '10분이면 평균 1개. 하나도 안 떨어질 확률은 e⁻¹ ≈ 0.37.\n「…포아송이군.」 야경꾼이 감탄하며 순찰 수당 일부를 나눠 준다.', { gold: 8, focus: 1 }, null, 'crystal'), () => fin('별똥별', '계산하는 사이 별똥별이 두 개 더 떨어졌다. 하나도 못 봤다.\n야경꾼: 「확률은 몰라도 고개는 들고 있어야지.」', { status: { 고양: 1 } }, null, 'crystal')) },
+    { t: '소원을 빈다', run: () => fin('별똥별', '「기말고사…」까지 말했을 때 별똥별이 사라졌다. 절반쯤은 이뤄질 것 같다.', { heal: 4, status: { 고양: 2 } }, null, 'crystal') }]), 1) });
+  ADD({ key: 'nt_lamps', w: 2, night: true, place: ['street', 'plaza'], run: () => pop(['(치익…)', '(깜빡)'], () => O('꺼진 가로등', 'candle', '골목 가로등 열 개 중 세 개가 꺼져 있다. 가로등지기 할아버지가 사다리를 짚고 투덜댄다.\n「하필 꺼진 셋이 줄지어 붙어 있네. 이게 우연일 리가 없어. 누가 일부러 끈 거야!」', [
+    { t: '「붙어 있을 확률이 생각보다 커요」라고 설명한다', tag: '지능 11', run: roll('지능', 11, () => fin('꺼진 가로등', '10개 중 3개를 고르는 경우 120가지, 그중 셋이 나란히인 건 8가지. 약 7%.\n「…드물긴 해도 일어날 일이구먼.」 할아버지가 웃으며 야식 빵을 건넨다.', { heal: 5, focus: 1 }, null, 'candle'), () => fin('꺼진 가로등', '설명이 꼬였다. 「그러니까 범인이 있다는 거지?」\n할아버지는 밤새 잠복하기로 했다.', { status: { 고양: 1 } }, null, 'candle')) },
+    { t: '사다리를 잡아 준다', run: () => fin('꺼진 가로등', '셋 다 다시 켜졌다. 골목이 환해지고, 할아버지가 동전 몇 닢을 쥐여 준다.', { gold: 6 }, null, 'candle') }]), 1) });
+  ADD({ key: 'nt_owl', w: 2, night: true, place: ['forest'], run: () => pop(['부엉—', '부엉—'], () => O('부엉이 울음', 'note', '나무 위에서 부엉이가 운다. 숲 관리인이 남긴 쪽지가 나무에 걸려 있다.\n「부엉이는 1분에 평균 2번 운다. 오늘 밤 1분 동안 정확히 2번 울면 행운이 온다는 전설.」\n…지금 막 1분이 시작됐다.', [
+    { t: '조용히 세어 본다', tag: '운 10', run: roll('운', 10, () => fin('부엉이 울음', '부엉— 부엉—. 그리고 조용. 정확히 두 번!\n쪽지 뒷면에 「축하합니다. 확률 약 27%를 뚫으셨습니다」라고 적혀 있다. 나무 구멍에 동전이 숨겨져 있었다.', { gold: 12, status: { 고양: 2 } }, null, 'note'), () => fin('부엉이 울음', '부엉이는 그날따라 다섯 번 울었다. 평균은 평균일 뿐이다.', { focus: 1 }, null, 'note')) },
+    { t: '쪽지만 챙긴다', run: () => fin('부엉이 울음', '쪽지에는 푸아송 분포 표가 빼곡히 적혀 있었다. 누가 만든 전설인지 알 것 같다.', { focus: 1 }, null, 'note') }]), 1) });
+  ADD({ key: 'nt_window', w: 1.8, night: true, place: ['street'], run: () => pop(['(달그락)', '「으아아…」'], () => O('불 켜진 창문', 'scroll', '모두 잠든 골목, 한 집 2층 창문만 환하다. 창문이 벌컥 열리고 머리를 쥐어뜯는 학생이 외친다.\n「거기 누구 있어요?! 분산이 4면 표준편차가 뭐예요?! 내일 시험이에요!!」', [
+    { t: '「2!」 하고 외쳐 준다', run: () => fin('불 켜진 창문', '「…아! 제곱근! 고마워요오!」 창문 너머로 사탕 봉지가 날아온다.\n잠시 뒤 옆집 창문이 열린다. 「조용히 좀 해!!」', { heal: 3, status: { 고양: 1 } }, null, 'scroll') },
+    { t: '「n이 커지면 표준오차는?」 되묻는다', tag: '설득 12', run: roll('설득', 12, () => fin('불 켜진 창문', '「…√n으로 나누니까 줄어들어요!」 학생이 스스로 답을 찾았다. 감동한 학생이 공책 한 장을 찢어 던진다. 요약 정리가 꽤 쓸 만하다.', { focus: 2 }, null, 'scroll'), () => fin('불 켜진 창문', '「질문을 질문으로 받지 마세요!!」 창문이 쾅 닫혔다.', {}, null, 'scroll')) }]), 1) });
+  ADD({ key: 'nt_moon', w: 1.6, night: true, place: ['plaza'], run: () => pop(['(찰랑)', '…'], () => O('분수에 뜬 달', 'fountain', '분수 물 위로 달이 둘 떠 있다. 하나는 하늘, 하나는 물속.\n물결이 일 때마다 물속 달이 흩어졌다 모인다. 흩어진 조각들이 가운데로 몰려드는 모양이 어딘가 낯익다.', [
+    { t: '한참 바라본다', run: () => fin('분수에 뜬 달', '조각들은 늘 한가운데 근처에 가장 많이 모였다. 종 모양이다.\n마음이 조용해진다.', { heal: 6, focus: 1 }, null, 'fountain') },
+    { t: '동전을 던진다', run: () => { if (S.gold >= 1) { S.gold -= 1; try { syncHUD(); } catch (e) {} } return fin('분수에 뜬 달', '퐁. 동전이 달 한가운데에 떨어졌다. 앞면일까 뒷면일까. 반반이다. 그래도 좋은 일이 생길 것 같다.', { status: { 고양: 3 } }, null, 'fountain'); } }]), 1) });
 
   // ======================================================================
   // 🌙 밤의 몬스터 돌발 이벤트 — 광장 바깥(골목 · 숲)에서, 밤에만. 밤에는 사람 이벤트보다 자주
@@ -1118,6 +1166,8 @@
   }
   function maybeElsewhere(bonus) {
     if (window.inPuzzleZone && window.inPuzzleZone()) return false;
+    if (S && S.dayEv && S.dayEv.id === 'halluc') return false; // 👁 환각의 날엔 회상 · 「한편」 장면 없음
+    if (MAP && (MAP.myroom || MAP.noEvents)) return false;   // 내 방에서도 없음
     if (!S || S.evOn === false || S.elseOn === false) return false;
     if (dlgOpen || panelOpen || cutOpen || EVT || transitioning || window._tutOpen || window._raidOn || EW.on) return false;
     if (!flag('met_bruno')) return false; // 튜토리얼 끝난 뒤부터
@@ -2359,7 +2409,7 @@
     const parse = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
     const lum = c => { const f = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
     const ratio = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
-    function bgOf(el) { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; /* 그라데이션 · 그림 바탕은 판단 불가 → 건드리지 않음 */ const c = parse(cs.backgroundColor); if (c && c.a >= .6) return c; } return null; }
+    function bgOf(el) { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage && cs.backgroundImage !== 'none') { const bc = parse(cs.backgroundColor); if (bc && bc.a >= .6) return bc; /* 바탕색이 따로 있으면 그것이 기준 (무늬 그라데이션은 장식) */ if (/url\(/.test(cs.backgroundImage)) return null; /* 그림 바탕은 판단 불가 */ const cols = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse).filter(c => c && c.a >= .6); if (cols.length) return { r: cols.reduce((s, c) => s + c.r, 0) / cols.length, g: cols.reduce((s, c) => s + c.g, 0) / cols.length, b: cols.reduce((s, c) => s + c.b, 0) / cols.length, a: 1 }; /* 그라데이션: 색들의 평균으로 판단 */ } const c = parse(cs.backgroundColor); if (c && c.a >= .6) return c; } return null; }
     const DARK = { r: 42, g: 30, b: 48 }, LIGHT = { r: 244, g: 240, b: 255 };
     function scan(root) {
       if (!root || root.offsetParent === null && getComputedStyle(root).position !== 'fixed') return;

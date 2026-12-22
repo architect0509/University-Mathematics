@@ -27,6 +27,8 @@
     const b = document.querySelector('#dlg-help .calc-open-btn'); if (b) b.remove();
     if (typeof fitDlg === 'function') fitDlg();
   }
+  // 📱 계산기 펼침 상태(calc-open)가 바뀌는 순간엔 대사창 위치 전환 모션을 끈다
+  try { const dd = document.getElementById('dlg'); if (dd && window.MutationObserver) { let was = dd.classList.contains('calc-open'), tm = 0; new MutationObserver(() => { const now = dd.classList.contains('calc-open'); if (now === was) return; was = now; dd.classList.add('nomo'); clearTimeout(tm); tm = setTimeout(() => dd.classList.remove('nomo'), 450); }).observe(dd, { attributes: true, attributeFilter: ['class'] }); } } catch (e) {}
   const _qs = quizToolsSync;
   window.quizToolsSync = quizToolsSync = function (turn) {
     lastTurn = turn;

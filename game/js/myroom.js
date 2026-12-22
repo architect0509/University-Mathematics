@@ -237,7 +237,7 @@ function myroomFx() {
     rows[10][7] = 'D';
     const m = roomFromRows('innmy', { name: '여관 2층 · 내 방', theme: 'interior', music: 'innroom', npcs: [], signs: [], rows: rows.map(r => r.join('')) });
     m.seed = 5150; m.decor = [{ kind: 'myroom', x: 0, y: 0 }, { kind: 'innmydoor', x: 7, y: 10 }];
-    m.exitTo = 'inn2'; m.arrive = { inn2: [7, 9, 3] }; m.innmy = true;
+    m.exitTo = 'inn2'; m.arrive = { inn2: [7, 9, 3] }; m.innmy = true; m.noEvents = true; // 내 방: 돌발 이벤트 · 편향단 · 길거리 문제 · 회상이 뜨지 않는다
     m.desc = '여관 2층의 내 방. 벽난로가 타닥타닥 타고, 옷장에는 내 옷이 걸려 있다.';
     MAPS.innmy = m;
     // 복도의 문 두 개

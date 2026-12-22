@@ -20,6 +20,7 @@
 
   const st = document.createElement('style');
   st.textContent = `
+  #toast { transition: top .25s ease; }
   #iget-stack { position: fixed; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 26px; pointer-events: none; }
   .iget { position: relative; pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 12px; width: min(310px, calc(100vw - 32px)); box-sizing: border-box;
     padding: 10px 18px 10px 10px; border: 12px solid transparent; border-image: url(${CARD}) 4 fill / 12px / 0 stretch; image-rendering: pixelated;
@@ -51,7 +52,16 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const live = {}; // id → {el, n, t}
-  function stack() { let s = document.getElementById('iget-stack'); if (!s) { s = document.createElement('div'); s.id = 'iget-stack'; document.body.appendChild(s); } return s; }
+  function stack() { let s = document.getElementById('iget-stack'); if (!s) { s = document.createElement('div'); s.id = 'iget-stack'; document.body.appendChild(s); try { new MutationObserver(dodge).observe(s, { childList: true }); } catch (e) {} } return s; }
+  // 🧾 ITEM GET 카드가 떠 있는 동안엔 위쪽 알림(토스트)을 카드 아래로 비켜 둔다 (겹쳐서 둘 다 안 읽히던 문제)
+  let dodgeT = 0;
+  function dodge() {
+    const s = document.getElementById('iget-stack'), t = document.getElementById('toast'); if (!s || !t) return;
+    clearTimeout(dodgeT);
+    if (!s.children.length) { t.style.top = ''; return; }
+    const fit = () => { if (!s.children.length) { t.style.top = ''; return; } const r = s.getBoundingClientRect(); if (r.height > 4) t.style.top = Math.round(r.bottom + 12) + 'px'; dodgeT = setTimeout(fit, 250); };
+    fit();
+  }
   function hide(id) { const L = live[id]; if (!L) return; delete live[id]; clearTimeout(L.t); L.el.classList.add('out'); setTimeout(() => L.el.remove(), 300); }
   function show(id, n) {
     const it = (typeof ITEMS !== 'undefined' && ITEMS[id]) || null; if (!it) return;

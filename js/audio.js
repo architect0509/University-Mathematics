@@ -267,9 +267,10 @@ const AudioSys = (() => {
   const FILE_TRACKS = { minstrel: 'assets/bgm/minstrel.mp3', puppet: 'assets/bgm/puppet.mp3', foreboding: 'assets/bgm/foreboding.mp3' };
   const THEME_MAPS = new Set(['title', 'town', 'house', 'inn', 'innroom', 'shop', 'smithy', 'alchemy', 'lab', 'temple', 'library', 'archive', 'observatory', 'tower', 'court', 'calm', 'forest', 'ending']);
   const FILE_ALIAS = { talk: 'puppet', cinema: 'puppet', cave: 'foreboding', dungeon: 'foreboding', boss: 'foreboding', prison: 'foreboding', haunt: 'foreboding', epic: 'foreboding' };
-  const THEME_GAIN = 0.55;
+  const THEME_GAIN = 0.505; // 🔊 게임 · 로비와 같은 기준 (곡마다 LUFS 맞춤)
+  const LUFS = { minstrel: -10.6, puppet: -12.2, foreboding: -12.0 }, NORM = k => Math.pow(10, (-12.2 - (LUFS[k] || -12.2)) / 20);
   const els = {}; let fades = {}, retryOn = false;
-  const themeTarget = () => (vol.on ? vol.music * THEME_GAIN : 0);
+  const themeTarget = k => (vol.on ? Math.min(1, vol.music * THEME_GAIN * NORM(k || cur)) : 0);
   const fileOf = name => FILE_ALIAS[name] || (THEME_MAPS.has(name) ? 'minstrel' : null);
   function ramp(k, to, ms, after) {
     const el = els[k]; if (!el) return; clearInterval(fades[k]);
@@ -285,7 +286,7 @@ const AudioSys = (() => {
       const go = () => { retryOn = false; window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); Object.keys(els).forEach(n => { if (els[n]._want) fileStart(n); }); };
       window.addEventListener('pointerdown', go); window.addEventListener('keydown', go);
     });
-    ramp(k, themeTarget(), 900);
+    ramp(k, themeTarget(k), 900);
   }
   function fileStop(k) { const el = els[k]; if (!el) return; el._want = false; if (!el.paused) ramp(k, 0, 600, () => { if (!el._want) el.pause(); }); }
   let themeEl = null; // (호환용)

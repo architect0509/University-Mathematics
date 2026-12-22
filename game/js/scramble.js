@@ -41,7 +41,7 @@
     mo.observe(el, { childList: true, characterData: true, subtree: true });
   }
   // 새로 나타나는 연출 요소: 처음 한 번 스크램블
-  const ONCE = '.dcard b, .dcard small, .bfx-line, .exit-line, .stg-in b, .stg-in span, .bfx-star span, .tst-tx, .st-title, .story-card h2, .story-card h3, .rg-title, #cut-name, .nm-title, .ld-title';
+  const ONCE = '.dcard b, .dcard small, .bfx-line, .exit-line, .stg-in b, .stg-in span, .bfx-star span, .st-title, .story-card h2, .story-card h3, .rg-title, #cut-name, .nm-title, .ld-title';
   function scanAdded(node) {
     if (node.nodeType !== 1) return;
     const list = node.matches && node.matches(ONCE) ? [node] : [];

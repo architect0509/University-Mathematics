@@ -72,6 +72,22 @@
   .brand img { width: 22px; height: 22px; border-radius: 4px; }
   .brand b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
   .brand span { color: var(--ink-3); font-size: 13px; }
+  .about-link { display: inline-flex; align-items: center; gap: 3px; margin-left: 10px; padding: 3px 9px; border: 1px solid rgba(236,228,210,.16); border-radius: 999px; color: var(--ink-3); font-size: 12px; text-decoration: none; white-space: nowrap; transition: color .15s, border-color .15s; }
+  .about-link:hover { color: var(--amber-hi, #f0c24a); border-color: rgba(201,162,74,.5); }
+  .upd-btn { position: relative; margin-left: 6px; padding: 2px 8px; border: 1px solid rgba(236,228,210,.16); border-radius: 999px; background: none; color: var(--ink-3); font: inherit; font-size: 11px; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+  .upd-btn:hover { color: var(--amber-hi, #f0c24a); border-color: rgba(201,162,74,.5); }
+  .upd-btn i { position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: #e0574f; }
+  #m-upd .sheet { width: min(560px, 100%); height: min(640px, 100%); }
+  #m-upd .sheet-b { overflow-y: auto; padding: 6px 20px 20px; }
+  .upd-e { padding: 14px 0; border-bottom: 1px solid var(--hair, rgba(236,228,210,.08)); }
+  .upd-e:last-child { border-bottom: 0; }
+  .upd-e h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink-1, #ece4d2); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .upd-e h3 small { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+  .upd-e h3 .nw { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(224,87,79,.18); color: #f08a80; }
+  .upd-e ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.65; }
+  @media (max-width: 760px) { .upd-btn { margin-left: 4px; padding: 1px 6px; font-size: 10px; } }
+  .about-link svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .about-link { margin-left: 6px; padding: 2px 7px; font-size: 11px; } }
   .notice { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 18px; border-left: 1px solid var(--hair); height: 20px; color: var(--ink-2); font-size: 13px; }
   .notice em { font-style: normal; color: var(--lav); font-weight: 700; flex-shrink: 0; }
   .notice span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .3s; }
@@ -502,7 +518,7 @@
 <div class="app">
   <!-- 위 막대 -->
   <header class="bar">
-    <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>대학교 수학 RPG · 로비</span></a>
+    <a class="brand" href="../index.html" title="확통허브 처음 화면"><img src="icons/favicon-32.png" alt="" style="image-rendering:pixelated"><b>벨레스타 연대기</b><span>대학교 수학 RPG · 로비</span></a><a class="about-link" href="https://thaniya.co.kr/belesta/about.html" target="_blank" rel="noopener" title="벨레스타 연대기 소개 페이지 (새 탭)">게임 소개<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a><button type="button" class="upd-btn" id="upd-btn" title="업데이트 목록">업데이트<i id="upd-dot" hidden></i></button>
     <div class="notice" aria-live="polite"><em>공지</em><span id="notice"></span></div>
     <div class="tally">
       <div title="지금 캐릭터가 달성한 업적">업적 <b class="num" id="t-ach">0</b><span id="t-acht">/ 0</span></div>
@@ -632,6 +648,12 @@
     <div class="sheet-b" id="set-body"></div></div>
 </div>
 
+<!-- 업데이트 목록 -->
+<div class="modal" id="m-upd" role="dialog" aria-modal="true" aria-labelledby="upd-t">
+  <div class="sheet"><div class="sheet-h"><div><h2 id="upd-t">업데이트 목록</h2><p>새로운 것부터 순서대로 적어 두었어요</p></div><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-b" id="upd-list"></div></div>
+</div>
+
 <!-- 확인 -->
 <div class="modal" id="m-ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-t">
   <div class="sheet"><div class="sheet-h"><div><h2 id="ask-t"></h2></div></div>
@@ -703,11 +725,22 @@ function drawSky(c) {
   }
   let SLOT = curSlot();
   const lessons = () => (J('hub_meta') || {}).lessons || 0;
+  // 진행도 = 메인 퀘스트 기준 (게임이 남긴 메인 퀘스트 단계 정보로 계산)
+  function mainOf(s) {
+    const M = (J('hub_meta') || {}).mainq; if (!M || !M.length) return null;
+    const qs = s.quests || {}, on = id => qs[id] && !qs[id].done; let tot = 0, got = 0;
+    M.forEach(Q => { const n = Q.steps.length, q = qs[Q.id]; tot += n; if (q) got += q.done ? n : Math.min(q.step || 0, n); });
+    const pm = on('main') && (qs.main.step || 0) < 2 ? 'main' : ['main2', 'main', 'main3', 'main4'].find(on);
+    const Q = M.find(x => x.id === pm), allDone = M.every(x => qs[x.id] && qs[x.id].done);
+    const label = allDone ? '챕터 1 완료' : Q ? `${Q.t} · ${Math.min((qs[pm].step || 0), Q.steps.length - 1) + 1}/${Q.steps.length}` : '모험의 시작';
+    return { pct: tot ? Math.round(got / tot * 100) : 0, label };
+  }
   function prog(i, m) {
     const s = save(i, m); if (!s) return null;
     const h = ((J('hub_prog') || {})[i] || {})[m] || {};
     const signs = Object.keys(s.read || {}).length, solved = Object.keys(s.solvedQ || {}).length, L = lessons();
-    return { pct: h.pct != null && h.at >= (s.savedAt || 0) - 5000 ? h.pct : (L ? Math.round(signs / L * 100) : (h.pct || 0)), signs, solved, ach: Object.keys(s.ach || {}).length,
+    const mq = mainOf(s), fresh = h.pct != null && h.at >= (s.savedAt || 0) - 5000 && h.mq;
+    return { pct: fresh ? h.pct : (mq ? mq.pct : (h.pct || 0)), mq: fresh ? h.mq : (mq ? mq.label : ''), signs, solved, ach: Object.keys(s.ach || {}).length,
       gold: s.gold || 0, day: h.day || null, place: h.place || '', at: s.savedAt || 0, lv: 1 + Math.floor((solved + signs) / 4) };
   }
   function agoText(ts) {
@@ -760,7 +793,7 @@ function drawSky(c) {
       $('#slots').innerHTML = `<a class="swap" href="play.html?select=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 0 8h-2"/><path d="m17 20 4-4-4-4"/></svg><span>캐릭터 바꾸기</span><em>${n}명</em></a>`; }
     $('#cap-s').textContent = (ps ? ps.pct : 0) + '%'; $('#cap-n').textContent = (pn ? pn.pct : 0) + '%';
     $('#mv-n').textContent = pn ? pn.pct + '%' : '새로';
-    $('#start-sub').textContent = ps ? `확통 모드 · ${ps.pct}% · ${esc(ps.place || '벨레스타')}에서 이어서` : '확통 모드 · 챕터를 골라 바로 시작';
+    $('#start-sub').textContent = ps ? `확통 모드 · 메인 ${ps.pct}% · ${ps.mq || (ps.place || '벨레스타') + '에서 이어서'}` : '확통 모드 · 챕터를 골라 바로 시작';
     const a = achCount(HUB_CHAPTERS[0]);
     $('#t-ach').textContent = a.got; $('#t-acht').textContent = '/ ' + a.all;
     $('#mv-a').innerHTML = `<b>${a.got}</b> / ${a.all}`; $('#rb-a').style.width = (a.all ? a.got / a.all * 100 : 0) + '%';
@@ -856,10 +889,10 @@ function drawSky(c) {
   function thumb(locked) { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; drawSky(cv); return cv; }
   function modeCard(m, p) {
     return `<div class="mode m-${m} ${p ? '' : 'empty'}">
-        <div class="mode-h"><i></i><b>${MODE_NAME[m]} 진행도</b><span class="pct num">${p ? p.pct : 0}<small>%</small></span></div>
+        <div class="mode-h"><i></i><b>${MODE_NAME[m]} 메인 퀘스트</b><span class="pct num">${p ? p.pct : 0}<small>%</small></span></div>
         <div class="track"><i style="width:0" data-w="${p ? p.pct : 0}"></i></div>
         <dl class="dl"><div><dt>${m === 'stat' ? '푼 문제' : '전투'}</dt><dd class="num">${p ? p.solved : 0}</dd></div><div><dt>${m === 'stat' ? '표지판' : '비석'}</dt><dd class="num">${p ? p.signs : 0}</dd></div><div><dt>업적</dt><dd class="num">${p ? p.ach : 0}</dd></div><div><dt>모험</dt><dd class="num">${p && p.day ? p.day + '일' : '-'}</dd></div></dl>
-        <div class="mode-f"><span>${p ? `${esc(p.place || '벨레스타')} · ${agoText(p.at)}` : '아직 시작하지 않았어요'}</span>${p ? `<button type="button" class="cpbtn" data-cp="${m}">이전 지점부터</button><button type="button" class="reset" data-reset="${m}">진행도 초기화</button>` : ''}</div></div>`;
+        <div class="mode-f"><span>${p ? `${p.mq ? '📜 ' + esc(p.mq) + ' · ' : ''}${esc(p.place || '벨레스타')} · ${agoText(p.at)}` : '아직 시작하지 않았어요'}</span>${p ? `<button type="button" class="cpbtn" data-cp="${m}">이전 지점부터</button><button type="button" class="reset" data-reset="${m}">진행도 초기화</button>` : ''}</div></div>`;
   }
   let OPEN_CH = null;
   function renderChapters() {
@@ -1044,7 +1077,7 @@ function drawSky(c) {
   let setMsgT = 0; const setMsg = t => { const el = $('#set-ok'); if (!el) return; el.textContent = t; clearTimeout(setMsgT); setMsgT = setTimeout(() => { el.textContent = ''; }, 2600); };
   function renderSettings() {
     const c = charOf(SLOT), ps = save(SLOT, 'stat'), pn = save(SLOT, 'normal');
-    const music = LS.get('hub_music') !== '0', vol = Math.round((+(LS.get('hub_music_vol') || .35)) * 100), joy = LS.get('belesta_joy_fixed') === '1';
+    const music = LS.get('hub_music') !== '0', vol = Math.round((+(LS.get('hub_music_vol') || .5)) * 100), joy = LS.get('belesta_joy_fixed') === '1';
     const sw = (id, on) => `<button type="button" class="st-sw" id="${id}" role="switch" aria-checked="${on}"></button>`;
     $('#set-p').textContent = c ? `${c.name} · 슬롯 ${SLOT + 1}` : '아직 캐릭터가 없어요';
     $('#set-body').innerHTML = `
@@ -1107,7 +1140,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
  *  · 브라우저가 소리 있는 자동 재생을 막으면: 소리 없이 먼저 틀어 두고(자리가 계속 흘러감) 첫 클릭 · 터치 · 키 입력 때 소리를 켠다 */
 (function () {
   const a = document.getElementById('bgm'), b = document.getElementById('snd'); if (!a || !b) return;
-  const KEY = 'hub_music', POS = 'hub_bgm_pos'; let VOL = 0.35; try { const v = parseFloat(localStorage.getItem('hub_music_vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) {} let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  const KEY = 'hub_music', POS = 'hub_bgm_pos'; let VOL = 0.5; /* 🔊 로비 곡(emerald_hill)은 원래 다른 곡보다 약 5dB 커서 게임 곡과 같은 크기로 맞춘다 (게임 audio.js 와 같은 기준) */ const K = 0.505 * Math.pow(10, (-12.2 - -7.2 + 2.5) / 20); /* +2.5dB: 로비만 살짝 더 크게 */ try { const v = parseFloat(localStorage.getItem('hub_music_vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) {} let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
   let blocked = false, held = false;
   const paint = () => { b.classList.toggle('off', !on); b.classList.toggle('wait', on && blocked); b.setAttribute('aria-pressed', String(on)); b.title = !on ? '로비 음악 켜기' : blocked ? '아무 곳이나 누르면 음악이 나와요' : '로비 음악 끄기'; };
   // 이어 듣기: 저장된 자리 + 저장 뒤 흐른 시간
@@ -1116,7 +1149,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
   else try { const p = JSON.parse(sessionStorage.getItem(POS) || 'null'); if (p && p.t >= 0) { const t = p.t + Math.min(30, (Date.now() - p.at) / 1000); const seek = () => { try { a.currentTime = a.duration ? t % a.duration : t; } catch (e) {} }; if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once: true }); } } catch (e) {}
   const keep = () => { try { if (!a.paused || a.currentTime) sessionStorage.setItem(POS, JSON.stringify({ t: a.currentTime, at: Date.now() })); } catch (e) {} };
   setInterval(keep, 1000); addEventListener('pagehide', keep); addEventListener('beforeunload', keep);
-  const fadeIn = () => { a.volume = 0; let v = 0; const iv = setInterval(() => { v = Math.min(VOL, v + VOL / 12); a.volume = v; if (v >= VOL) clearInterval(iv); }, 60); };
+  let fadeIv = 0; const fadeIn = (ms) => { clearInterval(fadeIv); a.volume = 0; const T = VOL * K, n = Math.max(1, Math.round((ms || 720) / 60)); let v = 0; fadeIv = setInterval(() => { v = Math.min(T, v + T / n); a.volume = v; if (v >= T) clearInterval(fadeIv); }, 60); };
   function play() {
     if (!on || held || document.hidden) return;
     a.muted = false; fadeIn();
@@ -1131,9 +1164,22 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
   b.addEventListener('click', e => { e.stopPropagation(); on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} if (on) play(); else { a.pause(); blocked = false; } paint(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); a.pause(); } else play(); });
   // 내 방(옷 갈아입기) 창이 떠 있는 동안은 음악을 멈춘다
-  window.hubBgm = { vol(v) { VOL = Math.max(0, Math.min(1, v)); a.volume = VOL; }, hold(v) { held = !!v; if (held) a.pause(); else play(); }, fadeOut(ms) { const v0 = a.volume, t0 = performance.now(); const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)); a.volume = Math.max(0, Math.min(1, v0 * (1 - k))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
+  window.hubBgm = { vol(v) { VOL = Math.max(0, Math.min(1, v)); clearInterval(fadeIv); a.volume = VOL * K; }, hold(v) { held = !!v; if (held) a.pause(); else play(); }, fadeOut(ms) { clearInterval(fadeIv); const v0 = a.volume, t0 = performance.now(); const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)); a.volume = Math.max(0, Math.min(1, v0 * (1 - k))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
   paint(); play();
-  if (document.body.classList.contains('backin') || document.getElementById('iris')) { const v1 = a.volume || 1, t0 = performance.now(); a.volume = 0; const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1600)); a.volume = Math.max(0, Math.min(1, v1 * k)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  // 게임에서 돌아올 때는 천천히 키운다 (예전엔 목표가 1.0으로 잡혀 돌아올 때마다 소리가 최대로 커졌음)
+  if ((document.body.classList.contains('backin') || document.getElementById('iris')) && !a.paused) fadeIn(1600);
+})();
+</script>
+<script src="js/updates.js?v=2026.12.22-11"></script>
+<script>
+(() => {
+  const L = window.BELESTA_UPDATES || [], btn = document.getElementById('upd-btn'), box = document.getElementById('upd-list'), m = document.getElementById('m-upd');
+  if (!btn || !box || !m || !L.length) return;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const KEY = 'belesta_upd_seen', seen = localStorage.getItem(KEY);
+  if (seen !== L[0].v) document.getElementById('upd-dot').hidden = false;
+  box.innerHTML = L.map((u, i) => `<div class="upd-e"><h3>${esc(u.t)}${i === 0 ? '<span class="nw">NEW</span>' : ''}<small>${esc(u.v)} · ${esc(u.d)}</small></h3><ul>${u.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  btn.addEventListener('click', () => { m.classList.add('on'); box.scrollTop = 0; localStorage.setItem(KEY, L[0].v); document.getElementById('upd-dot').hidden = true; setTimeout(() => { const x = m.querySelector('.x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {} }, 40); });
 })();
 </script>
 </body>

@@ -145,7 +145,7 @@
   if (typeof openTurn === 'function') { const _ot = openTurn; window.openTurn = openTurn = function (t) { try { if (t && /소나기/.test(t.title || '') && MAP && /^(town|forest)$/.test(MAP.theme)) window.DAYRAIN_BURST(30000); } catch (e) {} return _ot.apply(this, arguments); }; }
   function syncRain() {
     const wet = !!(S && MAP && (today() === 'rain' || Date.now() < burstUntil)), out = !!(MAP && /^(town|forest)$/.test(MAP.theme));
-    setRain(wet && out);
+    setRain(wet && out); rain.classList.toggle('day', today() === 'rain'); // ☔ 소나기의 날은 하루 종일 하늘이 흐리다 (조금 더 어둡게)
     // ☔ 빗소리: 바깥은 크게, 실내는 작고 먹먹하게, 동굴 · 던전은 안 들림
     try { AudioSys.rain(wet ? (out ? 1 : MAP.theme === 'interior' ? .4 : 0) : 0); } catch (e) {}
   }
@@ -176,7 +176,7 @@
   #dayrain { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 1.5s; background: rgba(30,50,85,.09); }
   #dayrain-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity 1.5s; }
   #dayrain-cv.on { opacity: .85; }
-  #dayrain.on { opacity: 1; }
+  #dayrain.on { opacity: 1; } #dayrain.day { background: linear-gradient(180deg, rgba(14,22,44,.30), rgba(20,30,52,.22)); }
   @media (prefers-reduced-motion: reduce) { #dayrain { animation: none; } }`;
   document.head.appendChild(st);
 })();

@@ -268,13 +268,16 @@ const AudioSys = (() => {
   const FILE_TRACKS = { minstrel: 'assets/bgm/minstrel.mp3', foreboding: 'assets/bgm/foreboding.mp3',
     night: 'assets/bgm/night.mp3', frosylva: 'assets/bgm/frosylva.mp3', throne: 'assets/bgm/black_throne.mp3', halluc: 'assets/bgm/deep_frost.mp3',
     pub: 'assets/bgm/tavern.mp3' }; // 🍺 선술집 전용 곡 (파일이 없으면 minstrel 로 대신)
+  // 🔊 곡마다 원래 음량(LUFS)이 달라서 가장 조용한 곡(-12.2) 기준으로 맞춘다 → 어느 화면에서든 비슷한 크기
+  const LUFS = { minstrel: -10.6, foreboding: -12.0, night: -8.7, frosylva: -12.1, throne: -9.4, halluc: -9.5, pub: -10.0 };
+  const NORM = k => Math.pow(10, (-12.2 - (LUFS[k] || -12.2)) / 20);
   const TRACK_GAIN = { halluc: 0.45 }; // 환각의 날 곡은 작게 (지지직 노이즈가 더 잘 들리게)
   const PLACE_TRACKS = new Set(['minstrel', 'night', 'frosylva', 'pub']); // 장소 음악: 다시 들어와도 이어서
   const THEME_MAPS = new Set(['title', 'town', 'house', 'inn', 'innroom', 'shop', 'smithy', 'alchemy', 'lab', 'temple', 'library', 'archive', 'observatory', 'tower', 'court', 'calm', 'forest', 'ending']);
   const FILE_ALIAS = { cave: 'foreboding', dungeon: 'foreboding', prison: 'foreboding', haunt: 'foreboding', epic: 'foreboding', night_out: 'night', frosylva: 'frosylva', halluc: 'halluc', bias: 'throne', battle: 'throne', boss: 'throne', pub: 'pub' };
-  const THEME_GAIN = 0.42; // 녹음 곡은 효과음보다 한발 뒤로
+  const THEME_GAIN = 0.505; // (음량 맞춤 전 0.42 · minstrel 기준 크기는 그대로) // 녹음 곡은 효과음보다 한발 뒤로
   const els = {}; let fades = {}, retryOn = false;
-  const themeTarget = k => (vol.on ? vol.music * THEME_GAIN * ((k && TRACK_GAIN[k]) || 1) : 0);
+  const themeTarget = k => (vol.on ? Math.min(1, vol.music * THEME_GAIN * (k ? NORM(k) : 1) * ((k && TRACK_GAIN[k]) || 1)) : 0);
   const fileOf = name => FILE_ALIAS[name] || (THEME_MAPS.has(name) ? 'minstrel' : null);
   function ramp(k, to, ms, after) {
     const el = els[k]; if (!el) return; clearInterval(fades[k]);
@@ -337,7 +340,14 @@ const AudioSys = (() => {
   function fileStop(k) { const el = els[k]; if (!el) return; el._want = false; if (!el.paused) ramp(k, 0, 600, () => { if (!el._want) el.pause(); }); }
   let themeEl = null; // (호환용)
   // restart: 이미 그 곡이 나오고 있어도 처음부터 (컷씬 시작 때)
+  // 🤫 배경음 끄기 (엔딩의 꿈 장면처럼 아무 음악도 없어야 할 때). 켜 둔 동안은 play()가 무시된다
+  let HUSH = false;
+  function hush(on) {
+    HUSH = !!on;
+    if (HUSH) { Object.keys(FILE_TRACKS).forEach(k => fileStop(k)); if (ctx && musicBus) { const g = musicBus.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0.0001, now + 0.6); } if (timer) { clearInterval(timer); timer = null; } cur = null; }
+  }
   function play(name, night, restart) {
+    if (HUSH) return;
     if (name === 'talk' || name === 'cinema') return; // 대화 · 컷씬: 흐르던 배경음악을 그대로
     if (EERIE) { name = 'halluc'; night = false; } // 👁 환각의 날: 하루 종일 이 곡만
     name = ALIAS[name] || name;
@@ -427,6 +437,6 @@ const AudioSys = (() => {
   function setOn(on) { vol.on = on; if (master) master.gain.value = on ? 1 : 0; Object.keys(els).forEach(k => { clearInterval(fades[k]); els[k].volume = cur === k ? themeTarget(k) : 0; }); save(); }
   function setMusic(v) { vol.music = v; if (musicBus) musicBus.gain.value = v * MUSIC_GAIN; if (els[cur]) { clearInterval(fades[cur]); els[cur].volume = themeTarget(cur); } save(); }
   function setSfx(v) { vol.sfx = v; if (sfxBus) sfxBus.gain.value = v * 0.6; save(); }
-  return { play, sfx, resume, vol, setOn, setMusic, setSfx, eerie, rain, current: () => cur, renderOffline, renderFoot, songs: () => Object.keys(SONGS) };
+  return { play, sfx, resume, vol, setOn, setMusic, setSfx, eerie, hush, rain, current: () => cur, renderOffline, renderFoot, songs: () => Object.keys(SONGS) };
 })();
 window.AudioSys = AudioSys; // 다른 스크립트의 window.AudioSys 검사가 통과하도록 (환각의 날 음악 · 노이즈가 안 켜지던 원인)
