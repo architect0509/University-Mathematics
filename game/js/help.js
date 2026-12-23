@@ -138,7 +138,7 @@ function showTutorial(i = 0) {
   el.innerHTML = `<div class="tut-card tut2"><div class="tut-ui" aria-hidden="true">${tutUI(p.ui)}</div>
     <div class="tut-main"><div class="tut-head"><span class="tut-ic">${p.i}</span><h3>${p.t}</h3><small>${i + 1} / ${TUTORIAL.length}</small></div>
     <div class="tut-step">${TUTORIAL.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="tut-body"><p>${p.b}</p><div class="tut-k">${p.k.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></div>
+    <div class="tut-body"><p>${p.b}</p><div class="tut-k">${(p.k || []).map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></div>
     <div class="tut-nav"><button class="tut-skip">건너뛰기</button><span></span>${i > 0 ? '<button class="tut-prev">◀ 이전</button>' : ''}<button class="tut-next">${last ? '모험 시작!' : '다음 ▶'}</button></div></div></div>`;
   el.classList.add('open'); if (typeof held !== 'undefined') held.dir = -1;
   window._tutOpen = true;

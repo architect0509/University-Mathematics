@@ -10,7 +10,10 @@
 'use strict';
 (function () {
   const WEB = /^https?:$/.test(location.protocol);
-  const standalone = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  const appWin = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  // 확통허브 앱 창 안에서 게임을 연 경우는 「벨레스타 앱」이 아니다 (벨레스타 앱은 ?app=1 로 시작한다)
+  const inBelApp = () => { try { return sessionStorage.getItem('belestaApp') === '1'; } catch (e) { return false; } };
+  const standalone = () => appWin() && (inBelApp() || IOS);
   const UA = navigator.userAgent;
   const IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const ANDROID = /Android/.test(UA);
@@ -63,6 +66,7 @@
   const EDGE = /Edg\//.test(UA), CHROME = /Chrome\//.test(UA) && !EDGE && !/OPR\//.test(UA), CAN_PWA = EDGE || CHROME || /SamsungBrowser/.test(UA);
   function installCard() {
     if (standalone()) return `<div class="gg-c rec"><b class="t">✅ 프로그램으로 실행 중</b><p>이미 설치된 벨레스타 연대기예요. 인터넷이 없어도 열려요.</p></div>`;
+    if (appWin()) return `<div class="gg-c rec"><b class="t">📲 벨레스타를 따로 설치하기</b><p>지금은 <b>확통허브 앱</b> 안에서 게임을 보고 있어요. 벨레스타 연대기는 확통허브와 <b>별도 앱</b>으로 설치할 수 있어요. Chrome · Edge 브라우저에서 다운로드 페이지를 열어 설치하세요.</p><div class="gg-row"><button class="gb alt" data-a="copy">🔗 다운로드 페이지 주소 복사</button><span class="gg-st" id="gg-cst"></span></div></div>`;
     let how;
     if (deferred) how = `<p>${MOBILE ? '버튼을 누르면 설치 창이 떠요. 홈 화면에 「벨레스타」 아이콘이 생기고, 전체 화면 · 가로 모드로 실행돼요.' : '버튼을 누르면 설치 창이 떠요. 설치하면 <b>바탕화면 · 시작 메뉴에 「벨레스타 연대기」 프로그램</b>이 생기고, 브라우저 없이 자기 창으로 실행돼요. 인터넷이 없어도 돼요.'}</p><div class="gg-row"><button class="gb big" data-a="install">${MOBILE ? '📲 앱 설치하기' : '💻 프로그램 설치하기'}</button></div>`;
     else if (IOS) how = `<p>아이폰 · 아이패드는 Safari에서 이렇게 설치해요.</p><ol><li>아래쪽(아이패드는 위쪽) <b>공유 버튼</b> 누르기</li><li><b>「홈 화면에 추가」</b> 누르기</li><li>오른쪽 위 <b>「추가」</b> 누르기</li></ol>`;
@@ -97,7 +101,7 @@
     if (a === 'close') return close();
     if (a === 'install' && deferred) { sfx('select'); deferred.prompt(); try { await deferred.userChoice; } catch (err) {} deferred = null; refresh(); return; }
     if (a === 'zip') return buildZip(b);
-    if (a === 'copy') { try { await navigator.clipboard.writeText(location.href.replace(/[?#].*$/, '')); box.querySelector('#gg-cst').textContent = '복사했어요! Chrome · Edge 주소창에 붙여 넣으세요.'; sfx('ok'); } catch (err) { box.querySelector('#gg-cst').textContent = location.href; } return; }
+    if (a === 'copy') { try { await navigator.clipboard.writeText(new URL('download.html', location.href).href); box.querySelector('#gg-cst').textContent = '복사했어요! Chrome · Edge 주소창에 붙여 넣으세요.'; sfx('ok'); } catch (err) { box.querySelector('#gg-cst').textContent = location.href; } return; }
     if (a === 'exp') return exportSave();
     if (a === 'imp') return box.querySelector('#gg-file').click();
   });
@@ -216,7 +220,7 @@
   // ---------------------------------------------------------------- 연결
   function wire() {
     const b = document.getElementById('get-game');
-    if (b) { if (!WEB) b.style.display = 'none'; else b.onclick = open; }
+    if (b) { if (!WEB) b.style.display = 'none'; else b.onclick = () => { location.href = 'download.html'; }; } // 다운로드 페이지로 (세이브 옮기기 · zip 창은 ?install=1)
     if (WEB && /[?&]install=1/.test(location.search)) { const iv = setInterval(() => { const t = document.getElementById('title'); if ((t && t.classList.contains('open')) || (typeof started !== 'undefined' && started)) { clearInterval(iv); setTimeout(open, 300); } }, 300); }
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', wire); else wire();

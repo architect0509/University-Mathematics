@@ -10,6 +10,7 @@
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try { if (/[?&]app=1\b/.test(location.search)) sessionStorage.setItem('belestaApp', '1'); } catch (e) {}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap">
 <meta name="theme-color" content="#1a1220">
@@ -44,12 +45,13 @@
 #loading .ld-tipbox { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + clamp(34px, 9vh, 64px)); transform: translateX(-50%); width: min(880px, 90vw); margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; display: block !important; }
 #loading .ld-tipbox b { display: none !important; }
 #loading .ld-tipbox #load-tip { text-align: center !important; margin: 0 !important; padding: 0 !important; font: 500 clamp(13px, min(2vw, 3.4vh), 17px)/1.6 'Pretendard Variable', 'Pretendard', system-ui, sans-serif !important; color: #f4efe8 !important; text-shadow: 0 1px 2px rgba(0,0,0,.8); letter-spacing: .01em; word-break: keep-all; }
-#loading .ld-row { width: auto !important; position: absolute; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px); display: flex; justify-content: space-between; align-items: baseline; margin: 0 !important; }
-#loading #load-msg { font: 500 11.5px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.55) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#loading #load-pct { font: 600 13px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.85) !important; font-variant-numeric: tabular-nums; }
-#loading .barbox { position: absolute !important; left: 0; right: 0; bottom: max(0px, env(safe-area-inset-bottom)); height: 4px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: rgba(255,255,255,.06) !important; box-shadow: none !important; overflow: visible !important; }
-#loading #load-bar { height: 100% !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(232,90,20,.25), #e8641e 60%, #ffb347) !important; box-shadow: 0 0 10px rgba(255,140,40,.6) !important; position: relative; transition: width .3s ease-out; }
-#loading #load-bar::after { content: ''; position: absolute; right: -3px; top: 50%; width: 30px; height: 8px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 80% 50%, #fff4c8, #ffb347 40%, rgba(255,120,30,0) 75%); filter: blur(.5px); animation: ldFlick .5s ease-in-out infinite alternate; }
+#loading .ld-row { width: auto !important; position: absolute; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 24px); display: flex; justify-content: space-between; align-items: baseline; margin: 0 !important; }
+#loading #load-msg { font: 600 13px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.78) !important; transition: color .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#loading #load-msg.ld-ready { color: #ffd27a !important; letter-spacing: .04em; }
+#loading #load-pct { font: 700 14px 'Pretendard Variable', system-ui, sans-serif !important; color: rgba(244,239,232,.85) !important; font-variant-numeric: tabular-nums; }
+#loading .barbox { position: absolute !important; left: max(18px, env(safe-area-inset-left)) !important; right: max(18px, env(safe-area-inset-right)) !important; width: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px) !important; height: 10px !important; outline: 2px solid rgba(10,6,16,.9); outline-offset: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: rgba(255,255,255,.12) !important; box-shadow: inset 0 1px 0 rgba(0,0,0,.5), 0 -1px 0 rgba(255,255,255,.08) !important; overflow: visible !important; }
+#loading #load-bar { height: 100% !important; border-radius: 0 !important; transition: none !important; max-width: 100%; background: linear-gradient(90deg, #c8451a, #f07a2a 55%, #ffc75a) !important; box-shadow: 0 0 14px rgba(255,150,50,.75), inset 0 2px 0 rgba(255,240,200,.45) !important; position: relative; }
+#loading #load-bar::after { content: ''; position: absolute; left: auto; bottom: auto; right: -3px; top: 50%; width: 34px; height: 14px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(ellipse at 80% 50%, #fff4c8, #ffb347 40%, rgba(255,120,30,0) 75%); filter: blur(.5px); animation: ldFlick .5s ease-in-out infinite alternate; }
 @keyframes ldFlick { to { opacity: .7; width: 36px; } }
 #loading .ld-card::before, #loading .ld-card::after, #loading .barbox::after, #loading .barbox::before { display: none !important; }
 #loading .ld-tipbox { display: block !important; }
@@ -135,7 +137,7 @@
     <label for="title-name">모험가 이름 <small>(새 모험을 시작할 때 쓰여요)</small></label>
     <input id="title-name" maxlength="10" placeholder="비워 두면 「모험가」">
     <div id="slots" class="slots"></div>
-    <div class="t-row2"><a href="./index.html" class="pbtn ghost t-home" style="text-align:center;text-decoration:none">← 로비로</a><button class="pbtn ghost t-get" id="get-game" type="button">게임 설치</button></div>
+    <div class="t-row2"><a href="./index.html" class="pbtn ghost t-home" style="text-align:center;text-decoration:none">← 로비로</a><button class="pbtn ghost t-get" id="get-game" type="button">다운로드</button></div>
     <div class="tnote">탑다운 RPG · 통계(7~10장) 내용이 표지판과 사람들 속에 숨어 있다. 모든 행동은 주사위로 판정된다. 당신이 무엇을 말하고 느끼는지는 당신이 정한다. 소리가 나요 🔊</div>
   </div>
 </div>
@@ -203,18 +205,18 @@
 </div></div>
 
 <script src="js/scramble.js?v=2026.12.22-7"></script>
-<script src="js/art.js?v=2026.12.22-1"></script>
+<script src="js/art.js?v=2026.12.23-4"></script>
 <script src="js/chibi.js?v=2026.12.12-4"></script>
 <script src="js/maps.js?v=2026.12.19-10"></script>
 <script src="js/content.js?v=2026.12.22-9"></script>
 <script src="js/silly.js?v=2026.12.12-4"></script>
 <script src="js/story.js?v=2026.12.22-11"></script>
-<script src="js/help.js?v=2026.12.13-80"></script>
+<script src="js/help.js?v=2026.12.23-4"></script>
 <script src="js/glossary.js?v=2026.12.12-4"></script>
-<script src="js/world2.js?v=2026.12.22-9"></script>
+<script src="js/world2.js?v=2026.12.23-5"></script>
 <script src="js/seo.js?v=2026.12.12-4"></script>
 <script src="js/voice.js?v=2026.12.12-4"></script>
-<script src="js/homes.js?v=2026.12.12-4"></script>
+<script src="js/homes.js?v=2026.12.23-5"></script>
 <script src="js/puzzles.js?v=2026.12.13-50"></script>
 <script src="js/review.js?v=2026.12.12-4"></script>
 <script src="js/ambient.js?v=2026.12.12-4"></script>
@@ -226,13 +228,13 @@
 <script src="js/cosmetics.js?v=2026.12.12-4"></script>
 <script src="js/concepts.js?v=2026.12.13-54"></script>
 <script src="js/audio.js?v=2026.12.22-9"></script>
-<script src="js/engine.js?v=2026.12.22-11"></script>
+<script src="js/engine.js?v=2026.12.23-3"></script>
 <script src="js/regions.js?v=2026.12.22-7"></script>
 <script src="js/dungeons.js?v=2026.12.22-7"></script>
 <script src="js/school.js?v=2026.12.13-81"></script>
 <script src="js/diary.js?v=2026.12.13-30"></script>
 <script src="js/stattips.js?v=2026.12.12-4"></script>
-<script src="js/lore.js?v=2026.12.12-4"></script>
+<script src="js/lore.js?v=2026.12.23-4"></script>
 <script src="js/cinema.js?v=2026.12.19-10"></script>
 <script src="js/looks.js?v=2026.12.12-4"></script>
 <script src="js/quizgen.js?v=2026.12.12-4"></script>
@@ -258,7 +260,7 @@
 <script src="js/notify.js?v=2026.12.13-83"></script>
 <script src="js/calcplus.js?v=2026.12.22-7"></script>
 <script src="js/escape.js?v=2026.12.13-107"></script>
-<script src="js/titlefx.js?v=2026.12.20-4"></script>
+<script src="js/titlefx.js?v=2026.12.23-3"></script>
 <script src="js/hudfx.js?v=2026.12.14-138"></script>
 <script src="js/windows.js?v=2026.12.19-1"></script>
 <script src="js/dungeonfx.js?v=2026.12.14-123"></script>
@@ -268,12 +270,12 @@
 <script src="js/commute.js?v=2026.12.22-1"></script>
 <script src="js/story4.js?v=2026.12.22-9"></script>
 <script src="js/pages.js?v=2026.12.14-139"></script>
-<script src="js/normal.js?v=2026.12.13-115"></script>
+<script src="js/normal.js?v=2026.12.23-4"></script>
 <script src="js/pixelui.js?v=2026.12.12-7"></script>
 <script src="js/camfocus.js?v=2026.12.14-128"></script>
 <script src="js/perf.js?v=2026.12.12-4"></script>
 <script src="js/ctrlpos.js?v=2026.12.20-1"></script>
-<script src="js/install.js?v=2026.12.19-3"></script>
+<script src="js/install.js?v=2026.12.23-2"></script>
 <script src="js/myroom.js?v=2026.12.22-9"></script>
 <script src="js/pub.js?v=2026.12.19-9"></script>
 <script src="js/launch.js?v=2026.12.22-9"></script>

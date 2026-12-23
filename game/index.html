@@ -10,6 +10,7 @@
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try { if (/[?&]app=1\b/.test(location.search)) sessionStorage.setItem('belestaApp', '1'); } catch (e) {}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#121316">
 <meta name="mobile-web-app-capable" content="yes">
@@ -585,7 +586,7 @@
   <!-- 하단 독 -->
   <footer class="dock">
     <a href="../index.html">처음 화면</a>
-    <a href="play.html?install=1">게임 받기</a>
+    <a href="download.html">다운로드</a>
     <a href="play.html?select=1">캐릭터 선택</a>
     <span class="sp"></span>
     <span class="note">기록은 이 브라우저에만 저장돼요</span>
@@ -1170,7 +1171,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
   if ((document.body.classList.contains('backin') || document.getElementById('iris')) && !a.paused) fadeIn(1600);
 })();
 </script>
-<script src="js/updates.js?v=2026.12.22-11"></script>
+<script src="js/updates.js?v=2026.12.23-5"></script>
 <script>
 (() => {
   const L = window.BELESTA_UPDATES || [], btn = document.getElementById('upd-btn'), box = document.getElementById('upd-list'), m = document.getElementById('m-upd');

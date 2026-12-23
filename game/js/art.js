@@ -200,10 +200,44 @@ function drawLamp(ctx, px, py) {
   P(ctx, px + 4, py - 3, 8, 7, '#2d2d38'); P(ctx, px + 5, py - 2, 6, 5, '#ffd36b'); P(ctx, px + 6, py - 1, 2, 2, '#fff5c4');
   P(ctx, px + 3, py - 4, 10, 1, '#2d2d38');
 }
+// 표지판: 자리마다 모양이 조금씩 다르다 (같은 자리는 늘 같은 모양)
 function drawSign(ctx, px, py) {
-  P(ctx, px + 7, py + 8, 2, 8, '#6e4826');
-  P(ctx, px + 1, py + 1, 14, 9, OUT); P(ctx, px + 2, py + 2, 12, 7, '#c99a5b'); P(ctx, px + 2, py + 2, 12, 1, '#e0b878');
-  P(ctx, px + 4, py + 4, 8, 1, '#6e4826'); P(ctx, px + 4, py + 6, 6, 1, '#6e4826');
+  let v = (Math.imul((px >> 4) | 0, 374761393) + Math.imul((py >> 4) | 0, 668265263)) | 0; v = Math.imul(v ^ (v >>> 13), 1274126177); v = (v ^ (v >>> 16)) >>> 0;
+  const k = v % 6, flip = (v >>> 7) & 1;
+  const wood = ['#c99a5b', '#b98a50', '#d4a868'][(v >>> 9) % 3], hi = '#e0b878', post = '#6e4826', ink = '#6e4826';
+  if (k === 0) { // 네모 판
+    P(ctx, px + 7, py + 8, 2, 8, post);
+    P(ctx, px + 1, py + 1, 14, 9, OUT); P(ctx, px + 2, py + 2, 12, 7, wood); P(ctx, px + 2, py + 2, 12, 1, hi);
+    P(ctx, px + 4, py + 4, 8, 1, ink); P(ctx, px + 4, py + 6, 6, 1, ink);
+  } else if (k === 1) { // 화살표 판 (왼쪽 · 오른쪽)
+    P(ctx, px + 7, py + 7, 2, 9, post);
+    const x0 = flip ? px + 3 : px + 1;
+    P(ctx, x0, py + 1, 12, 8, OUT); P(ctx, x0 + 1, py + 2, 10, 6, wood); P(ctx, x0 + 1, py + 2, 10, 1, hi);
+    if (flip) { P(ctx, px + 1, py + 3, 2, 4, OUT); P(ctx, px, py + 4, 1, 2, OUT); P(ctx, px + 2, py + 4, 1, 2, wood); }
+    else { P(ctx, px + 13, py + 3, 2, 4, OUT); P(ctx, px + 15, py + 4, 1, 2, OUT); P(ctx, px + 13, py + 4, 1, 2, wood); }
+    P(ctx, x0 + 3, py + 4, 6, 1, ink); P(ctx, x0 + 3, py + 6, 4, 1, ink);
+  } else if (k === 2) { // 가로대에 매단 판
+    P(ctx, px + (flip ? 12 : 2), py, 2, 16, post); P(ctx, px + 1, py, 14, 2, post); P(ctx, px + 1, py, 14, 1, '#8a5a30');
+    P(ctx, px + 4, py + 2, 1, 2, '#5a5a66'); P(ctx, px + 11, py + 2, 1, 2, '#5a5a66');
+    P(ctx, px + 2, py + 4, 12, 8, OUT); P(ctx, px + 3, py + 5, 10, 6, wood); P(ctx, px + 3, py + 5, 10, 1, hi);
+    P(ctx, px + 5, py + 7, 6, 1, ink); P(ctx, px + 5, py + 9, 4, 1, ink);
+  } else if (k === 3) { // 돌 비석
+    P(ctx, px + 3, py + 14, 10, 2, 'rgba(0,0,0,.22)');
+    P(ctx, px + 4, py + 2, 8, 1, OUT); P(ctx, px + 3, py + 3, 10, 12, OUT); P(ctx, px + 5, py + 3, 6, 1, '#a8a6b2');
+    P(ctx, px + 4, py + 4, 8, 10, '#9a98a6'); P(ctx, px + 4, py + 4, 8, 1, '#b8b6c2'); P(ctx, px + 4, py + 13, 8, 1, '#7c7a88');
+    P(ctx, px + 5, py + 6, 6, 1, '#55535f'); P(ctx, px + 5, py + 8, 5, 1, '#55535f'); P(ctx, px + 5, py + 10, 6, 1, '#55535f');
+  } else if (k === 4) { // 윗면이 둥근 판 · 못 자국
+    P(ctx, px + 7, py + 9, 2, 7, post);
+    P(ctx, px + 4, py, 8, 1, OUT); P(ctx, px + 2, py + 1, 12, 1, OUT); P(ctx, px + 1, py + 2, 14, 8, OUT);
+    P(ctx, px + 4, py + 1, 8, 1, hi); P(ctx, px + 2, py + 2, 12, 7, wood); P(ctx, px + 2, py + 2, 12, 1, hi);
+    P(ctx, px + 3, py + 3, 1, 1, '#4a3a2a'); P(ctx, px + 12, py + 3, 1, 1, '#4a3a2a');
+    P(ctx, px + 5, py + 5, 6, 1, ink); P(ctx, px + 5, py + 7, 5, 1, ink);
+  } else { // 두 줄 이정표
+    P(ctx, px + 7, py + 2, 2, 14, post);
+    P(ctx, px + (flip ? 3 : 1), py + 2, 12, 5, OUT); P(ctx, px + (flip ? 4 : 2), py + 3, 10, 3, wood); P(ctx, px + (flip ? 4 : 2), py + 3, 10, 1, hi);
+    P(ctx, px + (flip ? 1 : 3), py + 8, 12, 5, OUT); P(ctx, px + (flip ? 2 : 4), py + 9, 10, 3, '#b07a44'); P(ctx, px + (flip ? 2 : 4), py + 9, 10, 1, '#c99a5b');
+    P(ctx, px + (flip ? 6 : 4), py + 4, 5, 1, ink); P(ctx, px + (flip ? 4 : 6), py + 10, 5, 1, ink);
+  }
 }
 function drawNotice(ctx, px, py) {
   P(ctx, px + 1, py + 10, 2, 6, '#6e4826'); P(ctx, px + 13, py + 10, 2, 6, '#6e4826');

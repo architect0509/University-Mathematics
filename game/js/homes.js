@@ -129,3 +129,19 @@ function drawOnsenSteam(ctx, t) {
     }
   }
 }
+
+// ♨ 대온천에 있는 동안 HP가 천천히 찬다 (3초마다 +1, 대화 · 창이 열려 있어도)
+(function onsenHeal() {
+  let told = false;
+  setInterval(() => {
+    try {
+      if (typeof S === 'undefined' || !S || typeof MAP === 'undefined' || !MAP || MAP.id !== 'onsen') { told = false; return; }
+      if (typeof titleMode !== 'undefined' && titleMode) return;
+      if (!(S.hp < S.maxHp)) return;
+      S.hp = Math.min(S.maxHp, S.hp + 1);
+      if (typeof syncHUD === 'function') syncHUD();
+      if (!told) { told = true; try { toast('♨ 따뜻한 김이 피어오른다… HP가 천천히 회복된다'); } catch (e) {} }
+      if (S.hp >= S.maxHp) { try { toast('♨ HP가 가득 찼다'); } catch (e) {} try { save(); } catch (e) {} }
+    } catch (e) {}
+  }, 3000);
+})();

@@ -85,7 +85,7 @@
   if (typeof cardBodyHTML === 'function') { const _c = cardBodyHTML; window.cardBodyHTML = cardBodyHTML = function (c) { if (!isN() || !c) return _c.apply(this, arguments); let h = 0; for (const ch of String(c.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `<div class="cd-body">「${(window.modeConvStr || (x => x))(c.t)}」의 문양이 새겨진 마법카드.\n${CARD_FLAV[h % CARD_FLAV.length]}</div>`; }; }
   if (typeof cardTurn === 'function') { const _t = cardTurn; window.cardTurn = cardTurn = function () { const t = _t.apply(this, arguments); if (isN() && t && typeof t.sub === 'string') t.sub = t.sub.replace(/\s*·\s*\d+장\s*$/, ''); return t; }; }
   // 튜토리얼: 문제 · 기말 별 · 계산기 쪽은 빼고 승부 설명으로
-  const TSTASH = []; const BATTLE_PAGE = { i: '⚔', t: '승부', b: '문제 대신 승부가 벌어져요. 기술 네 가지(베기 · 회심의 일격 · 방어 자세 · 회복약) 중 하나를 고르고, 공격은 움직이는 표시가 가운데에 올 때 눌러요. 금색이면 급소! 상대도 공격을 맞받아요. 이기면 길이 열리고 보상을 받아요.', _nb: true };
+  const TSTASH = []; const BATTLE_PAGE = { i: '⚔', t: '승부', b: '문제 대신 승부가 벌어져요. 기술 네 가지(베기 · 회심의 일격 · 방어 자세 · 회복약) 중 하나를 고르고, 공격은 움직이는 표시가 가운데에 올 때 눌러요. 금색이면 급소! 상대도 공격을 맞받아요. 이기면 길이 열리고 보상을 받아요.', k: [['베기 · 일격', '표시가 가운데일 때 눌러요'], ['방어 · 회복약', '위험할 때 버티기']], _nb: true };
   const badPage = p => p && !p._nb && (p.ui === 'quiz' || p.ui === 'star' || /계산기|확통|기말 별|문제와 풀이/.test((p.t || '') + ' ' + (p.b || '')));
   function syncTut() {
     if (typeof TUTORIAL === 'undefined') return;

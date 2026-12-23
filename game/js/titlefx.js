@@ -2,7 +2,7 @@
  * 벨레스타 연대기 — 시작 화면 (titlefx.js)
  *  ① 대기 화면: 뒤에 실제 마을이 천천히 흐르고, 가운데 큰 제목 · 아래 「아무 키나 누르세요…」
  *  ② 캐릭터 선택: 반투명 패널 (뒤 배경이 비친다)
- *     위: [✕ 처음으로]  캐릭터 선택 (n/4)  [게임 설치]
+ *     위: [✕ 처음으로]  캐릭터 선택 (n/4)  [다운로드]
  *     정렬: 접속순 · 진행순 · 슬롯순
  *     가운데: 캐릭터 카드 (선택한 카드는 밝게 · 붉은 테두리)
  *     아래: [+ 새로 만들기]  [게임 시작]  [✕ 캐릭터 삭제]
@@ -34,7 +34,7 @@
         <header class="tt-top">
           <button type="button" class="tt-x" data-a="back"><i>${ic('x')}</i><span>처음으로</span></button>
           <b class="tt-title">캐릭터 선택 <small class="tt-n"></small></b>
-          <button type="button" class="tt-side" data-a="install">${ic('dl')}<span>게임 설치</span></button>
+          <button type="button" class="tt-side" data-a="install">${ic('dl')}<span>다운로드</span></button>
         </header>
         <nav class="tt-sort"></nav>
         <div class="tt-cards"></div>
@@ -120,7 +120,7 @@
     if (b.dataset.sort) { SLOT_SORT = b.dataset.sort; try { AudioSys.sfx('tap'); } catch (er) {} renderSlots(); return; }
     const a = b.dataset.a; try { AudioSys.sfx('tap'); } catch (er) {}
     if (a === 'back') setStage('press');
-    else if (a === 'install') { const g = document.getElementById('get-game'); if (g) g.click(); }
+    else if (a === 'install') { location.href = 'download.html'; } // 벨레스타 다운로드 페이지
     else if (a === 'go') go();
     else if (a === 'new') openNew(null);
     else if (a === 'del') del();

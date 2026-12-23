@@ -157,9 +157,13 @@ function loreTurn(b, again) {
 function loreCheck() {
   if (!S || !MAP || dlgOpen) return;
   const spots = loreSpots(MAP.id), read = loreRead();
+  // 기록 칸에서 벗어나면 다시 밟았을 때 또 보여 준다
+  if (loreCheck._last && !Object.values(spots).some(q => q[0] === PLAYER.x && q[1] === PLAYER.y)) loreCheck._last = null;
   for (const b of LORE_BITS) {
-    if (b.map !== MAP.id || read[b.id]) continue;
+    if (b.map !== MAP.id) continue;
     const p = spots[b.id]; if (!p || p[0] !== PLAYER.x || p[1] !== PLAYER.y) continue;
+    // 이미 읽은 기록도 다시 밟으면 내용을 다시 보여 준다 (예전엔 아무 반응이 없었다)
+    if (read[b.id]) { if (loreCheck._last === b.id + '@' + p) return; loreCheck._last = b.id + '@' + p; try { AudioSys.sfx('tap'); } catch (e) {} setTimeout(() => openTurn(loreTurn(b, true)), 120); return; }
     read[b.id] = Date.now();
     if (typeof ach === 'function') { ach('lore1'); if (loreCount() === LORE_BITS.length) ach('loreAll'); }
     try { AudioSys.sfx('secret'); } catch (e) {}

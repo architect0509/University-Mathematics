@@ -990,7 +990,7 @@ function maybeQuizEncounter() {
     if (ok) { S.qStreak++; fx = applyFx({ gold: 4 + (Math.random() * 6 | 0), focus: S.qStreak % 3 === 0 ? 1 : 0 }); if (S.qStreak % 5 === 0) fx = fx.concat(applyFx({ item: 'potion' })); }
     else { S.qStreak = 0; fx = applyFx(dun ? { hp: -1 } : {}); }
     const t = npcTurn(who, (ok ? `⭕ ${vLine(who, true, '정답!')} ${S.qStreak % 5 === 0 ? '🔥 5연속 보너스!' : ''}` : '❌ ' + vLine(who, false, '아깝다! 다음엔 맞힐 거야.')) + '\n' + vEx(who, q));
-    t.fx = fx; t.choices = [{ t: '계속 걷는다', run: () => null }, { t: '한 문제 더!', tag: '📝', run: () => { S.qzSteps = S.qzNext; maybeQuizEncounter(); return curTurn; } }];
+    t.fx = fx; t.choices = [{ t: '계속 걷는다', run: () => null }].concat(typeof isNormalMode === 'function' && isNormalMode() ? [] : [{ t: '한 문제 더!', tag: '📝', run: () => { S.qzSteps = S.qzNext; maybeQuizEncounter(); return curTurn; } }]); // 일반 모드: 「한 시련 더」 없음
     return t;
   } }));
   return true;

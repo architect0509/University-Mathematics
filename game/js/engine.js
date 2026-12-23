@@ -1981,12 +1981,22 @@ async function boot() {
   const clip = document.getElementById('ld-clip'), walker = document.getElementById('ld-walker'), pct = document.getElementById('load-pct');
   // 진행도: 막대 + 정규분포 곡선이 왼쪽부터 차오르고, 꼬마가 곡선을 따라 걷는다
   const bellY = x => { const z = (x - 160) / 42; return 100 - 92 * Math.exp(-z * z / 2); };
+  // 막대는 목표값을 따라 매 프레임 부드럽게 차오른다 (숫자도 같이)
+  let shown = 0, goal = 0, lastT = performance.now(), ldRaf = 0;
+  const paint = v => {
+    bar.style.width = v.toFixed(2) + '%'; if (pct) pct.textContent = Math.round(v) + '%';
+    if (clip) clip.setAttribute('width', 6 + 3.08 * v);
+    if (walker) { const x = 6 + 3.08 * v; walker.style.left = (x / 320 * 100) + '%'; walker.style.top = (bellY(x) / 110 * 100) + '%'; }
+  };
+  let goalAt = performance.now();
+  // 오래 걸리는 단계에서도 멈춰 보이지 않게: 목표 너머로 천천히(초당 1.5%, 최대 +6%) 기어간다
+  const tick = t => { const dt = Math.min(64, t - lastT); lastT = t; const aim = goal >= 100 ? 100 : Math.min(goal + 6, goal + (t - goalAt) * .0015, 99); if (aim > shown) { shown += (aim - shown) * (1 - Math.exp(-dt / 140)) + Math.min(aim - shown, dt * .02); if (aim - shown < .05) shown = aim; } paint(shown); ldRaf = requestAnimationFrame(tick); };
+  bar.style.transition = 'none'; ldRaf = requestAnimationFrame(tick);
   const step = (p, m) => new Promise(r => {
-    bar.style.width = p + '%'; msg.textContent = m; if (pct) pct.textContent = p + '%';
-    if (clip) clip.setAttribute('width', 6 + 3.08 * p);
-    if (walker) { const x = 6 + 3.08 * p; walker.style.left = (x / 320 * 100) + '%'; walker.style.top = (bellY(x) / 110 * 100) + '%'; }
-    setTimeout(r, 16 + Math.random() * 24); // 로딩 연출은 짧게 (예전 140~300ms씩 기다려 4~5초 걸렸다)
+    if (p > goal) { goal = p; goalAt = performance.now(); } msg.textContent = m;
+    setTimeout(r, 60 + Math.random() * 50);
   });
+  const reach = () => new Promise(r => { const w = () => shown >= goal - .01 ? r() : requestAnimationFrame(w); w(); });
   await step(8, '주사위를 굴리는 중…');
   buildAllMaps(); placeExtraSigns();
   await step(28, '성벽을 쌓는 중… (둥글게)');
@@ -1999,6 +2009,11 @@ async function boot() {
   await step(86, '분수에 물 채우는 중…');
   await step(96, '대분산을 적당히 퍼뜨리는 중…');
   await step(100, '준비 완료');
+  await reach(); cancelAnimationFrame(ldRaf); paint(100);
+  // 100%가 찬 뒤: 잠깐 멈췄다가 「잠시 뒤 시작합니다」 → 1초 뒤 넘어간다
+  await new Promise(r => setTimeout(r, 350));
+  msg.textContent = '잠시 뒤 시작합니다'; msg.classList.add('ld-ready');
+  await new Promise(r => setTimeout(r, 1000));
   clearInterval(tipTimer);
   // 타이틀 배경: 마을을 천천히 훑는다
   S = newState(); PLAYER = { x: -5, y: -5, px: -80, py: -80, dir: 0, moving: 0, fr: 0, spr: null };
@@ -2095,7 +2110,7 @@ function renderSlots() {
   const sel = all[SEL_SLOT] || all[0], has = !!sel.s;
   box.innerHTML = `<div class="sl3-head"><b>모험 선택 <small>(${n}/${SLOT_N})</small></b><nav class="sl3-sort">${[['recent', '최근순'], ['prog', '진행순'], ['slot', '슬롯순']].map(([k, t]) => `<button data-sort="${k}" class="${SLOT_SORT === k ? 'on' : ''}">${t}</button>`).join('')}</nav></div>
     <div class="sl3-row">${list.map(card).join('')}</div>
-    <div class="sl3-bar-bottom sl3-icons"><a class="sl3-ic" href="./index.html" title="로비로">${slIc('home')}<span>처음 화면</span></a><button class="sl3-ic" data-act="new" title="새로 만들기">${slIc('plus')}<span>새로 만들기</span></button><button class="sl3-start" data-act="go">${slIc(has ? 'play' : 'spark')}${has ? '게임 시작' : '새 모험 시작'}</button>${(() => { const g = document.getElementById('get-game'); return g && g.style.display !== 'none' ? `<button class="sl3-ic" data-act="get" title="게임 받기">${slIc('download')}<span>게임 설치</span></button>` : ''; })()}<button class="sl3-ic del" data-act="del" title="삭제" ${has ? '' : 'disabled'}>${slIc('trash')}<span>삭제</span></button></div>`;
+    <div class="sl3-bar-bottom sl3-icons"><a class="sl3-ic" href="./index.html" title="로비로">${slIc('home')}<span>처음 화면</span></a><button class="sl3-ic" data-act="new" title="새로 만들기">${slIc('plus')}<span>새로 만들기</span></button><button class="sl3-start" data-act="go">${slIc(has ? 'play' : 'spark')}${has ? '게임 시작' : '새 모험 시작'}</button>${(() => { const g = document.getElementById('get-game'); return g && g.style.display !== 'none' ? `<button class="sl3-ic" data-act="get" title="다운로드">${slIc('download')}<span>다운로드</span></button>` : ''; })()}<button class="sl3-ic del" data-act="del" title="삭제" ${has ? '' : 'disabled'}>${slIc('trash')}<span>삭제</span></button></div>`;
   const startNew = async i => {
     AudioSys.resume();
     if (loadSlot(i) && !(await uiConfirm({ icon: 'new', title: `슬롯 ${i + 1}에 새 모험`, msg: '지금 슬롯에 있는 진행도는 사라지고\n새 모험이 시작돼요.', ok: '새 모험 시작', danger: true }))) return;
@@ -2105,7 +2120,7 @@ function renderSlots() {
   box.querySelectorAll('[data-sel]').forEach(b => { b.onclick = () => { const i = +b.dataset.sel; if (SEL_SLOT === i && !loadSlot(i)) return startNew(i); SEL_SLOT = i; try { AudioSys.sfx('blip'); } catch (e) {} renderSlots(); }; b.ondblclick = () => go(+b.dataset.sel); });
   box.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { SLOT_SORT = b.dataset.sort; renderSlots(); });
   box.querySelector('[data-act="go"]').onclick = () => go(SEL_SLOT);
-  { const gb = box.querySelector('[data-act="get"]'); if (gb) gb.onclick = () => { const g = document.getElementById('get-game'); if (g) g.click(); }; }
+  { const gb = box.querySelector('[data-act="get"]'); if (gb) gb.onclick = () => { location.href = 'download.html'; }; }
   box.querySelector('[data-act="new"]').onclick = () => { const empty = all.find(x => !x.s); startNew(loadSlot(SEL_SLOT) && empty ? empty.i : SEL_SLOT); };
   box.querySelector('[data-act="del"]').onclick = async () => {
     const i = SEL_SLOT; if (!loadSlot(i)) return;

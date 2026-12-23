@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>다운로드 · 벨레스타 연대기</title>
+<meta name="description" content="벨레스타 연대기를 컴퓨터와 휴대폰에 앱으로 설치하세요. 아이콘 하나로 바로 열리고, 인터넷이 없어도 플레이할 수 있어요.">
+<meta name="theme-color" content="#17142a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="벨레스타">
+<link rel="preload" as="image" href="assets/dl/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700&display=swap">
+<style>
+/* 소개 페이지와 같은 팔레트: 밤하늘 · 눈 · 양피지 · 가로등 */
+@font-face { font-family: "Galmuri11"; src: url("assets/fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --night: #17142a; --night-2: #211c3a; --night-3: #2a2449; --night-line: #3b3560;
+  --snow: #dedbea; --snow-ink: #2a2342; --snow-soft: #564e72;
+  --paper-edge: #efbd85; --bark: #2c1b2b;
+  --lamp: #ffd45c; --ink: #f3efff; --soft: #b9b2d6;
+  --title: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  --pixel: "Galmuri11", "Pretendard Variable", "Apple SD Gothic Neo", sans-serif;
+  --body: "Pretendard Variable", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.75 var(--body); word-break: keep-all; overflow-wrap: break-word; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); }
+h2 { font: 700 clamp(28px, 4.4vw, 44px)/1.3 var(--title); letter-spacing: -.02em; text-wrap: balance; }
+h3 { font: 700 18px/1.4 var(--pixel); }
+section { position: relative; }
+.eyebrow { display: inline-block; margin-bottom: 10px; font: 700 13px/1 var(--pixel); letter-spacing: .08em; color: var(--lamp); }
+.lead { margin-top: 14px; max-width: 34em; color: var(--soft); }
+
+/* 게임 창처럼 모서리가 한 칸씩 깎인 단추 */
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border: 0; cursor: pointer; text-decoration: none; font: 700 17px/1.3 var(--pixel);
+  color: var(--bark); background: var(--lamp); box-shadow: 0 -4px 0 var(--bark), 0 4px 0 var(--bark), -4px 0 0 var(--bark), 4px 0 0 var(--bark), inset 0 -4px 0 #d99a2b; margin: 4px; }
+.key:hover { background: #ffe28d; }
+.key:active { transform: translateY(2px); box-shadow: 0 -4px 0 var(--bark), 0 4px 0 var(--bark), -4px 0 0 var(--bark), 4px 0 0 var(--bark), inset 0 4px 0 #d99a2b; }
+.key.ghost { background: #efe9ff; box-shadow: 0 -4px 0 var(--bark), 0 4px 0 var(--bark), -4px 0 0 var(--bark), 4px 0 0 var(--bark), inset 0 -4px 0 #b7aed6; }
+.key.ghost:hover { background: #fff; }
+.key svg { width: 18px; height: 18px; flex: none; }
+.key.sm { min-height: 44px; padding: 8px 18px; font-size: 15px; width: calc(100% - 8px); }
+.keys { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+/* 위 막대 */
+.bar { position: absolute; inset: 0 0 auto; z-index: 3; background: #000; }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.bar a { display: inline-flex; align-items: center; min-height: 44px; font: 700 14px/1 var(--pixel); text-decoration: none; }
+.bar a:hover { color: var(--lamp); }
+
+/* 첫 화면 */
+.scene { position: relative; min-height: min(760px, 100svh); padding-top: 56px; display: flex; align-items: flex-end; overflow: hidden; background: #000; }
+.scene .art { position: absolute; inset: 56px 0 0; width: 100%; height: calc(100% - 56px); object-fit: cover; object-position: 30% 40%; image-rendering: pixelated; }
+.scene canvas { position: absolute; inset: 56px 0 0; width: 100%; height: calc(100% - 56px); pointer-events: none; image-rendering: pixelated; }
+.scene::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(16, 13, 32, .85) 50%, var(--night)); pointer-events: none; }
+.scene .wrap { position: relative; z-index: 2; padding-block: 0 60px; }
+.scene .eyebrow { color: #ffe08a; text-shadow: 0 2px 8px #000; }
+.scene h1 { font: 700 clamp(42px, 7vw, 84px)/1.12 var(--title); letter-spacing: -.03em; color: #fffaf0; text-shadow: 0 3px 18px rgba(16, 13, 32, .7); }
+.scene p { margin-top: 14px; font-size: clamp(17px, 2vw, 20px); line-height: 1.6; max-width: 30em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.scene .keys { margin-top: 28px; }
+.status { margin-top: 14px; min-height: 1.6em; font: 700 14px/1.6 var(--pixel); color: #ffe7a6; text-shadow: 0 2px 8px #000; }
+
+/* 구역 경계: 눈밭처럼 계단 모양 */
+.edge { position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; margin-bottom: -1px; background: inherit; pointer-events: none; z-index: 2;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M0 32V16H24V8H64V16H88V24H136V16H152V0H200V8H224V24H256V16H296V24H320V32Z'/%3E%3C/svg%3E") repeat-x bottom left / 320px 32px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M0 32V16H24V8H64V16H88V24H136V16H152V0H200V8H224V24H256V16H296V24H320V32Z'/%3E%3C/svg%3E") repeat-x bottom left / 320px 32px; }
+
+/* 플랫폼 카드 */
+.cards { display: grid; gap: 22px; margin-top: 40px; }
+.cards.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 20px; background: var(--night-2); box-shadow: 0 0 0 3px var(--bark), 0 0 0 5px var(--night-line), 0 0 0 8px var(--bark); margin: 8px; }
+.card .hd { display: flex; align-items: center; gap: 10px; }
+.card .hd svg { width: 22px; height: 22px; flex: none; }
+.card .mine { margin-left: auto; padding: 3px 8px 4px; font: 700 11px/1 var(--pixel); color: var(--bark); background: var(--lamp); }
+.card .req { font-size: 13.5px; line-height: 1.6; color: var(--soft); }
+.card.on { background: #2e2640; box-shadow: 0 0 0 3px var(--bark), 0 0 0 5px var(--lamp), 0 0 0 8px var(--bark); }
+
+/* PC (눈 바탕) */
+.pc { background: var(--snow); color: var(--snow-ink); padding-block: 88px 110px; }
+.pc .lead { color: var(--snow-soft); }
+.pc .eyebrow { color: #a3372f; }
+.pc .card { background: #f4f1fb; color: var(--snow-ink); box-shadow: 0 0 0 3px var(--snow-ink), 0 0 0 5px #b7aed6, 0 0 0 8px var(--snow-ink); }
+.pc .card.on { background: #fff8df; box-shadow: 0 0 0 3px var(--snow-ink), 0 0 0 5px #e5a93a, 0 0 0 8px var(--snow-ink); }
+.pc .card .req { color: var(--snow-soft); }
+.pc .key.ghost { background: #fff; }
+.note { margin-top: 26px; font-size: 14px; color: var(--snow-soft); }
+.note.dash { display: flex; gap: 14px; align-items: flex-start; margin-top: 30px; padding: 16px 18px; border: 2px dashed #9b92bd; font-size: 15px; color: var(--snow-ink); }
+.note.dash svg { width: 22px; height: 22px; flex: none; margin-top: 3px; }
+.pc :focus-visible { outline-color: #a3372f; }
+
+/* 모바일 (밤 바탕) */
+.mob { background: var(--night); padding-block: 88px 110px; }
+.mob .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px 64px; align-items: center; }
+.checks { list-style: none; margin-top: 22px; display: grid; gap: 8px; }
+.checks li { position: relative; padding-left: 28px; color: var(--ink); font-size: 16px; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 14px; height: 8px; border-left: 3px solid var(--lamp); border-bottom: 3px solid var(--lamp); transform: rotate(-45deg); }
+.phone { position: relative; width: min(100%, 420px); justify-self: center; padding: 14px; background: #0c0a16; box-shadow: 0 0 0 3px var(--bark), 0 0 0 6px #4a4270, 0 0 0 9px var(--bark), 0 24px 60px rgba(0,0,0,.5); border-radius: 26px; }
+.phone img { border-radius: 14px; image-rendering: pixelated; }
+.phone::before { content: ""; position: absolute; left: 50%; top: 4px; width: 60px; height: 5px; transform: translateX(-50%); border-radius: 3px; background: #2b2640; }
+
+/* 좋은 점 */
+.why { background: var(--night-2); padding-block: 88px 110px; }
+.why .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 40px; margin-top: 44px; }
+.why .row li { list-style: none; border-top: 4px solid var(--lamp); padding-top: 16px; }
+.why .row p { margin-top: 8px; color: var(--soft); font-size: 15.5px; }
+.why .shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 60px; }
+.shot { display: block; width: 100%; background: var(--bark); box-shadow: 0 0 0 4px var(--bark), 0 0 0 7px var(--paper-edge), 0 0 0 11px var(--bark); }
+.shot img { width: 100%; image-rendering: pixelated; }
+figcaption { margin-top: 20px; font-size: 15px; color: var(--soft); }
+
+/* 세이브 · 고급 */
+.more { background: var(--snow); color: var(--snow-ink); padding-block: 80px 96px; }
+.more .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; }
+.more p { margin-top: 10px; color: var(--snow-soft); font-size: 16px; }
+.more .keys { margin-top: 18px; }
+.more :focus-visible { outline-color: #a3372f; }
+
+footer { background: #100d20; color: var(--soft); font-size: 14px; padding-block: 28px calc(28px + env(safe-area-inset-bottom)); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; } footer span { align-self: center; }
+
+/* 설치 안내 창 */
+dialog { width: min(520px, 94vw); border: 0; padding: 0; background: #f4f1fb; color: var(--snow-ink); box-shadow: 0 0 0 4px var(--bark), 0 0 0 7px var(--paper-edge), 0 0 0 11px var(--bark); }
+dialog::backdrop { background: rgba(10, 8, 22, .86); }
+dialog .dh { padding: 16px 20px 12px; background: var(--bark); color: #fff6dc; font: 700 17px/1.4 var(--pixel); }
+dialog .db { padding: 18px 22px 8px; font-size: 16px; }
+dialog ol { margin: 12px 0 0 20px; display: grid; gap: 8px; }
+dialog b { color: #7a2a3a; }
+dialog .df { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 16px 18px; }
+dialog .key { min-height: 44px; padding: 8px 20px; font-size: 15px; }
+
+@media (max-width: 900px) {
+  .cards.c3 { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .mob .grid, .why .shots, .more .grid { grid-template-columns: minmax(0, 1fr); }
+  .why .row { grid-template-columns: minmax(0, 1fr); }
+  .pc, .mob, .why { padding-block: 64px 90px; } .more { padding-block: 64px; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .cards.c2 { grid-template-columns: minmax(0, 1fr); }
+  .scene .keys .key { flex: 1 1 auto; }
+  .scene .art { object-position: 23% 40%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .scene canvas { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a href="./index.html">← 로비로</a>
+  <a href="./play.html">게임 시작</a>
+</div></header>
+
+<main>
+<section class="scene">
+  <img class="art" src="assets/dl/hero.webp" width="939" height="446" alt="눈 내리는 밤, 가로등이 켜진 벨레스타 성내">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">DOWNLOAD</span>
+    <h1>벨레스타 연대기<br>내 기기에 들이기</h1>
+    <p>아이콘 하나로 바로 열리고, 인터넷이 없어도 플레이할 수 있어요. 새 버전이 나오면 알아서 업데이트돼요.</p>
+    <div class="keys">
+      <button class="key" type="button" data-install="auto" id="main-btn"><span id="main-lb">내 기기에 설치</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M12 4v11"/><path d="m6 10 6 6 6-6"/><path d="M5 20h14"/></svg></button>
+      <a class="key ghost" href="#mobile">휴대폰에 설치</a>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</section>
+
+<section class="pc" id="pc"><div class="edge"></div><div class="wrap">
+  <span class="eyebrow">PC 프로그램</span>
+  <h2>컴퓨터에 설치해서 플레이하세요</h2>
+  <p class="lead">설치하면 바탕화면 · 시작 메뉴에 「벨레스타」 아이콘이 생겨요. 브라우저 탭 없이 자기 창으로 열리고, 확통허브와는 따로 설치되는 별도 앱이에요.</p>
+  <div class="cards c3">
+    <div class="card" data-os="win">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3></div>
+      <button class="key sm" type="button" data-install="win">Windows에 설치 ↓</button>
+      <p class="req">Windows 10 · 11 · Chrome 또는 Edge</p>
+    </div>
+    <div class="card" data-os="mac">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.6 8.1 4.8 9.5c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3s1.6-.7 3-.7 1.8.7 3 .7 2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.3-.9-2.3-3.5zM14.2 5.6c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3z"/></svg><h3>macOS</h3></div>
+      <button class="key sm" type="button" data-install="mac">macOS에 설치 ↓</button>
+      <p class="req">macOS 11 이상 · Chrome · Edge (Safari는 「Dock에 추가」)</p>
+    </div>
+    <div class="card" data-os="linux">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.4-.4 2.5-1.3 3.9C5.8 12.4 4.6 14.6 5 16.6c-.6.4-1.5.7-1.4 1.5.1.8 1.1.8 1.6 1.2.5.5.8 1.7 1.9 1.7.8 0 1.4-.5 2.1-.6.9-.1 1.9.4 2.8.4s1.9-.5 2.8-.4c.7.1 1.3.6 2.1.6 1.1 0 1.4-1.2 1.9-1.7.5-.4 1.5-.4 1.6-1.2.1-.8-.8-1.1-1.4-1.5.4-2-.8-4.2-2.1-6.1-.9-1.4-1.3-2.5-1.3-3.9C15.6 3.9 14.2 2 12 2zm-1.4 4.4c.4 0 .7.4.7 1s-.3 1-.7 1-.7-.4-.7-1 .3-1 .7-1zm2.8 0c.4 0 .7.4.7 1s-.3 1-.7 1-.7-.4-.7-1 .3-1 .7-1zM12 9c.8 0 1.8.5 1.8.9 0 .3-1 .9-1.8.9s-1.8-.6-1.8-.9c0-.4 1-.9 1.8-.9z"/></svg><h3>Linux</h3></div>
+      <button class="key sm" type="button" data-install="linux">Linux에 설치 ↓</button>
+      <p class="req">Chrome · Chromium · Edge (대부분의 배포판)</p>
+    </div>
+  </div>
+  <p class="note">설치 창이 바로 안 뜨면 브라우저 메뉴의 「앱 설치」 · 「이 사이트를 앱으로 설치」를 눌러 주세요. 버튼을 누르면 순서를 알려 드려요.</p>
+  <div class="note dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg>
+    <span><b>휴대폰에도 설치할 수 있어요.</b> 휴대폰에서 이 페이지를 열고 아래 「휴대폰 홈 화면에 설치하세요」에서 설치하면 돼요. <button class="key ghost sm" type="button" data-copy style="width:auto;min-height:36px;padding:4px 14px;font-size:13px;margin:6px 0 0 4px">이 페이지 주소 복사</button></span></div>
+</div></section>
+
+<section class="mob" id="mobile"><div class="edge"></div><div class="wrap">
+  <div class="grid">
+    <div>
+      <span class="eyebrow">모바일 앱</span>
+      <h2>휴대폰 홈 화면에 설치하세요</h2>
+      <p class="lead">설치하면 앱처럼 전체 화면 · 가로 모드로 바로 열리고, 인터넷이 없어도 열려요.</p>
+      <ul class="checks">
+        <li>홈 화면의 「벨레스타」 아이콘으로 바로 시작</li>
+        <li>주소창 없는 전체 화면, 가로 모드 고정</li>
+        <li>새 버전이 나오면 다음 실행 때 자동으로 업데이트</li>
+      </ul>
+      <div class="cards c2">
+        <div class="card" data-os="android">
+          <div class="hd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9h12v8a1 1 0 0 1-1 1h-1v3a1.3 1.3 0 0 1-2.6 0v-3h-2.8v3A1.3 1.3 0 0 1 8 21v-3H7a1 1 0 0 1-1-1zm-2.3 0A1.3 1.3 0 0 1 5 10.3v5.4a1.3 1.3 0 0 1-2.6 0v-5.4A1.3 1.3 0 0 1 3.7 9zm16.6 0a1.3 1.3 0 0 1 1.3 1.3v5.4a1.3 1.3 0 0 1-2.6 0v-5.4A1.3 1.3 0 0 1 20.3 9zM15.6 3.3l1.2-1.6.5.4-1.2 1.6A5.6 5.6 0 0 1 18 8H6a5.6 5.6 0 0 1 1.9-4.3L6.7 2.1l.5-.4 1.2 1.6A6 6 0 0 1 12 2.4a6 6 0 0 1 3.6.9zM9.5 5.2a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zm5 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z"/></svg><h3>Android</h3></div>
+          <button class="key sm" type="button" data-install="android">Android에 설치 ↓</button>
+          <p class="req">Android 8 이상 · Chrome · 삼성 인터넷 · 설치 공간 거의 없음</p>
+        </div>
+        <div class="card" data-os="ios">
+          <div class="hd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.6 8.1 4.8 9.5c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3s1.6-.7 3-.7 1.8.7 3 .7 2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.3-.9-2.3-3.5zM14.2 5.6c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3z"/></svg><h3>iPhone · iPad</h3></div>
+          <button class="key sm" type="button" data-install="ios">iPhone · iPad에 설치 ↓</button>
+          <p class="req">iOS · iPadOS 16.4 이상 · Safari</p>
+        </div>
+      </div>
+    </div>
+    <figure class="phone"><img src="assets/dl/town.webp" width="1215" height="735" loading="lazy" alt="휴대폰 가로 화면에서 플레이하는 벨레스타 성내"></figure>
+  </div>
+</div></section>
+
+<section class="why"><div class="edge"></div><div class="wrap">
+  <span class="eyebrow">설치하면</span>
+  <h2>브라우저 탭보다 훨씬 편해요</h2>
+  <ul class="row">
+    <li><h3>바로 열리는 아이콘</h3><p>주소를 칠 필요 없이 아이콘을 누르면 마지막으로 멈춘 곳에서 이어서 시작해요.</p></li>
+    <li><h3>인터넷 없이도</h3><p>한 번 설치하면 게임 파일이 기기에 저장돼서, 지하철이나 비행기에서도 플레이할 수 있어요.</p></li>
+    <li><h3>확통허브와 따로</h3><p>확통허브를 이미 설치했어도 벨레스타 연대기는 자기 아이콘 · 자기 창을 가진 별도 앱이에요.</p></li>
+  </ul>
+  <div class="shots">
+    <figure><div class="shot"><img src="assets/dl/room.webp" width="1220" height="735" loading="lazy" alt="여관 2층 내 방. 벽난로와 침대, 옷장이 있다"></div><figcaption>여관 2층 내 방에서 하루를 마치고, 다음 날 아이콘을 누르면 그 자리에서 다시 시작해요.</figcaption></figure>
+    <figure><div class="shot"><img src="assets/dl/redday.webp" width="1215" height="737" loading="lazy" alt="붉게 물든 환각의 날 벨레스타 성내"></div><figcaption>붉은 날도, 분수 앞의 마지막 사진도 전체 화면으로 만나 보세요.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="more"><div class="edge"></div><div class="wrap">
+  <div class="grid">
+    <div>
+      <h3>세이브 옮기기</h3>
+      <p>사이트와 설치한 앱은 저장 공간이 따로예요. 지금 기록을 파일로 내보내고, 앱에서 불러오면 이어서 할 수 있어요.</p>
+      <div class="keys"><a class="key ghost sm" style="width:auto" href="play.html?install=1">세이브 내보내기 · 불러오기</a></div>
+    </div>
+    <div>
+      <h3>파일 묶음(.zip)으로 받기</h3>
+      <p>앱 설치가 안 되는 컴퓨터용이에요. 압축을 풀고 「게임 시작.html」을 열면 실행돼요. USB로 옮길 때 편해요.</p>
+      <div class="keys"><a class="key ghost sm" style="width:auto" href="play.html?install=1">zip 받기 창 열기</a></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><a href="./index.html">벨레스타 연대기 로비로</a><span>© 2026 Thaniya project. All rights reserved.</span></div></footer>
+
+<dialog id="guide" aria-labelledby="g-t"><div class="dh" id="g-t">설치 방법</div><div class="db" id="g-b"></div><div class="df"><button class="key ghost" type="button" data-close>닫기</button></div></dialog>
+
+<script>
+(function () {
+  'use strict';
+  var UA = navigator.userAgent;
+  var IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var ANDROID = /Android/.test(UA);
+  var MAC = !IOS && /Macintosh|Mac OS X/.test(UA), WIN = /Windows/.test(UA), LINUX = !ANDROID && /Linux|CrOS/.test(UA);
+  var EDGE = /Edg\//.test(UA), SAMSUNG = /SamsungBrowser/.test(UA), CHROME = /Chrome\//.test(UA) && !EDGE && !/OPR\//.test(UA) && !SAMSUNG;
+  var SAFARI = /Safari\//.test(UA) && !/Chrome|CriOS|FxiOS|EdgiOS/.test(UA);
+  var MY = IOS ? 'ios' : ANDROID ? 'android' : WIN ? 'win' : MAC ? 'mac' : LINUX ? 'linux' : '';
+  var NAME = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iPhone · iPad' };
+  var appWin = function () { return matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true; };
+  // 확통허브 앱 창 안에서 연 경우와 벨레스타 앱(?app=1 로 시작)을 구분한다
+  var belApp = function () { try { return sessionStorage.getItem('belestaApp') === '1'; } catch (e) { return false; } };
+  var standalone = function () { return appWin() && (belApp() || IOS); };
+  var inHub = function () { return appWin() && !standalone(); };
+  var deferred = null, $ = function (s) { return document.querySelector(s); };
+  var status = $('#status');
+
+  // 오프라인 실행 · 설치 조건: 사이트 서비스 워커를 이 페이지에서도 등록
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('../sw.js', { scope: '../', updateViaCache: 'none' }).catch(function () {});
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; paint(); });
+  addEventListener('appinstalled', function () { deferred = null; status.textContent = '설치 완료! 「벨레스타」 아이콘으로 실행하세요.'; });
+
+  // 내 기기 표시
+  if (MY) { var c = document.querySelector('.card[data-os="' + MY + '"]'); if (c) { c.classList.add('on'); var t = document.createElement('span'); t.className = 'mine'; t.textContent = '내 기기'; c.querySelector('.hd').appendChild(t); } $('#main-lb').textContent = NAME[MY] + '에 설치'; }
+  function paint() {
+    if (standalone()) { status.textContent = '지금 설치된 벨레스타 앱으로 보고 있어요.'; return; }
+    if (inHub()) { status.textContent = '지금은 확통허브 앱 안이에요. 브라우저(Chrome · Edge)로 이 페이지를 열면 벨레스타를 따로 설치할 수 있어요.'; return; }
+    status.textContent = deferred ? '버튼을 누르면 바로 설치 창이 떠요.' : '';
+  }
+  paint();
+
+  var dlg = $('#guide'), gb = $('#g-b'), gt = $('#g-t');
+  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+  function guide(title, html) { gt.textContent = title; gb.innerHTML = html; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+
+  function steps(os) {
+    if (os === 'ios') {
+      if (!IOS) return ['iPhone · iPad에 설치', '<p>휴대폰의 <b>Safari</b>에서 이 페이지를 연 다음 아래 순서대로 해 주세요.</p><ol><li>아래쪽(아이패드는 위쪽) <b>공유 버튼</b> 누르기</li><li><b>「홈 화면에 추가」</b> 누르기</li><li>오른쪽 위 <b>「추가」</b> 누르기</li></ol><p style="margin-top:12px">이 페이지 주소를 복사해 휴대폰으로 보내면 편해요.</p>'];
+      if (!SAFARI) return ['iPhone · iPad에 설치', '<p>아이폰 · 아이패드는 <b>Safari</b>에서만 홈 화면에 앱으로 설치할 수 있어요. 이 주소를 Safari로 열어 주세요.</p><ol><li>Safari에서 이 페이지 열기</li><li><b>공유 버튼 → 「홈 화면에 추가」</b></li><li><b>「추가」</b> 누르기</li></ol>'];
+      return ['iPhone · iPad에 설치', '<ol><li>아래쪽(아이패드는 위쪽) <b>공유 버튼</b> □↑ 누르기</li><li>목록을 내려 <b>「홈 화면에 추가」</b> 누르기</li><li>이름이 「벨레스타」인지 보고 오른쪽 위 <b>「추가」</b></li></ol><p style="margin-top:12px">홈 화면의 아이콘으로 열면 주소창 없는 전체 화면으로 실행돼요.</p>'];
+    }
+    if (os === 'android') {
+      if (!ANDROID) return ['Android에 설치', '<p>휴대폰의 <b>Chrome</b> 또는 <b>삼성 인터넷</b>에서 이 페이지를 열고 「Android에 설치」를 누르면 설치 창이 떠요.</p><p style="margin-top:10px">창이 안 뜨면 메뉴에서 설치해요.</p><ol><li>Chrome 오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>)</li><li><b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b></li></ol>'];
+      return ['Android에 설치', '<p>설치 창이 바로 안 뜨면 브라우저 메뉴에서 설치해요.</p><ol><li>Chrome 오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>)</li><li><b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b></li><li><b>「설치」</b> 누르기</li></ol><p style="margin-top:12px">확통허브를 이미 설치했다면 메뉴에 「앱에서 열기」가 보일 수 있어요. 그 아래의 <b>「앱 설치」</b>를 고르면 벨레스타가 따로 설치돼요.</p>'];
+    }
+    // PC
+    var nm = NAME[os];
+    if (MY && MY !== os && !(MY === 'win' || MY === 'mac' || MY === 'linux')) return [nm + '에 설치', '<p>' + nm + ' 컴퓨터의 <b>Chrome</b> 또는 <b>Edge</b>로 이 페이지를 열고 「' + nm + '에 설치」를 눌러 주세요.</p>'];
+    if (EDGE) return [nm + '에 설치', '<ol><li>주소창 오른쪽의 <b>앱 설치 아이콘</b>을 누르거나</li><li>오른쪽 위 <b>⋯ → 「앱」 → 「이 사이트를 앱으로 설치」</b></li><li><b>「설치」</b> 누르기</li></ol><p style="margin-top:12px">바탕화면 · 시작 메뉴에 「벨레스타」가 생겨요.</p>'];
+    if (CHROME) return [nm + '에 설치', '<ol><li>주소창 오른쪽의 <b>설치 아이콘(모니터 + ↓)</b>을 누르거나</li><li>오른쪽 위 <b>⋮ → 「전송, 저장, 공유」 → 「페이지를 앱으로 설치」</b></li><li><b>「설치」</b> 누르기</li></ol><p style="margin-top:12px">주소창에 「확통허브 앱에서 열기」가 보이면 무시하고 위 메뉴로 설치하세요. 벨레스타는 따로 설치돼요.</p>'];
+    if (SAFARI && MAC) return ['macOS에 설치', '<p>Safari(macOS 14 이상)에서는 <b>파일 → 「Dock에 추가」</b>를 누르면 앱처럼 설치돼요. Chrome · Edge에서는 「macOS에 설치」 버튼으로 바로 설치할 수 있어요.</p>'];
+    return [nm + '에 설치', '<p>지금 브라우저는 앱 설치를 지원하지 않아요. <b>Chrome</b> 또는 <b>Edge</b>로 이 페이지를 열면 한 번에 설치할 수 있어요.</p><p style="margin-top:10px">설치가 안 되는 컴퓨터라면 아래 「파일 묶음(.zip)으로 받기」를 써 주세요.</p>'];
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-install]');
+    if (b) {
+      var os = b.dataset.install === 'auto' ? (MY || 'win') : b.dataset.install;
+      if (standalone()) { status.textContent = '이미 설치된 벨레스타 앱이에요. 그대로 플레이하면 돼요.'; return; }
+      if (inHub()) { guide('확통허브 앱 안에서 열려 있어요', '<p>벨레스타 연대기는 확통허브와 <b>별도 앱</b>으로 설치돼요. 다만 확통허브 앱 창 안에서는 설치 창을 띄울 수 없어요.</p><ol><li>아래 버튼으로 이 페이지 주소를 복사하고</li><li><b>Chrome</b> 또는 <b>Edge</b> 브라우저 주소창에 붙여 넣은 다음</li><li>「' + (NAME[MY] || '내 기기') + '에 설치」를 눌러 주세요.</li></ol><p style="margin-top:12px"><button class="key ghost" type="button" data-copy style="min-height:40px;padding:6px 16px;font-size:14px">주소 복사</button></p>'); return; }
+      // 지금 기기와 같은 플랫폼이고 브라우저가 설치 창을 줄 수 있으면 바로 띄운다
+      if (deferred && (os === MY || b.dataset.install === 'auto')) {
+        deferred.prompt();
+        deferred.userChoice.then(function (r) { status.textContent = r && r.outcome === 'accepted' ? '설치하는 중… 잠시 뒤 「벨레스타」 아이콘이 생겨요.' : '설치를 취소했어요. 언제든 다시 누르면 돼요.'; }).catch(function () {});
+        deferred = null; return;
+      }
+      var s = steps(os); guide(s[0], s[1]); return;
+    }
+    if (e.target.closest('[data-copy]')) {
+      var url = location.href.replace(/[#].*$/, '');
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { status.textContent = '주소를 복사했어요. 휴대폰으로 보내서 열어 보세요.'; location.hash = ''; }).catch(function () { prompt('이 주소를 복사하세요', url); });
+    }
+  });
+
+  /* 첫 화면에 내리는 눈 */
+  var cv = $('#snow'), ctx = cv.getContext('2d'), P = 5, W, H, fl = [], on = false, last = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function size() { W = cv.width = Math.ceil(cv.clientWidth / P); H = cv.height = Math.ceil(cv.clientHeight / P); fl = []; for (var i = 0, n = Math.round(W * H / 420); i < n; i++) fl.push({ x: Math.random() * W, y: Math.random() * H, v: 5 + Math.random() * 9, d: Math.random() * 3 - 2.4, a: .35 + Math.random() * .6 }); }
+  function draw(t) {
+    if (!on) return; var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < fl.length; i++) { var f = fl[i]; f.y += f.v * dt; f.x += f.d * dt; if (f.y > H) { f.y = -1; f.x = Math.random() * W; } if (f.x < 0) f.x += W; ctx.fillStyle = 'rgba(240,238,255,' + f.a + ')'; ctx.fillRect(f.x | 0, f.y | 0, 1, 1); }
+    requestAnimationFrame(draw);
+  }
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(draw); } on = v; }).observe(cv);
+})();
+</script>
+</body>
+</html>
